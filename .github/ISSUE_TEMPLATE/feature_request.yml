@@ -1,0 +1,20 @@
+name: I want to count or measure something
+description: Tell us about the job, not only the button
+labels: [idea]
+body:
+  - type: textarea
+    id: job
+    attributes:
+      label: What do you count or measure, and in what kind of image?
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today, and what goes wrong?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?

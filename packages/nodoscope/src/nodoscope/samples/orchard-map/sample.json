@@ -1,0 +1,8 @@
+{
+  "title": "A small map of an orchard and the fields around it",
+  "page": "https://doi.org/10.5281/zenodo.7271542",
+  "licence": "CC BY 4.0",
+  "cite": "Vélez et al. (2022), High-Resolution UAV RGB Imagery Dataset for Precision Agriculture and 3D Photogrammetric Reconstruction Captured over a Pistachio Orchard (Pistacia vera L.) in Spain, https://doi.org/10.3390/data7110157",
+  "licence_page": "https://creativecommons.org/licenses/by/4.0/",
+  "changes": "Made from 86 photos with Nodoscope and OpenDroneMap. Its pixels were enlarged to 10 cm."
+}

@@ -1,0 +1,52 @@
+{
+  "nodoscope": 1,
+  "name": "Count and measure nuclei",
+  "description": "Finds bright nuclei on a dark background, splits those that touch, measures them, and compares the result with outlines drawn by hand. The five sample images come with Nodoscope.",
+  "requires": { "packs": { "core": "0.1.0" } },
+  "nodes": {
+    "images": { "type": "core.load_images", "version": "1.1.0", "params": { "source": "sample:nuclei-5/images" }, "ui": { "x": 0, "y": 0 } },
+    "threshold": { "type": "core.threshold", "version": "1.1.0", "params": { "adjust": 0.85, "limit": 200 }, "ui": { "x": 320, "y": 0 } },
+    "clean": { "type": "core.clean_up", "version": "1.0.0", "params": { "smallest": 40 }, "ui": { "x": 640, "y": 0 } },
+    "split": { "type": "core.split_objects", "version": "1.1.0", "ui": { "x": 960, "y": 0 } },
+    "measure": { "type": "core.measure_objects", "version": "1.1.0", "title": "Measure the nuclei", "ui": { "x": 1280, "y": 0 } },
+    "summary": { "type": "core.summarise", "version": "1.2.0", "title": "Counts per image", "ui": { "x": 1600, "y": 0 } },
+    "truth": { "type": "core.load_labels", "version": "1.1.0", "params": { "source": "sample:nuclei-5/truth" }, "title": "Outlined by hand", "ui": { "x": 640, "y": 840 } },
+    "measure_truth": { "type": "core.measure_objects", "version": "1.1.0", "title": "Measure the outlines", "ui": { "x": 960, "y": 840 } },
+    "compare": { "type": "core.compare_objects", "version": "1.1.0", "ui": { "x": 1280, "y": 840 } },
+    "draw": { "type": "core.draw_objects", "version": "1.3.0", "title": "Pictures", "ui": { "x": 1600, "y": 840 } },
+    "save_counts": { "type": "core.export_table", "version": "1.1.0", "params": { "name": "counts per image" }, "title": "Save the counts", "ui": { "x": 1960, "y": 0 } },
+    "save_nuclei": { "type": "core.export_table", "version": "1.1.0", "params": { "name": "nuclei" }, "title": "Save the nuclei", "ui": { "x": 1960, "y": 210 } },
+    "sizes": { "type": "core.histogram", "version": "1.0.0", "params": { "title": "Size of the nuclei", "name": "sizes of the nuclei" }, "title": "Size of the nuclei", "ui": { "x": 1600, "y": 290 } },
+    "report": { "type": "core.report", "version": "1.0.0", "ui": { "x": 1960, "y": 840 } }
+  },
+  "wires": [
+    { "from": ["images", "image"], "to": ["threshold", "image"] },
+    { "from": ["threshold", "labels"], "to": ["clean", "labels"] },
+    { "from": ["clean", "labels"], "to": ["split", "labels"] },
+    { "from": ["split", "labels"], "to": ["measure", "labels"] },
+    { "from": ["images", "image"], "to": ["measure", "image"] },
+    { "from": ["measure", "objects"], "to": ["summary", "objects"] },
+    { "from": ["summary", "table"], "to": ["save_counts", "table"] },
+    { "from": ["measure", "objects"], "to": ["save_nuclei", "table"] },
+    { "from": ["measure", "objects"], "to": ["sizes", "table"] },
+    { "from": ["truth", "labels"], "to": ["measure_truth", "labels"] },
+    { "from": ["measure", "objects"], "to": ["compare", "found"] },
+    { "from": ["measure_truth", "objects"], "to": ["compare", "truth"] },
+    { "from": ["images", "image"], "to": ["draw", "image"] },
+    { "from": ["compare", "objects"], "to": ["draw", "objects"] },
+    { "from": ["summary", "table"], "to": ["report", "tables"] },
+    { "from": ["measure", "objects"], "to": ["report", "tables"] },
+    { "from": ["compare", "summary"], "to": ["report", "tables"] },
+    { "from": ["compare", "images"], "to": ["report", "tables"] },
+    { "from": ["sizes", "file"], "to": ["report", "pictures"] },
+    { "from": ["draw", "file"], "to": ["report", "pictures"] }
+  ],
+  "groups": [
+    { "title": "Find and measure the nuclei", "ui": { "x": -24, "y": -56, "width": 1912, "height": 800 } },
+    { "title": "Check against outlines drawn by hand", "ui": { "x": 616, "y": 784, "width": 1272, "height": 544 } },
+    { "title": "Save the results", "ui": { "x": 1936, "y": -56, "width": 312, "height": 1384 } }
+  ],
+  "notes": [
+    { "text": "These settings suit the five sample images. For your own images, open \"Templates\" and choose \"Use your own images\".", "ui": { "x": 0, "y": 490, "width": 584, "height": 96 } }
+  ]
+}

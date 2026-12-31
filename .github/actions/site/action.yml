@@ -1,0 +1,29 @@
+# Used by release.yml, and by site.yml if somebody corrects the documentation between two releases.
+name: Build the web site
+description: The documentation with the demo in the browser. Publishes nothing, but keeps the files for the job that does
+
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        version: "0.14.0"
+        enable-cache: false
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 24
+        package-manager-cache: false
+    # First the manual inside the program, because the recorded editor has links to its pages.
+    - run: uv sync --locked && uv run --no-sync python scripts/website.py
+      shell: bash
+    - run: npm ci --ignore-scripts && npm run demo
+      shell: bash
+      working-directory: frontend
+    - run: uv run --no-sync python scripts/website.py --online
+      shell: bash
+    - run: uv run --no-sync python scripts/demo.py .cache/site/pages/demo
+      shell: bash
+    - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+      with:
+        path: .cache/site/pages
+        retention-days: 30 # until somebody has agreed to the release

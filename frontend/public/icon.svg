@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke-linecap="round">
+  <title>Nodoscope</title>
+  <rect width="32" height="32" rx="7" fill="#0f766e"/>
+  <path d="M17.7 17.2C20.8 20.3 18.2 24.8 24 24.8" stroke="#fff" stroke-width="2.7"/>
+  <circle cx="12.8" cy="12.3" r="6.9" stroke="#fff" stroke-width="2.7"/>
+  <circle cx="12.8" cy="12.3" r="2.5" fill="#5eead4"/>
+  <circle cx="25" cy="24.8" r="2.9" fill="#5eead4"/>
+</svg>

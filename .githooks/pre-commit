@@ -1,0 +1,8 @@
+#!/bin/sh
+# Installed by: git config core.hooksPath .githooks
+uv run --no-project --python 3.12 python scripts/check_private.py --staged || exit 1
+
+# The linter takes less than a second. The tests run in scripts/ci.py.
+if ! git diff --cached --quiet -- '*.py'; then
+    uv run --no-sync ruff check --quiet . && uv run --no-sync ruff format --check --quiet .
+fi

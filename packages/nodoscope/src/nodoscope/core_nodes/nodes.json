@@ -1,0 +1,3917 @@
+{
+  "protocol": 1,
+  "pack": "core",
+  "version": "0.1.0.dev0",
+  "sdk": "0.1.0.dev0",
+  "uses": [
+    "affine",
+    "isal",
+    "matplotlib",
+    "numpy",
+    "onnxruntime",
+    "opencv-python-headless",
+    "pillow",
+    "psutil",
+    "pyarrow",
+    "pyogrio",
+    "rasterio",
+    "scikit-image",
+    "scipy",
+    "shapely",
+    "tifffile",
+    "typst"
+  ],
+  "nodes": [
+    {
+      "id": "core.add_columns",
+      "version": "1.0.0",
+      "name": "Add columns to regions",
+      "category": "Measure",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": false,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [
+        "Columns of a table were added to the regions with the same names."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "Add what you know about your plots from a table, such as the treatment, the variety or the yield.\n\nEvery row of the table belongs to the region with the same name: \"Plot 01\" and \"plot-1\" are the same. After Count\nper region, charts can compare the treatments, and pictures can show the regions in the colours of a column.",
+      "inputs": [
+        {
+          "name": "regions",
+          "label": "Regions",
+          "type": "Regions",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": "Plots or other areas with names"
+        },
+        {
+          "name": "table",
+          "label": "Table",
+          "type": "Table",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": "From Load table. The result of Compare with manual counts works as well, and shows where it is wrong"
+        }
+      ],
+      "params": [
+        {
+          "name": "columns",
+          "label": "Columns",
+          "default": null,
+          "help": "Empty means all",
+          "optional": true,
+          "kind": "columns",
+          "of": "table",
+          "numbers": false
+        },
+        {
+          "name": "names",
+          "label": "Names in the table",
+          "default": null,
+          "help": "The column with the names of the regions. Empty means the one with names that fit",
+          "optional": true,
+          "advanced": true,
+          "kind": "column",
+          "of": "table",
+          "numbers": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "regions",
+          "label": "Regions",
+          "type": "Regions",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.add_columns:add_columns",
+      "code": "9880b5ee46796b17973514f63acb43293918f67d35e750cdd2449a92b2eaa39c"
+    },
+    {
+      "id": "core.bar_chart",
+      "version": "1.0.0",
+      "name": "Bar chart",
+      "category": "Output",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": true,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [],
+      "program": null,
+      "program_when": "",
+      "help": "A chart with a bar for each image or group, for example the count of each image. A PNG file for slides or papers.\n\nFrom a table with one row for each image, a bar shows a value of that row. Without values, a bar shows how many rows\nhave the same name: connect objects to count them for each image, or for each class.",
+      "inputs": [
+        {
+          "name": "table",
+          "label": "Table",
+          "type": "Table",
+          "all": true,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": ""
+        }
+      ],
+      "params": [
+        {
+          "name": "values",
+          "label": "Values",
+          "default": null,
+          "help": "How long the bars are. Empty means the count",
+          "optional": true,
+          "kind": "column",
+          "of": "table",
+          "numbers": true
+        },
+        {
+          "name": "names",
+          "label": "Names",
+          "default": null,
+          "help": "What the bars are called. Empty means the images, or the regions if an image has several",
+          "optional": true,
+          "kind": "column",
+          "of": "table",
+          "numbers": false
+        },
+        {
+          "name": "title",
+          "label": "Title",
+          "default": null,
+          "help": "Written above the chart",
+          "optional": true,
+          "kind": "text"
+        },
+        {
+          "name": "name",
+          "label": "File name",
+          "default": "bar chart",
+          "help": "Without an ending",
+          "optional": false,
+          "kind": "text"
+        },
+        {
+          "name": "width",
+          "label": "Picture width",
+          "default": 120,
+          "help": "A column in a journal is about 85 mm wide, and a page 180 mm",
+          "optional": false,
+          "advanced": true,
+          "min": 60,
+          "max": 400,
+          "step": null,
+          "unit": "mm",
+          "slider": false,
+          "kind": "whole"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "file",
+          "label": "File",
+          "type": "File",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.bar_chart:bar_chart",
+      "code": "d0e3f00c09fe33e9ee4939ed0e6d41b33ae1482ed5b3ff3c797d73cffd54fa4f"
+    },
+    {
+      "id": "core.clean_up",
+      "version": "1.0.0",
+      "name": "Clean up",
+      "category": "Segment",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": false,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [
+        "[smallest!=0] Objects smaller than {smallest} {unit} were removed.",
+        "[fill_holes] Holes in the objects were filled.",
+        "[drop_cut] Objects that the edge of the image cuts were removed."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "Remove specks and fill holes.",
+      "inputs": [
+        {
+          "name": "labels",
+          "label": "Labels",
+          "type": "Labels",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": ""
+        }
+      ],
+      "params": [
+        {
+          "name": "smallest",
+          "label": "Smallest object",
+          "default": 20.0,
+          "help": "Objects with a smaller area are removed.",
+          "optional": false,
+          "min": 0,
+          "max": null,
+          "step": null,
+          "unit": null,
+          "slider": false,
+          "kind": "number"
+        },
+        {
+          "name": "unit",
+          "label": "Unit",
+          "default": "px",
+          "help": "With a real area, the same setting suits images from any height or microscope.",
+          "optional": false,
+          "kind": "choice",
+          "choices": [
+            {
+              "value": "px",
+              "label": "px"
+            },
+            {
+              "value": "um2",
+              "label": "µm²"
+            },
+            {
+              "value": "mm2",
+              "label": "mm²"
+            },
+            {
+              "value": "cm2",
+              "label": "cm²"
+            },
+            {
+              "value": "m2",
+              "label": "m²"
+            }
+          ]
+        },
+        {
+          "name": "fill_holes",
+          "label": "Fill holes",
+          "default": true,
+          "help": "Fill holes that lie completely inside one object, also those that a removed speck leaves",
+          "optional": false,
+          "kind": "switch"
+        },
+        {
+          "name": "drop_cut",
+          "label": "Remove objects cut by the edge",
+          "default": false,
+          "help": "Useful for measuring sizes. For counting, better keep them.",
+          "optional": false,
+          "advanced": true,
+          "kind": "switch"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "labels",
+          "label": "Labels",
+          "type": "Labels",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.clean_up:clean_up",
+      "code": "13f6e6a9876ee71c0aa0bf6d39fc2b79dcfd3a4713aa040b3e673c409d8ab229"
+    },
+    {
+      "id": "core.colour_index",
+      "version": "1.0.0",
+      "name": "Colour index",
+      "category": "Prepare",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": false,
+      "passes": false,
+      "learns": [],
+      "cite": [
+        "[index=lab] 10.1002/j.1520-6378.1977.tb00104.x",
+        "[index=exg] 10.13031/2013.27838",
+        "[index=exgr] 10.1016/j.compag.2008.03.009",
+        "[index=gli] 10.1080/10106040108542184",
+        "[index=ngrdi] 10.1016/0034-4257(79)90013-0",
+        "[index=vari] 10.1016/S0034-4257(01)00289-9",
+        "[index=ndvi] 10.1016/0034-4257(79)90013-0",
+        "[index=ndre] 10.1016/1011-1344(93)06963-4"
+      ],
+      "method": [
+        "[index=lab] The greenness of each pixel was calculated: the channel a* of the colour space CIE L*a*b* with the opposite sign.",
+        "[index=exg] The index excess green (ExG) was calculated for each pixel.",
+        "[index=exgr] The index excess green minus excess red (ExGR) was calculated for each pixel.",
+        "[index=gli] The green leaf index (GLI) was calculated for each pixel.",
+        "[index=ngrdi] The normalized green-red difference index (NGRDI) was calculated for each pixel.",
+        "[index=vari] The visible atmospherically resistant index (VARI) was calculated for each pixel.",
+        "[index=ndvi] The normalized difference vegetation index (NDVI) was calculated for each pixel.",
+        "[index=ndre] The normalized difference red edge index (NDRE) was calculated for each pixel."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "Make one number of the colours of each pixel that is high for green plants, whether they are in sun or shade.\n\nAdd Threshold after it to separate plants from soil. A fixed value works better than an automatic one, because it\nalso fits images that are all plants or all soil. Good values, found with 3,775 photos of 26 crops:\n\n- **Greenness**: 2. The best of the first six\n- **ExG**: 0.06, **ExGR**: -0.09, **GLI**: 0.045\n- **NGRDI** and **VARI**: 0.005. They confuse dry soil with plants more often\n\nDry or yellow leaves aren't green, so none of the indices finds them.",
+      "inputs": [
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "Image",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": ""
+        }
+      ],
+      "params": [
+        {
+          "name": "index",
+          "label": "Index",
+          "default": "lab",
+          "help": "The first six work with every camera. NDVI and NDRE need a camera for near infrared.",
+          "optional": false,
+          "kind": "choice",
+          "choices": [
+            {
+              "value": "lab",
+              "label": "Greenness, a* of Lab"
+            },
+            {
+              "value": "exg",
+              "label": "ExG, excess green"
+            },
+            {
+              "value": "exgr",
+              "label": "ExGR, excess green minus excess red"
+            },
+            {
+              "value": "gli",
+              "label": "GLI, green leaf index"
+            },
+            {
+              "value": "ngrdi",
+              "label": "NGRDI, green against red"
+            },
+            {
+              "value": "vari",
+              "label": "VARI, for changing haze"
+            },
+            {
+              "value": "ndvi",
+              "label": "NDVI, near infrared against red"
+            },
+            {
+              "value": "ndre",
+              "label": "NDRE, near infrared against red edge"
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "Image",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.colour_index:colour_index",
+      "code": "14fb7cfe11a09bf3511ce4c3fff9547ad0420c34c2994e3c184d8ca67172aeed"
+    },
+    {
+      "id": "core.compare_areas",
+      "version": "1.0.0",
+      "name": "Compare areas",
+      "category": "Check",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": false,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [
+        "The areas were compared pixel by pixel with those that a person had marked."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "Compare an area that was found, such as plants or a disease, with the area that a person marked.\n\nUse it if the cover is what you want to know. How the area is divided into objects makes no difference here. To\ncheck a count, use Compare with ground truth.\n\n- **found_pct** and **truth_pct**: the cover as the computer found it, and as the person marked it. The summary has\n  the means of all images\n- **cover_error**: by how many percentage points the cover of an image is off on average. Half of the images are\n  closer than **median_error**\n- **cover_bias**: the same with a sign. Below zero means too little. It can be 0 although every image is wrong\n- **overlap**: what both have marked, as a share of what at least one has marked (IoU). 1 means that every pixel\n  agrees. Too much in one place and too little in another make it low, but not the error of the cover\n- **precision**: which share of the found area is right. **recall**: which share of the real area was found\n\nImages are matched by name. Choose the settings with some images, and report the result for others. Otherwise it\nlooks better than it is.",
+      "inputs": [
+        {
+          "name": "found",
+          "label": "Found",
+          "type": "Labels",
+          "all": true,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": "For example the result of Threshold on a colour index"
+        },
+        {
+          "name": "truth",
+          "label": "Truth",
+          "type": "Labels",
+          "all": true,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": "Areas marked by hand, from Load labels"
+        }
+      ],
+      "params": [],
+      "outputs": [
+        {
+          "name": "images",
+          "label": "Per image",
+          "type": "Table",
+          "expands": false
+        },
+        {
+          "name": "summary",
+          "label": "Summary",
+          "type": "Table",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.compare_areas:compare_areas",
+      "code": "dc3d1b6ab0f6487aab6613abb238b88d4635908b41afcfa3c31487756ad234a3"
+    },
+    {
+      "id": "core.compare_counts",
+      "version": "1.0.0",
+      "name": "Compare with manual counts",
+      "category": "Check",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": true,
+      "passes": false,
+      "learns": [],
+      "cite": [
+        "10.2307/2532051"
+      ],
+      "method": [
+        "The counts were compared with counts that a person had made."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "Compare what the computer counted with what a person counted, in plots, other regions or whole images.\n\n- **found** and **by_hand**: what the computer and what the person counted. The summary adds them up\n- **error**: by how much a count is off on average, whether too high or too low. **error_pct** is the same as a\n  share of the mean count by hand\n- **bias**: the same with a sign. Below zero means too few. If only the bias is small, the total is right, but not\n  the count of a single plot\n- **rmse**: like the error, but a few large mistakes weigh more\n- **r2**: how well both numbers rise and fall together. It can be 1 although every count is wrong, such as half of\n  the real one\n- **agreement**: 1 means that all counts are right. It is lower if they are scattered, too high or too low (Lin's\n  concordance)\n\nRegions and images are matched by name: \"Plot 01\" and \"plot-1\" are the same. Those that nobody counted stay out.\nChoose the settings with some plots, and report the result for others. Otherwise it looks better than it is.",
+      "inputs": [
+        {
+          "name": "found",
+          "label": "Found",
+          "type": "Table",
+          "all": true,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": "The regions of Count per region, the result of Summarise, or objects, of which every row counts"
+        },
+        {
+          "name": "manual",
+          "label": "By hand",
+          "type": "Table",
+          "all": true,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": "From Load table or Count by hand"
+        }
+      ],
+      "params": [
+        {
+          "name": "column",
+          "label": "Counts found",
+          "default": null,
+          "help": "Empty means count",
+          "optional": true,
+          "advanced": true,
+          "kind": "column",
+          "of": "found",
+          "numbers": true
+        },
+        {
+          "name": "by_hand",
+          "label": "Counts by hand",
+          "default": null,
+          "help": "Empty means count, or the only column with numbers",
+          "optional": true,
+          "advanced": true,
+          "kind": "column",
+          "of": "manual",
+          "numbers": true
+        },
+        {
+          "name": "names",
+          "label": "Names by hand",
+          "default": null,
+          "help": "The column with the names of the plots or images. Empty means the one with names that fit",
+          "optional": true,
+          "advanced": true,
+          "kind": "column",
+          "of": "manual",
+          "numbers": false
+        },
+        {
+          "name": "title",
+          "label": "Title",
+          "default": null,
+          "help": "Written above the chart",
+          "optional": true,
+          "kind": "text"
+        },
+        {
+          "name": "name",
+          "label": "File name",
+          "default": "counts compared",
+          "help": "Without an ending",
+          "optional": false,
+          "kind": "text"
+        },
+        {
+          "name": "width",
+          "label": "Picture width",
+          "default": 100,
+          "help": "A column in a journal is about 85 mm wide, and a page 180 mm",
+          "optional": false,
+          "advanced": true,
+          "min": 60,
+          "max": 400,
+          "step": null,
+          "unit": "mm",
+          "slider": false,
+          "kind": "whole"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "chart",
+          "label": "Chart",
+          "type": "File",
+          "expands": false
+        },
+        {
+          "name": "rows",
+          "label": "Side by side",
+          "type": "Table",
+          "expands": false
+        },
+        {
+          "name": "summary",
+          "label": "Summary",
+          "type": "Table",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.compare_counts:compare_counts",
+      "code": "66d5d870d796f659fd371e464823da93ccf879607649d3a90fb7db8d01b175ba"
+    },
+    {
+      "id": "core.compare_objects",
+      "version": "1.1.0",
+      "name": "Compare with ground truth",
+      "category": "Check",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": false,
+      "passes": false,
+      "learns": [],
+      "cite": [
+        "10.1002/cyto.a.23863"
+      ],
+      "method": [
+        "The result was compared with objects that a person had marked. An object counted as right if both covered more than the share {overlap} of their joint area (intersection over union)."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "Compare the found objects with those that a person marked, and see how good the result is.\n\n- **truth**: how many objects a person marked, and **found**: how many the computer found. **matched** are in both,\n  **missed** only in the first, and **extra** only in the second\n- **precision**: which share of the found objects is real\n- **recall**: which share of the real objects was found\n- **f1**: both in one number. **average_f1** also asks for exact outlines: it is the mean of ten F1 scores, with an\n  overlap of more than 0.50, 0.55, up to 0.95\n- **count_error**: by how many objects the count of an image is off on average, also as a share of the mean count\n- **count_bias**: the same with a sign. Below zero means too few. It can be 0 although every image is wrong\n- **overlap**: how much two objects had to overlap to be the same, as set below. **mean_overlap** is how much those\n  that are in both overlap on average\n\n**Points are enough.** Click on every object in Count by hand, and connect the points as ground truth. An object is\nright if a point is on it. If only parts of a map are marked, add Crop to regions, so that each part is an image of\nits own. Otherwise everything that was found outside of them counts as wrong.\n\nImages are matched by name. Those without ground truth are left out, and their objects are marked as not checked.\nWithout any ground truth the workflow goes on, and says that nothing was checked. Choose the settings with some\nimages, and report the result for others. Otherwise it looks better than it is.",
+      "inputs": [
+        {
+          "name": "found",
+          "label": "Found",
+          "type": "Objects",
+          "all": true,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": ""
+        },
+        {
+          "name": "truth",
+          "label": "Truth",
+          "type": "Objects",
+          "all": true,
+          "several": false,
+          "optional": true,
+          "picker": null,
+          "models": [],
+          "help": "Objects marked by hand, such as those of Load objects, or points"
+        }
+      ],
+      "params": [
+        {
+          "name": "overlap",
+          "label": "Overlap",
+          "default": 0.5,
+          "help": "Two objects are the same if more than this share of their joint area is covered by both (IoU). Not for points",
+          "optional": false,
+          "min": 0.05,
+          "max": 0.95,
+          "step": 0.05,
+          "unit": null,
+          "slider": true,
+          "kind": "number"
+        },
+        {
+          "name": "same_class",
+          "label": "Same class",
+          "default": true,
+          "help": "Two objects are only the same if their classes have the same name, if both sides name them",
+          "optional": false,
+          "kind": "switch"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "objects",
+          "label": "Objects",
+          "type": "Objects",
+          "expands": true
+        },
+        {
+          "name": "images",
+          "label": "Per image",
+          "type": "Table",
+          "expands": false
+        },
+        {
+          "name": "summary",
+          "label": "Summary",
+          "type": "Table",
+          "expands": false
+        },
+        {
+          "name": "classes",
+          "label": "Per class",
+          "type": "Table",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.compare_objects:compare_objects",
+      "code": "9ee84f67bd39f7a24a390c9163575552e455fc577c0f0860c7c0e9f9b437f118"
+    },
+    {
+      "id": "core.count_by_hand",
+      "version": "1.0.0",
+      "name": "Count by hand",
+      "category": "Check",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": false,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [
+        "[count=1] The objects in one image were counted by hand.",
+        "[count!=1] The objects in {count} images were counted by hand."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "Click on every object that you see. Then you know how well the computer counts.\n\nYou don't need to do all images. It takes only those on which you have set points, or on which you have said that\nthere is nothing. The same goes for regions: count in some plots, and the others stay out. One point is enough to\nmake a count, so take away those that you have set by mistake.\n\n- **Counts**: one row for the image, or for each region in which you have counted",
+      "inputs": [
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "Image",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": "The map or the photo to count on"
+        },
+        {
+          "name": "regions",
+          "label": "Regions",
+          "type": "Regions",
+          "all": false,
+          "several": false,
+          "optional": true,
+          "picker": null,
+          "models": [],
+          "help": "Plots or other areas that are counted one by one"
+        }
+      ],
+      "params": [
+        {
+          "name": "points",
+          "label": "Points",
+          "default": null,
+          "help": "Opens the viewer, where you count",
+          "optional": false,
+          "kind": "points",
+          "of": "image"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "objects",
+          "label": "Objects",
+          "type": "Objects",
+          "expands": false
+        },
+        {
+          "name": "counts",
+          "label": "Counts",
+          "type": "Table",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.count_by_hand:count_by_hand",
+      "code": "0a656a38c8e748fda13c763973bfc33081296f5528b45c19b4e6357395613b68"
+    },
+    {
+      "id": "core.count_per_region",
+      "version": "1.1.0",
+      "name": "Count per region",
+      "category": "Measure",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": false,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [
+        "The objects in each region were counted. An object belongs to the region that holds its centre."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "How many objects each plot or other region has, how dense they are there, and average values.\n\nAn object belongs to the region that holds its centre, so none is cut in two. The density refers to the part of a\nregion that the image shows, and needs a pixel size. A region without any object has the count 0.\n\nThe second result is the objects that were counted. Each has the name of its region and what is known about the\nregion, such as its treatment. So a chart can compare treatments.",
+      "inputs": [
+        {
+          "name": "objects",
+          "label": "Objects",
+          "type": "Objects",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": ""
+        },
+        {
+          "name": "regions",
+          "label": "Regions",
+          "type": "Regions",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": "From Draw regions by hand or Load regions"
+        }
+      ],
+      "params": [
+        {
+          "name": "columns",
+          "label": "Averages of",
+          "default": null,
+          "help": "Mean, median and standard deviation of these for each region. Empty means the area.",
+          "optional": true,
+          "kind": "columns",
+          "of": "objects",
+          "numbers": true
+        },
+        {
+          "name": "by",
+          "label": "Count separately",
+          "default": null,
+          "help": "A column with groups, such as class. Then every region also has a count for each of them",
+          "optional": true,
+          "kind": "column",
+          "of": "objects",
+          "numbers": false
+        },
+        {
+          "name": "outside",
+          "label": "Keep those outside",
+          "default": false,
+          "help": "Then the second result also has the objects outside of all regions, without the name of one",
+          "optional": false,
+          "advanced": true,
+          "kind": "switch"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "regions",
+          "label": "Regions",
+          "type": "Regions",
+          "expands": false
+        },
+        {
+          "name": "objects",
+          "label": "Objects",
+          "type": "Objects",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.count_per_region:count_per_region",
+      "code": "c208e3744b8f31e802eaf717cd970b233eed39f296694c7593b74816f6b0aa29"
+    },
+    {
+      "id": "core.crop",
+      "version": "1.0.0",
+      "name": "Crop to regions",
+      "category": "Prepare",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": false,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [
+        "[count=1] The image was cropped to the regions.",
+        "[count!=1] The images were cropped to the regions."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "Keep only the part of an image that holds your regions.\n\nThen a workflow on a large map is ready much sooner. Draw a rectangle around a small piece, find good settings with\nit, and then bypass this node to run everything on the whole map.\n\nObjects at the edge of a region are cut in two. To count in plots, let Count per region work on the whole map.\n\nThe new image keeps its place on the ground. The second result is the regions again, for nodes that need them on\nthe new image.",
+      "inputs": [
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "Image",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": ""
+        },
+        {
+          "name": "regions",
+          "label": "Regions",
+          "type": "Regions",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": "From Draw regions by hand or Load regions"
+        }
+      ],
+      "params": [
+        {
+          "name": "outside",
+          "label": "Around them",
+          "default": "empty",
+          "help": "Empty parts aren't measured and don't count for the density. Or keep what is between and beside them",
+          "optional": false,
+          "kind": "choice",
+          "choices": [
+            {
+              "value": "empty",
+              "label": "Leave empty"
+            },
+            {
+              "value": "keep",
+              "label": "Keep the image"
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "Image",
+          "expands": false
+        },
+        {
+          "name": "regions",
+          "label": "Regions",
+          "type": "Regions",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.crop:crop",
+      "code": "bb3f131a55d4edfeb7a3a6b1e6dd0b9e4aadccbb858117d013661cd1cbb582d4"
+    },
+    {
+      "id": "core.detect_objects",
+      "version": "1.0.0",
+      "name": "Detect objects",
+      "category": "Detect",
+      "device": "cpu",
+      "at_once": 2,
+      "saves": false,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [
+        "Objects were detected with the model {model}. Those with a score of at least {score} were kept.",
+        "Only these classes were used: {kinds}."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "Find objects with a trained model, such as trees, animals or cars. Each gets a box, a class and a score.\n\nThe score says how sure the model is, from 0 to 1. **Check some images by hand**, because a model can be sure and\nwrong, most of all if your images differ from those with which it was trained. Compare with ground truth and Compare\nwith manual counts say how good the numbers are. Fit to counts by hand finds the score that suits your images.\n\nA large image is looked at in parts that overlap, with pixels as large as in the training. Every object counts once,\nalso if two parts show it.\n\n- **Less sure**: what has a lower score, down to half of the lowest one. It doesn't count. Fit to counts by hand\n  takes some of it if objects are missing, and Draw objects shows it",
+      "inputs": [
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "Image",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": ""
+        },
+        {
+          "name": "model",
+          "label": "Model",
+          "type": "Model",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [
+            "detect"
+          ],
+          "help": "What it finds, and who may use it, is on its card."
+        }
+      ],
+      "params": [
+        {
+          "name": "kinds",
+          "label": "Only these",
+          "default": null,
+          "help": "Empty means everything that the model knows",
+          "optional": true,
+          "kind": "classes",
+          "of": "model"
+        },
+        {
+          "name": "score",
+          "label": "Lowest score",
+          "default": null,
+          "help": "Objects with a lower one don't count. Empty means what is written on the card of the model",
+          "optional": true,
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "unit": null,
+          "slider": false,
+          "of": "model",
+          "usual": "score",
+          "kind": "number"
+        },
+        {
+          "name": "look",
+          "label": "Look at",
+          "default": "auto",
+          "help": "Parts show small objects. The whole image at once is faster, and shows objects that fill most of it",
+          "optional": false,
+          "advanced": true,
+          "kind": "choice",
+          "choices": [
+            {
+              "value": "auto",
+              "label": "What suits the model"
+            },
+            {
+              "value": "whole",
+              "label": "The whole image at once"
+            },
+            {
+              "value": "parts",
+              "label": "One part after the other"
+            }
+          ]
+        },
+        {
+          "name": "smaller",
+          "label": "Make the image smaller by",
+          "default": null,
+          "help": "For parts. 2 means half as wide and high. Empty means that its pixels become as large as those with which the model was trained, if both sizes are known",
+          "optional": true,
+          "advanced": true,
+          "min": 0.25,
+          "max": null,
+          "step": 0.5,
+          "unit": null,
+          "slider": false,
+          "kind": "number"
+        },
+        {
+          "name": "overlap",
+          "label": "Overlap of the parts",
+          "default": 25,
+          "help": "Objects that are larger than this are cut in every part, and have to be put together again.",
+          "optional": false,
+          "advanced": true,
+          "min": 5,
+          "max": 50,
+          "step": 5,
+          "unit": "pct",
+          "slider": true,
+          "kind": "whole"
+        },
+        {
+          "name": "same",
+          "label": "Same object from",
+          "default": null,
+          "help": "If two boxes of a class share more than this of their joint area, only the better one counts. Empty means what is written on the card of the model",
+          "optional": true,
+          "advanced": true,
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "unit": null,
+          "slider": false,
+          "of": "model",
+          "usual": "overlap",
+          "kind": "number"
+        },
+        {
+          "name": "unit",
+          "label": "Sizes in",
+          "default": "auto",
+          "help": "For the width and height of the boxes",
+          "optional": false,
+          "advanced": true,
+          "kind": "choice",
+          "choices": [
+            {
+              "value": "auto",
+              "label": "As the pixel size"
+            },
+            {
+              "value": "nm",
+              "label": "nm"
+            },
+            {
+              "value": "um",
+              "label": "µm"
+            },
+            {
+              "value": "mm",
+              "label": "mm"
+            },
+            {
+              "value": "cm",
+              "label": "cm"
+            },
+            {
+              "value": "m",
+              "label": "m"
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "objects",
+          "label": "Objects",
+          "type": "Objects",
+          "expands": false
+        },
+        {
+          "name": "unsure",
+          "label": "Less sure",
+          "type": "Objects",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.detect_objects:detect_objects",
+      "code": "b4a49bf66d50208b3b157eca556c30ae59b45b58c1c71f4e1b43944e2df2a0b7"
+    },
+    {
+      "id": "core.draw_labels",
+      "version": "1.0.0",
+      "name": "Draw labels",
+      "category": "Output",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": true,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [],
+      "program": null,
+      "program_when": "",
+      "help": "A picture in which everything that was marked has a colour, one PNG file per image. For checking, slides and\npapers.\n\nIt shows whether the right pixels were found, for example all green plants and no soil. Draw objects shows the\noutline of each object instead.\n\nIf a model has told several classes apart, such as crop and weed, each has a colour of its own, the same as in the\nviewer. Below the image is what the colours mean and, if the pixel size is known, a scale bar.",
+      "inputs": [
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "Image",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": ""
+        },
+        {
+          "name": "labels",
+          "label": "Labels",
+          "type": "Labels",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": "From Threshold, Clean up or Segment with a model"
+        },
+        {
+          "name": "regions",
+          "label": "Regions",
+          "type": "Regions",
+          "all": false,
+          "several": false,
+          "optional": true,
+          "picker": null,
+          "models": [],
+          "help": "Plots or other areas, drawn on top in white and with their names"
+        }
+      ],
+      "params": [
+        {
+          "name": "colour",
+          "label": "Colour",
+          "default": "blue",
+          "help": "Several classes have colours of their own",
+          "optional": false,
+          "kind": "choice",
+          "choices": [
+            {
+              "value": "blue",
+              "label": "Blue"
+            },
+            {
+              "value": "yellow",
+              "label": "Yellow"
+            },
+            {
+              "value": "orange",
+              "label": "Orange"
+            },
+            {
+              "value": "green",
+              "label": "Green"
+            },
+            {
+              "value": "pink",
+              "label": "Pink"
+            },
+            {
+              "value": "red",
+              "label": "Red"
+            },
+            {
+              "value": "white",
+              "label": "White"
+            }
+          ]
+        },
+        {
+          "name": "strength",
+          "label": "Strength",
+          "default": 60,
+          "help": "At 100 %, the image can't be seen below the colour",
+          "optional": false,
+          "min": 5,
+          "max": 100,
+          "step": 5,
+          "unit": "pct",
+          "slider": true,
+          "kind": "whole"
+        },
+        {
+          "name": "longest",
+          "label": "Longest side",
+          "default": 1600,
+          "help": "The picture is made smaller to fit this, or two to four times larger if it is small",
+          "optional": false,
+          "advanced": true,
+          "min": 200,
+          "max": 20000,
+          "step": null,
+          "unit": "px",
+          "slider": false,
+          "kind": "whole"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "file",
+          "label": "File",
+          "type": "File",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.draw_labels:draw_labels",
+      "code": "323a33a9e24fd8702b7554b9a403f2f40039097d1190057aa65c6776b6a9f63a"
+    },
+    {
+      "id": "core.draw_objects",
+      "version": "1.3.0",
+      "name": "Draw objects",
+      "category": "Output",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": true,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [],
+      "program": null,
+      "program_when": "",
+      "help": "A picture with the outline of every object, one PNG file per image. For checking, slides and papers.\n\nObjects from Count by hand are dots.\n\nIt works for plots and other regions too. Colours by cover or count, filled by half, make a map of the results.\n\nBelow the image are the number of objects and, if the pixel size is known, a scale bar. Dim images are made brighter\nin the picture. That doesn't change any measurement.",
+      "inputs": [
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "Image",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": ""
+        },
+        {
+          "name": "objects",
+          "label": "Objects",
+          "type": "Objects",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": "From Measure objects, or regions from Count per region or Measure cover"
+        },
+        {
+          "name": "regions",
+          "label": "Regions",
+          "type": "Regions",
+          "all": false,
+          "several": false,
+          "optional": true,
+          "picker": null,
+          "models": [],
+          "help": "Plots or other areas, drawn on top in white and with their names"
+        }
+      ],
+      "params": [
+        {
+          "name": "colour",
+          "label": "Colour",
+          "default": "yellow",
+          "help": "",
+          "optional": false,
+          "kind": "choice",
+          "choices": [
+            {
+              "value": "yellow",
+              "label": "Yellow"
+            },
+            {
+              "value": "blue",
+              "label": "Blue"
+            },
+            {
+              "value": "orange",
+              "label": "Orange"
+            },
+            {
+              "value": "green",
+              "label": "Green"
+            },
+            {
+              "value": "pink",
+              "label": "Pink"
+            },
+            {
+              "value": "red",
+              "label": "Red"
+            },
+            {
+              "value": "white",
+              "label": "White"
+            }
+          ]
+        },
+        {
+          "name": "colour_by",
+          "label": "Colours by",
+          "default": null,
+          "help": "A colour for each class or other text, or light to dark for numbers. Empty means one colour, or for objects from Compare with ground truth, one for matched, missed and extra",
+          "optional": true,
+          "kind": "column",
+          "of": "objects",
+          "numbers": false
+        },
+        {
+          "name": "fill",
+          "label": "Fill",
+          "default": 0,
+          "help": "How strong the colour is inside of the outlines",
+          "optional": false,
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "unit": "pct",
+          "slider": true,
+          "kind": "whole"
+        },
+        {
+          "name": "numbers",
+          "label": "Show numbers",
+          "default": false,
+          "help": "Write the number of each object, as in the table, or the name of each region",
+          "optional": false,
+          "kind": "switch"
+        },
+        {
+          "name": "line_width",
+          "label": "Line width",
+          "default": null,
+          "help": "In the picture, not in the image. Empty means 2, or less if the objects are small",
+          "optional": true,
+          "advanced": true,
+          "min": 0.5,
+          "max": 20,
+          "step": 0.5,
+          "unit": "px",
+          "slider": false,
+          "kind": "number"
+        },
+        {
+          "name": "longest",
+          "label": "Longest side",
+          "default": 1600,
+          "help": "The picture is made smaller to fit this, or two to four times larger if it is small",
+          "optional": false,
+          "advanced": true,
+          "min": 200,
+          "max": 20000,
+          "step": null,
+          "unit": "px",
+          "slider": false,
+          "kind": "whole"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "file",
+          "label": "File",
+          "type": "File",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.draw_objects:draw_objects",
+      "code": "067b281d8dac5a6aad9f4e8ff8af4b70acec28fc20031d263f1ee81a89901b16"
+    },
+    {
+      "id": "core.draw_regions",
+      "version": "1.0.0",
+      "name": "Draw regions by hand",
+      "category": "Input",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": false,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [
+        "Regions were drawn by hand on the image."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "Plots, blocks, wells or other areas that you draw on the image yourself.\n\nA rectangle can be divided into plots, in rows and columns with gaps between them. On a map, a drawing keeps its\nplace on the ground. So it fits the map of the next flight as well, whatever its pixel size and projection.\n\n- **area**: of the whole region, on the ground\n- **data**: how much of it the image shows. A plot at the edge of a map can be cut off",
+      "inputs": [
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "Image",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": "The map or the photo to draw on"
+        }
+      ],
+      "params": [
+        {
+          "name": "areas",
+          "label": "Regions",
+          "default": null,
+          "help": "Opens the viewer, where you draw",
+          "optional": false,
+          "kind": "areas",
+          "of": "image"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "regions",
+          "label": "Regions",
+          "type": "Regions",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.draw_regions:draw_regions",
+      "code": "e8a820edd07c2959fceee110ca64b697c36b574fd298c36ebb2614c8311a7038"
+    },
+    {
+      "id": "core.export_image",
+      "version": "1.0.0",
+      "name": "Export image",
+      "category": "Output",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": true,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [],
+      "program": null,
+      "program_when": "",
+      "help": "Images or maps for other programs, one file for each.\n\nA TIFF file has all channels with their exact values, and the pixel size. QGIS and ArcGIS show a map in the right\nplace on the ground, because this is a GeoTIFF. Fiji, QuPath and napari know how large things are.\n\nPNG and JPEG are pictures for slides, papers and websites. They look like in the viewer, where a dim image is made\nbrighter, so don't measure anything in them. Photos in colour stay as they are.",
+      "inputs": [
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "Image",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": ""
+        }
+      ],
+      "params": [
+        {
+          "name": "kind",
+          "label": "Format",
+          "default": "tiff",
+          "help": "TIFF to go on working with the image, PNG or JPEG to show it",
+          "optional": false,
+          "kind": "choice",
+          "choices": [
+            {
+              "value": "tiff",
+              "label": "TIFF, with everything"
+            },
+            {
+              "value": "png",
+              "label": "PNG, a picture"
+            },
+            {
+              "value": "jpeg",
+              "label": "JPEG, a smaller picture"
+            }
+          ]
+        },
+        {
+          "name": "longest",
+          "label": "Longest side",
+          "default": null,
+          "help": "Makes a picture smaller to fit this. Empty means as large as the image. Not for TIFF files",
+          "optional": true,
+          "advanced": true,
+          "min": 100,
+          "max": 65000,
+          "step": null,
+          "unit": "px",
+          "slider": false,
+          "kind": "whole"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "file",
+          "label": "File",
+          "type": "File",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.export_image:export_image",
+      "code": "91965077e1d4932d12af3d202774f2ada129dd7697a52a413754d04a01505745"
+    },
+    {
+      "id": "core.export_objects",
+      "version": "1.1.0",
+      "name": "Export objects",
+      "category": "Output",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": true,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [],
+      "program": null,
+      "program_when": "",
+      "help": "Objects or regions for other programs, one file per image. Those on a map are in the right place there.",
+      "inputs": [
+        {
+          "name": "objects",
+          "label": "Objects",
+          "type": "Objects",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": ""
+        }
+      ],
+      "params": [
+        {
+          "name": "kind",
+          "label": "Format",
+          "default": "geojson",
+          "help": "GeoJSON and GeoPackage hold every outline with its measurements. Choose GeoPackage for QGIS and ArcGIS. GeoJSON of a map is in longitude and latitude, for Google Earth and websites. That of a photo is in pixels, for QuPath. In a label image, the pixels of each object have its number. Fiji, napari, CellProfiler and QGIS can open it.",
+          "optional": false,
+          "kind": "choice",
+          "choices": [
+            {
+              "value": "geojson",
+              "label": "Outlines (GeoJSON)"
+            },
+            {
+              "value": "geopackage",
+              "label": "Outlines for GIS (GeoPackage)"
+            },
+            {
+              "value": "labels",
+              "label": "Label image (TIFF)"
+            }
+          ]
+        },
+        {
+          "name": "simplify",
+          "label": "Simpler outlines",
+          "default": 0.0,
+          "help": "How far a line may move, so that it needs fewer points. At 0, outlines follow the edges of the pixels, and files of large maps get very large. At 1 they are a third as large, and at 3 a tenth. The areas stay the same. Not for label images.",
+          "optional": false,
+          "min": 0,
+          "max": 20,
+          "step": 0.5,
+          "unit": "px",
+          "slider": true,
+          "kind": "number"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "file",
+          "label": "File",
+          "type": "File",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.export_objects:export_objects",
+      "code": "2fbe686e7935ddac6a965f2a568717e39c32f6c9649853562dee56128bea6799"
+    },
+    {
+      "id": "core.export_table",
+      "version": "1.1.0",
+      "name": "Export table",
+      "category": "Output",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": true,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [],
+      "program": null,
+      "program_when": "",
+      "help": "One file with the rows of all images. The first column says to which image a row belongs.\n\nObjects on a map also get their longitude and latitude, in degrees (WGS 84). Outlines are left out. Use Export\nobjects for them.\n\nAn Excel file also opens in LibreOffice and Google Sheets. Its cells hold all digits of a number, even if fewer are\nshown. A CSV file is only text, which R, Python and most other programs read. But an Excel that writes 12,5 instead\nof 12.5 takes the numbers of a CSV file for texts or dates. A text that such a program would take for a formula gets\na ' in front, for example '=A1.",
+      "inputs": [
+        {
+          "name": "table",
+          "label": "Table",
+          "type": "Table",
+          "all": true,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": ""
+        }
+      ],
+      "params": [
+        {
+          "name": "name",
+          "label": "File name",
+          "default": "table",
+          "help": "Without an ending",
+          "optional": false,
+          "kind": "text"
+        },
+        {
+          "name": "kind",
+          "label": "Format",
+          "default": "xlsx",
+          "help": "Excel to look at the numbers yourself, CSV for a program that can't read Excel files",
+          "optional": false,
+          "kind": "choice",
+          "choices": [
+            {
+              "value": "xlsx",
+              "label": "Excel"
+            },
+            {
+              "value": "csv",
+              "label": "CSV, for other programs"
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "file",
+          "label": "File",
+          "type": "File",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.export_table:export_table",
+      "code": "77d777fcabef55ab7089bafe5d914a2642e343d37cfc5a70e13d6c4522111d2d"
+    },
+    {
+      "id": "core.filter_objects",
+      "version": "1.0.0",
+      "name": "Filter objects",
+      "category": "Measure",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": false,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [
+        "Objects with a value of at least {smallest} for {column} were kept.",
+        "Objects with a value of at most {largest} for {column} were kept."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "Keep objects whose value is inside a range, for example those with an area from 50 to 500 µm².\n\nThe limits themselves are inside the range. Objects without a value are removed.",
+      "inputs": [
+        {
+          "name": "objects",
+          "label": "Objects",
+          "type": "Objects",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": ""
+        }
+      ],
+      "params": [
+        {
+          "name": "column",
+          "label": "Column",
+          "default": null,
+          "help": "What to look at. The unit is part of the name, so a limit in µm² can't be mistaken for pixels.",
+          "optional": false,
+          "kind": "column",
+          "of": "objects",
+          "numbers": true
+        },
+        {
+          "name": "smallest",
+          "label": "Smallest",
+          "default": null,
+          "help": "Leave it empty for no lower limit.",
+          "optional": true,
+          "kind": "number"
+        },
+        {
+          "name": "largest",
+          "label": "Largest",
+          "default": null,
+          "help": "Leave it empty for no upper limit.",
+          "optional": true,
+          "kind": "number"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "kept",
+          "label": "Kept",
+          "type": "Objects",
+          "expands": false
+        },
+        {
+          "name": "removed",
+          "label": "Removed",
+          "type": "Objects",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.filter_objects:filter_objects",
+      "code": "e9bef1c7b0ac785f93bfd1feef3b5fe8dae5c73dd679204f4b6f54acaaf287cf"
+    },
+    {
+      "id": "core.fit_to_counts",
+      "version": "1.0.0",
+      "name": "Fit to counts by hand",
+      "category": "Check",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": true,
+      "passes": true,
+      "learns": [
+        "manual"
+      ],
+      "cite": [
+        "10.1111/j.2517-6161.1974.tb00994.x",
+        "10.2307/2532051"
+      ],
+      "method": [
+        "The lowest score of an object was fitted to counts that a person had made. The new score was only used if it brought these counts closer when each of them was left out once."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "Count a few images by hand, and get better counts for all of them.\n\nA model gives each object a score, and only those above the lowest score count. But no score is right for every\nfield: the same model can miss a third of the plants in one, and none in another. This node looks at the images\nthat you have counted, and finds the score with which the numbers fit. Then it uses this score for all images.\n\n**Two or three images are enough** if they show many objects. Take them by chance, and not those that look wrong.\nCount what the model is asked to find: if it knows several kinds, choose yours under Only these in Detect objects.\n\n**It checks itself.** Each image is compared with a score that fits only the others. If that isn't better than\nthe usual score, nothing changes. So the numbers here say how good the counts are in images that nobody has\ncounted. To be sure of these numbers, count five images or more, because two can be right by chance.\n\n- **found**: how many objects an image has with a score that fits only the other counts\n- **before** and **now**: with the usual score, and in the result\n- **lowest_score**: the new one. It is empty if the usual one is still the best\n- The other numbers are explained in Compare with manual counts, which isn't needed after this node\n\nUntil you have counted something, the objects go on as they are.",
+      "inputs": [
+        {
+          "name": "objects",
+          "label": "Objects",
+          "type": "Objects",
+          "all": true,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": "From Detect objects"
+        },
+        {
+          "name": "manual",
+          "label": "By hand",
+          "type": "Table",
+          "all": true,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": "From Count by hand or Load table"
+        },
+        {
+          "name": "unsure",
+          "label": "Less sure",
+          "type": "Objects",
+          "all": true,
+          "several": false,
+          "optional": true,
+          "picker": null,
+          "models": [],
+          "help": "From Detect objects. If you count more than it has found, the best of these are added"
+        },
+        {
+          "name": "regions",
+          "label": "Regions",
+          "type": "Regions",
+          "all": true,
+          "several": false,
+          "optional": true,
+          "picker": null,
+          "models": [],
+          "help": "If you have counted in plots or other regions, the same ones"
+        }
+      ],
+      "params": [
+        {
+          "name": "by_hand",
+          "label": "Counts by hand",
+          "default": null,
+          "help": "Empty means count, or the only column with numbers",
+          "optional": true,
+          "advanced": true,
+          "kind": "column",
+          "of": "manual",
+          "numbers": true
+        },
+        {
+          "name": "names",
+          "label": "Names by hand",
+          "default": null,
+          "help": "The column with the names of the plots or images. Empty means the one with names that fit",
+          "optional": true,
+          "advanced": true,
+          "kind": "column",
+          "of": "manual",
+          "numbers": false
+        },
+        {
+          "name": "title",
+          "label": "Title",
+          "default": null,
+          "help": "Written above the chart",
+          "optional": true,
+          "kind": "text"
+        },
+        {
+          "name": "name",
+          "label": "File name",
+          "default": "fitted to counts",
+          "help": "Without an ending",
+          "optional": false,
+          "kind": "text"
+        },
+        {
+          "name": "width",
+          "label": "Picture width",
+          "default": 100,
+          "help": "A column in a journal is about 85 mm wide, and a page 180 mm",
+          "optional": false,
+          "advanced": true,
+          "min": 60,
+          "max": 400,
+          "step": null,
+          "unit": "mm",
+          "slider": false,
+          "kind": "whole"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "objects",
+          "label": "Objects",
+          "type": "Objects",
+          "expands": true
+        },
+        {
+          "name": "chart",
+          "label": "Chart",
+          "type": "File",
+          "expands": false
+        },
+        {
+          "name": "rows",
+          "label": "Side by side",
+          "type": "Table",
+          "expands": false
+        },
+        {
+          "name": "summary",
+          "label": "Summary",
+          "type": "Table",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.fit_to_counts:fit_to_counts",
+      "code": "a8596c424b6379d2d5db9a7396f542da93d836781036e5d95fc84f3fbaedd071"
+    },
+    {
+      "id": "core.histogram",
+      "version": "1.0.0",
+      "name": "Histogram",
+      "category": "Output",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": true,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [],
+      "program": null,
+      "program_when": "",
+      "help": "A chart of how often each value occurs, for example the sizes of all nuclei. A PNG file for slides or papers.\n\nThe dashed line is the median: half of the values are below it. All images are put together. With groups, there is a\nsmall chart for each one, and its bars show percent, so that groups with few and with many objects can be compared.",
+      "inputs": [
+        {
+          "name": "table",
+          "label": "Table",
+          "type": "Table",
+          "all": true,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": ""
+        }
+      ],
+      "params": [
+        {
+          "name": "values",
+          "label": "Values",
+          "default": null,
+          "help": "Empty means the area or, in a table without areas, the count",
+          "optional": true,
+          "kind": "column",
+          "of": "table",
+          "numbers": true
+        },
+        {
+          "name": "groups",
+          "label": "Groups",
+          "default": null,
+          "help": "A small chart for each group. Choose item to compare images",
+          "optional": true,
+          "kind": "column",
+          "of": "table",
+          "numbers": false
+        },
+        {
+          "name": "title",
+          "label": "Title",
+          "default": null,
+          "help": "Written above the chart",
+          "optional": true,
+          "kind": "text"
+        },
+        {
+          "name": "name",
+          "label": "File name",
+          "default": "histogram",
+          "help": "Without an ending",
+          "optional": false,
+          "kind": "text"
+        },
+        {
+          "name": "step",
+          "label": "Width of a bar",
+          "default": null,
+          "help": "In the unit of the values. Empty means that it is chosen by how much the values differ",
+          "optional": true,
+          "advanced": true,
+          "min": 0,
+          "max": null,
+          "step": null,
+          "unit": null,
+          "slider": false,
+          "kind": "number"
+        },
+        {
+          "name": "width",
+          "label": "Picture width",
+          "default": 120,
+          "help": "A column in a journal is about 85 mm wide, and a page 180 mm",
+          "optional": false,
+          "advanced": true,
+          "min": 60,
+          "max": 400,
+          "step": null,
+          "unit": "mm",
+          "slider": false,
+          "kind": "whole"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "file",
+          "label": "File",
+          "type": "File",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.histogram:histogram",
+      "code": "97f347210b7c84caa8ff4499eccfb4816e14def764728b489ab32f3da3105f09"
+    },
+    {
+      "id": "core.leave_out_overlap",
+      "version": "1.0.0",
+      "name": "Leave out overlapping photos",
+      "category": "Prepare",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": false,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [
+        "[photos!=1] [share=0] Of {photos} photos, those that showed the same ground as others were left out, as far as the camera had recorded their positions.",
+        "[photos!=1] [share!=0] Of {photos} photos, those that shared more than {share} of their ground with others were left out, as far as the camera had recorded their positions."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "Keep only photos that show different ground, so that no plant counts twice.\n\nDuring a flight for a map, each place is on five photos or more. For a number per hectare, a few photos that don't\noverlap are enough, and they are counted in minutes. To count a whole field, or each of its plots, make a map with\nStitch photos instead.\n\nThe photos have to say where they were taken, and they need a scale. So connect Load images, then Scale from flight\nheight, then this node. The position of a drone is off by about 2 m, so a strip of that width can still be on two\nphotos.\n\nThe first photo always stays. So do photos from different days, because plants grow, and so does a map.",
+      "inputs": [
+        {
+          "name": "photos",
+          "label": "Photos",
+          "type": "Image",
+          "all": true,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": "Taken straight down, and only of your field. A road on a photo makes the number per hectare too small"
+        }
+      ],
+      "params": [
+        {
+          "name": "share",
+          "label": "May overlap by",
+          "default": 0,
+          "help": "By how much of its ground a photo may overlap with another one. Then more photos are left, but what grows there counts twice",
+          "optional": false,
+          "min": 0,
+          "max": 50,
+          "step": 5,
+          "unit": "pct",
+          "slider": true,
+          "kind": "whole"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "Image",
+          "expands": true
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.leave_out_overlap:leave_out_overlap",
+      "code": "6bee7392ba9a0490fa64d81f09790c49d942b395539ff3c73456f1ea8db48c62"
+    },
+    {
+      "id": "core.load_images",
+      "version": "1.1.0",
+      "name": "Load images",
+      "category": "Input",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": false,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [
+        "[count=1] One image was analysed.",
+        "[count!=1] {count} images were analysed."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "Open image files. Each file becomes one item, and the nodes after this one run once for each of them.\n\nYour files stay where they are and are never changed. A map (GeoTIFF) keeps its place on the ground, and sizes are\nmeasured in real units. The same holds if a microscope wrote the pixel size into a TIFF file. Otherwise add Set\nscale. Channels, focus planes and time points in one file become the channels of one image.",
+      "inputs": [
+        {
+          "name": "source",
+          "label": "Images",
+          "type": "File",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": {
+            "endings": [
+              ".tif",
+              ".tiff",
+              ".btf",
+              ".tf8",
+              ".png",
+              ".jpg",
+              ".jpeg",
+              ".bmp"
+            ],
+            "many": true
+          },
+          "models": [],
+          "help": "Files, a folder, or a pattern such as flight_1/*.tif"
+        }
+      ],
+      "params": [
+        {
+          "name": "channels",
+          "label": "Channels",
+          "default": "",
+          "help": "What they are, in their order, if the files don't say it: blue, green, red, nir, red edge",
+          "optional": false,
+          "advanced": true,
+          "kind": "text"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "Image",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.load_images:load_images",
+      "code": "5c0488e92631585a954bcf22ba7cccea31b38935ea10dbd271a52ad3e4c16440"
+    },
+    {
+      "id": "core.load_labels",
+      "version": "1.1.0",
+      "name": "Load labels",
+      "category": "Input",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": false,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [
+        "[objects=areas] Masks that had been made before were loaded, with each connected area as an object.",
+        "[objects=values] Label images that had been made before were loaded."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "Open images in which objects were marked by hand or by another program. Black, or 0, is background.\n\nUse them as ground truth, or to measure objects that were found elsewhere, such as with Cellpose, Fiji or QuPath.",
+      "inputs": [
+        {
+          "name": "source",
+          "label": "Label images",
+          "type": "File",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": {
+            "endings": [
+              ".tif",
+              ".tiff",
+              ".btf",
+              ".tf8",
+              ".png",
+              ".jpg",
+              ".jpeg",
+              ".bmp"
+            ],
+            "many": true
+          },
+          "models": [],
+          "help": "Files, a folder, or a pattern. Give them the same names as the images, apart from the ending."
+        }
+      ],
+      "params": [
+        {
+          "name": "objects",
+          "label": "Objects",
+          "default": "areas",
+          "help": "What one object is. Connected areas suits masks, also if they use the same few colours again. Pixels of one colour suits files in which every object has a number of its own, even if it is in several pieces.",
+          "optional": false,
+          "kind": "choice",
+          "choices": [
+            {
+              "value": "areas",
+              "label": "Connected areas"
+            },
+            {
+              "value": "values",
+              "label": "Pixels of one colour"
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "labels",
+          "label": "Labels",
+          "type": "Labels",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.load_labels:load_labels",
+      "code": "7b8fd25754443adfafb34cbd5373d503157eaf18f03c6282e80b01ff8db5be6c"
+    },
+    {
+      "id": "core.load_objects",
+      "version": "1.0.0",
+      "name": "Load objects",
+      "category": "Input",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": false,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [
+        "Marks that people had made in another program were loaded.",
+        "Only these classes were used: {kinds}."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "Open objects that people marked in another program, as boxes, outlines or points.\n\nConnect them to Compare with ground truth, and you see how good a model is.\n\nPrograms for marking write files of these kinds: COCO, YOLO, Pascal VOC, LabelMe, GeoJSON or other map files, and\ntables with one row per object. One file can be about all images, or each image has a file of its own.\n\nFiles and images belong together by name: photo_01.txt is about photo_01.jpg. A file can also name its images. The\nobjects in a map file belong to every map that shows them. Images without a file are left out, because nobody knows\nwhat is on them. A file that is empty says that there is nothing.",
+      "inputs": [
+        {
+          "name": "images",
+          "label": "Images",
+          "type": "Image",
+          "all": true,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": "Those on which the objects were marked"
+        },
+        {
+          "name": "files",
+          "label": "Files",
+          "type": "File",
+          "all": true,
+          "several": false,
+          "optional": false,
+          "picker": {
+            "endings": [
+              ".json",
+              ".xml",
+              ".names",
+              ".csv",
+              ".tsv",
+              ".txt",
+              ".xlsx",
+              ".ods",
+              ".parquet",
+              ".gpkg",
+              ".shp",
+              ".zip",
+              ".geojson",
+              ".kml",
+              ".kmz",
+              ".fgb"
+            ],
+            "many": true
+          },
+          "models": [],
+          "help": "For YOLO, choose classes.txt as well"
+        }
+      ],
+      "params": [
+        {
+          "name": "kinds",
+          "label": "Only these",
+          "default": "",
+          "help": "Names of classes with commas between them. Empty means everything that was marked",
+          "optional": false,
+          "kind": "text"
+        },
+        {
+          "name": "classes",
+          "label": "Names of the classes",
+          "default": "",
+          "help": "Only for YOLO without classes.txt. All names in the order of their numbers, with commas between them",
+          "optional": false,
+          "advanced": true,
+          "kind": "text"
+        },
+        {
+          "name": "unit",
+          "label": "Sizes in",
+          "default": "auto",
+          "help": "For the width and height of the boxes",
+          "optional": false,
+          "advanced": true,
+          "kind": "choice",
+          "choices": [
+            {
+              "value": "auto",
+              "label": "As the pixel size"
+            },
+            {
+              "value": "nm",
+              "label": "nm"
+            },
+            {
+              "value": "um",
+              "label": "µm"
+            },
+            {
+              "value": "mm",
+              "label": "mm"
+            },
+            {
+              "value": "cm",
+              "label": "cm"
+            },
+            {
+              "value": "m",
+              "label": "m"
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "objects",
+          "label": "Objects",
+          "type": "Objects",
+          "expands": true
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.load_objects:load_objects",
+      "code": "918a2cbf63bbb90e3b2aa9a6360a0b3e96ebf49b5fc5cf30e7dab34671efe9da"
+    },
+    {
+      "id": "core.load_regions",
+      "version": "1.1.0",
+      "name": "Load regions",
+      "category": "Input",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": false,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [
+        "Regions were loaded from a file.",
+        "[least!=0] Those of which the image shows less than {least} were left out."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "Plots, blocks or other areas on a map, from a file of QGIS, ArcGIS or Google Earth.\n\nTheir places are converted to those of the map. What the file says about each area, such as its treatment, stays in\nthe table. Areas for photos have their coordinates in pixels.\n\n- **area**: of the whole region, on the ground\n- **data**: how much of it the image shows. A plot at the edge of a map can be cut off",
+      "inputs": [
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "Image",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": "The map, or the photo, that the regions are on"
+        },
+        {
+          "name": "file",
+          "label": "Regions",
+          "type": "File",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": {
+            "endings": [
+              ".gpkg",
+              ".shp",
+              ".zip",
+              ".geojson",
+              ".json",
+              ".kml",
+              ".kmz",
+              ".fgb"
+            ],
+            "many": false
+          },
+          "models": [],
+          "help": "GeoPackage, shapefile (also as .zip), GeoJSON, KML or FlatGeobuf"
+        }
+      ],
+      "params": [
+        {
+          "name": "names",
+          "label": "Names from",
+          "default": "",
+          "help": "A column of the file. If it is empty, a column like name, plot or id is used, or else numbers.",
+          "optional": false,
+          "kind": "text"
+        },
+        {
+          "name": "least",
+          "label": "Least data",
+          "default": 0,
+          "help": "Leaves out regions of which the image shows less than this share",
+          "optional": false,
+          "advanced": true,
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "unit": "pct",
+          "slider": true,
+          "kind": "whole"
+        },
+        {
+          "name": "layer",
+          "label": "Layer",
+          "default": "",
+          "help": "Only needed if the file has several",
+          "optional": false,
+          "advanced": true,
+          "kind": "text"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "regions",
+          "label": "Regions",
+          "type": "Regions",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.load_regions:load_regions",
+      "code": "f9f9da2bdfce75cf29dceb80b8e39af8519440c0c0c5371b2d1399efd93b8b61"
+    },
+    {
+      "id": "core.load_table",
+      "version": "1.0.0",
+      "name": "Load table",
+      "category": "Input",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": false,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [
+        "A table was loaded from a file."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "Open a table, such as your counts by hand or the plan of a field trial.\n\nThe first row should hold the names of the columns. A title above them is left out, and so are empty rows. Decimal\ncommas are understood.",
+      "inputs": [
+        {
+          "name": "source",
+          "label": "Table",
+          "type": "File",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": {
+            "endings": [
+              ".csv",
+              ".tsv",
+              ".txt",
+              ".xlsx",
+              ".ods",
+              ".parquet"
+            ],
+            "many": true
+          },
+          "models": [],
+          "help": "From Excel (.xlsx), LibreOffice (.ods), or as CSV or Parquet. Several files become one item each"
+        }
+      ],
+      "params": [
+        {
+          "name": "sheet",
+          "label": "Sheet",
+          "default": "",
+          "help": "The name of a sheet. If it is empty, the first one is used",
+          "optional": false,
+          "advanced": true,
+          "kind": "text"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "table",
+          "label": "Table",
+          "type": "Table",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.load_table:load_table",
+      "code": "cf4a452be15df133f57efea147c2d0070fa9ed8a21b71a62466c2196a30adcd5"
+    },
+    {
+      "id": "core.measure_cover",
+      "version": "1.0.0",
+      "name": "Measure cover",
+      "category": "Measure",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": false,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [
+        "[regions] The share of each region that is covered was measured.",
+        "[!regions] The share of each image that is covered was measured."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "How much of each plot or other region is covered, for example by plants. Without regions: of the whole image.\n\nEvery pixel counts that Threshold or another node has marked. So it doesn't matter whether plants that touch each\nother were separated.\n\n- **cover**: the share of the region that is marked. Parts that the image doesn't show aren't included\n- **covered**: the area of the marked pixels\n\nIf a model has told several classes apart, such as crop and weed, each of them also has a cover of its own.",
+      "inputs": [
+        {
+          "name": "labels",
+          "label": "Labels",
+          "type": "Labels",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": "What covers the ground. For example the result of Threshold on a colour index, or of Segment with a model"
+        },
+        {
+          "name": "regions",
+          "label": "Regions",
+          "type": "Regions",
+          "all": false,
+          "several": false,
+          "optional": true,
+          "picker": null,
+          "models": [],
+          "help": "From Draw regions by hand or Load regions"
+        }
+      ],
+      "params": [],
+      "outputs": [
+        {
+          "name": "regions",
+          "label": "Regions",
+          "type": "Regions",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.measure_cover:measure_cover",
+      "code": "874fcb3e851bb6752859ee1e302098400e415ed5d3dd42d75954a72acd2227af"
+    },
+    {
+      "id": "core.measure_objects",
+      "version": "1.1.0",
+      "name": "Measure objects",
+      "category": "Measure",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": false,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [
+        "[!image] The size and shape of each object were measured.",
+        "[image] The size, shape and brightness of each object were measured."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "Size, shape and brightness of each object. Sizes are in real units if the pixel size is known, otherwise in px.\n\n- **class**: what it is, if a model has said it\n- **area**: number of pixels times the area of a pixel\n- **diameter**: of a circle with the same area\n- **length** and **width**: of the ellipse that fits the object best\n- **roundness**: 1 for a circle, close to 0 for a line. Area divided by the area of a circle as wide as the length\n- **solidity**: 1 if the outline has no dents. Area divided by the area inside a rubber band around the object\n- **mean, sd, min, max, total**: brightness of its pixels, for each channel. The background isn't subtracted, and\n  pixels without data don't count.",
+      "inputs": [
+        {
+          "name": "labels",
+          "label": "Labels",
+          "type": "Labels",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": ""
+        },
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "Image",
+          "all": false,
+          "several": false,
+          "optional": true,
+          "picker": null,
+          "models": [],
+          "help": "Connect it to measure brightness as well."
+        }
+      ],
+      "params": [
+        {
+          "name": "unit",
+          "label": "Sizes in",
+          "default": "auto",
+          "help": "For example cm for small plants on a map, which has metres",
+          "optional": false,
+          "advanced": true,
+          "kind": "choice",
+          "choices": [
+            {
+              "value": "auto",
+              "label": "As the pixel size"
+            },
+            {
+              "value": "nm",
+              "label": "nm"
+            },
+            {
+              "value": "um",
+              "label": "µm"
+            },
+            {
+              "value": "mm",
+              "label": "mm"
+            },
+            {
+              "value": "cm",
+              "label": "cm"
+            },
+            {
+              "value": "m",
+              "label": "m"
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "objects",
+          "label": "Objects",
+          "type": "Objects",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.measure_objects:measure_objects",
+      "code": "9227542971c87847c0a7cdccb5c0cde5c4bba62cc9c4eaae54f443930e065d07"
+    },
+    {
+      "id": "core.report",
+      "version": "1.0.0",
+      "name": "Report",
+      "category": "Output",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": true,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [],
+      "program": null,
+      "program_when": "",
+      "help": "The results on a web page and in a PDF file, with how good they are and how they were made.\n\nConnect as many tables, pictures and charts as you like. Each has the name of its node as the heading, so give the\nnodes good names. They come in the order in which you connected them.\n\n- **Is it right?** Connect the summary of Compare with ground truth, Compare with manual counts or Compare areas.\n  Without one of them, the report says \"Not validated\".\n- A table with a single row becomes large numbers. Of objects, you see the averages, because nobody reads thousands\n  of rows. Export table writes all of them.\n- The report says what went wrong, which images are missing, and what the nodes have warned about.\n- It has a text for the methods section of a paper, with the settings that were used and with references. At the end\n  are all settings, models, versions and the files that went in.\n\nBoth files hold their workflow. Drop one of them on the canvas to open it.",
+      "inputs": [
+        {
+          "name": "tables",
+          "label": "Tables",
+          "type": "Table",
+          "all": true,
+          "several": true,
+          "optional": true,
+          "picker": null,
+          "models": [],
+          "help": "From Summarise, Count per region, or any other node with a table, objects or regions"
+        },
+        {
+          "name": "pictures",
+          "label": "Pictures and charts",
+          "type": "File",
+          "all": true,
+          "several": true,
+          "optional": true,
+          "picker": null,
+          "models": [],
+          "help": "From Draw objects and the charts. PNG and JPEG files"
+        }
+      ],
+      "params": [
+        {
+          "name": "title",
+          "label": "Title",
+          "default": null,
+          "help": "Empty means the name of the workflow",
+          "optional": true,
+          "kind": "text"
+        },
+        {
+          "name": "text",
+          "label": "Text",
+          "default": "",
+          "help": "Your own words at the beginning, for example what was photographed, where and when",
+          "optional": false,
+          "kind": "text",
+          "lines": 5
+        },
+        {
+          "name": "name",
+          "label": "File name",
+          "default": "report",
+          "help": "Without an ending",
+          "optional": false,
+          "kind": "text"
+        },
+        {
+          "name": "most",
+          "label": "Pictures from each node",
+          "default": 3,
+          "help": "The first ones, if a node has more",
+          "optional": false,
+          "advanced": true,
+          "min": 1,
+          "max": 100,
+          "step": null,
+          "unit": null,
+          "slider": false,
+          "kind": "whole"
+        },
+        {
+          "name": "rows",
+          "label": "Rows of a table",
+          "default": 40,
+          "help": "Longer tables are cut, and the report says so",
+          "optional": false,
+          "advanced": true,
+          "min": 1,
+          "max": 1000,
+          "step": null,
+          "unit": null,
+          "slider": false,
+          "kind": "whole"
+        },
+        {
+          "name": "paper",
+          "label": "Paper",
+          "default": "a4",
+          "help": "Of the PDF file",
+          "optional": false,
+          "advanced": true,
+          "kind": "choice",
+          "choices": [
+            {
+              "value": "a4",
+              "label": "A4"
+            },
+            {
+              "value": "letter",
+              "label": "US Letter"
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "page",
+          "label": "Web page",
+          "type": "File",
+          "expands": false
+        },
+        {
+          "name": "pdf",
+          "label": "PDF",
+          "type": "File",
+          "expands": false
+        }
+      ],
+      "story": true,
+      "function": "nodoscope.core_nodes.report:report",
+      "code": "1771283c9715e48d5661a1c7defde508000571828e67c5996b0262c258516383"
+    },
+    {
+      "id": "core.resize",
+      "version": "1.0.0",
+      "name": "Resize to pixel size",
+      "category": "Prepare",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": false,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [
+        "[unit!=px] The pixels were made larger, to {size} {unit}, by averaging.",
+        "[unit=px] The pixels were made {size} times as wide and high, by averaging."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "Make the pixels of an image larger, so that there are fewer of them.\n\nLarge maps become faster to work with. And images from different heights or microscopes get the same pixel size, so\nthat the same settings suit all of them.\n\nA new pixel is the mean of the old ones that it covers. Those without data have no influence. Where they are more\nthan half, there is no data afterwards. Pixels never become smaller, because that wouldn't show more.",
+      "inputs": [
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "Image",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": ""
+        }
+      ],
+      "params": [
+        {
+          "name": "size",
+          "label": "Pixel size",
+          "default": 2.0,
+          "help": "How wide and high a new pixel is",
+          "optional": false,
+          "min": 0,
+          "max": null,
+          "step": null,
+          "unit": null,
+          "slider": false,
+          "kind": "number"
+        },
+        {
+          "name": "unit",
+          "label": "Unit",
+          "default": "px",
+          "help": "On the ground or in the sample. With old pixels, 2 means twice as wide and high as before",
+          "optional": false,
+          "kind": "choice",
+          "choices": [
+            {
+              "value": "nm",
+              "label": "nm"
+            },
+            {
+              "value": "um",
+              "label": "µm"
+            },
+            {
+              "value": "mm",
+              "label": "mm"
+            },
+            {
+              "value": "cm",
+              "label": "cm"
+            },
+            {
+              "value": "m",
+              "label": "m"
+            },
+            {
+              "value": "px",
+              "label": "old pixels"
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "Image",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.resize:resize",
+      "code": "4398aca4ec01d57f37b80041390752a0b69f6aded7d91545cccdeaf3d4474003"
+    },
+    {
+      "id": "core.scale_from_height",
+      "version": "1.0.0",
+      "name": "Scale from flight height",
+      "category": "Prepare",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": false,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [
+        "[!height] For images without a scale, the size of a pixel was calculated from the focal length of the camera and the height above its starting point that the drone had recorded.",
+        "[height] For images without a scale, the size of a pixel was calculated from the focal length of the camera and its height of {height} above the ground."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "Find out how large a pixel of a drone photo is on the ground, from the height of the camera.\n\nMany drones write into each photo how high they were, such as those of DJI. For others, and for a camera on a pole,\nenter the height yourself. Connect Load images directly, because only the camera's own files say all that.\n\n**Sizes can be off by several percent, and densities by twice as much.** A drone measures its height from the place\nwhere it has started, by the pressure of the air. If the field lies lower than that place, or if it has hills, enter\nthe height that you know. A map from Stitch photos is more exact. So is Set scale, after you have measured something\non a photo that you know, such as the distance of two rows.\n\nThe photos have to be taken straight down. An image that has a scale already, such as a map, goes through as it is.",
+      "inputs": [
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "Image",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": ""
+        }
+      ],
+      "params": [
+        {
+          "name": "height",
+          "label": "Flight height",
+          "default": null,
+          "help": "Of the camera above the ground. Empty means what the photo says",
+          "optional": true,
+          "min": 0,
+          "max": null,
+          "step": null,
+          "unit": "m",
+          "slider": false,
+          "kind": "number"
+        },
+        {
+          "name": "lens",
+          "label": "Focal length (35 mm film)",
+          "default": null,
+          "help": "What the manual of the camera calls the 35 mm equivalent. Empty means what the photo says",
+          "optional": true,
+          "advanced": true,
+          "min": 0,
+          "max": null,
+          "step": null,
+          "unit": "mm",
+          "slider": false,
+          "kind": "number"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "Image",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.scale_from_height:scale_from_height",
+      "code": "4fc309fe9e118227a1a9a8ef8b73fffce0dc1f8bc8a2e32f5814d38d22504a29"
+    },
+    {
+      "id": "core.scatter_plot",
+      "version": "1.0.0",
+      "name": "Scatter plot",
+      "category": "Output",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": true,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [],
+      "program": null,
+      "program_when": "",
+      "help": "A chart with a point for each row, to see how two values belong together. A PNG file for slides or papers.\n\nr says how close the points are to a straight line (Pearson's correlation): 1 or -1 on the line, 0 without any line.\nWith groups, there is a small chart for each one, and the points of the other groups are grey.",
+      "inputs": [
+        {
+          "name": "table",
+          "label": "Table",
+          "type": "Table",
+          "all": true,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": ""
+        }
+      ],
+      "params": [
+        {
+          "name": "x",
+          "label": "x axis",
+          "default": null,
+          "help": "The values from left to right",
+          "optional": false,
+          "kind": "column",
+          "of": "table",
+          "numbers": true
+        },
+        {
+          "name": "y",
+          "label": "y axis",
+          "default": null,
+          "help": "The values from bottom to top",
+          "optional": false,
+          "kind": "column",
+          "of": "table",
+          "numbers": true
+        },
+        {
+          "name": "groups",
+          "label": "Groups",
+          "default": null,
+          "help": "A small chart for each group. Choose item to compare images",
+          "optional": true,
+          "kind": "column",
+          "of": "table",
+          "numbers": false
+        },
+        {
+          "name": "title",
+          "label": "Title",
+          "default": null,
+          "help": "Written above the chart",
+          "optional": true,
+          "kind": "text"
+        },
+        {
+          "name": "name",
+          "label": "File name",
+          "default": "scatter plot",
+          "help": "Without an ending",
+          "optional": false,
+          "kind": "text"
+        },
+        {
+          "name": "width",
+          "label": "Picture width",
+          "default": 120,
+          "help": "A column in a journal is about 85 mm wide, and a page 180 mm",
+          "optional": false,
+          "advanced": true,
+          "min": 60,
+          "max": 400,
+          "step": null,
+          "unit": "mm",
+          "slider": false,
+          "kind": "whole"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "file",
+          "label": "File",
+          "type": "File",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.scatter_plot:scatter_plot",
+      "code": "cdec8d3154a6cf880f5a8d848d3b583fc2241219992fb3f5fa8144ff59532488"
+    },
+    {
+      "id": "core.segment_with_model",
+      "version": "1.0.0",
+      "name": "Segment with a model",
+      "category": "Segment",
+      "device": "cpu",
+      "at_once": 2,
+      "saves": false,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [
+        "Each pixel was classified with the model {model}.",
+        "[score!=0] Pixels with a score below {score} were left out.",
+        "Only these classes were used: {kinds}."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "Mark what each pixel is with a trained model, for example crop, weed or soil.\n\nPixels of one class that touch each other become an object. So the result can be used like that of Threshold: Clean\nup removes specks, Split touching objects separates crowns or seeds, and Measure objects gives the size and class of\neach. **Measure cover gives the share of each class**, for the whole image or for each plot.\n\n**Check some images by hand**, because a model can be sure and wrong, most of all if your images differ from those\nwith which it was trained. Compare areas says how good the result is.\n\nA large image is looked at in parts that overlap, with pixels as large as in the training. Of each part, only the\nmiddle counts, because at its edge the model doesn't see what is around a pixel.",
+      "inputs": [
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "Image",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": ""
+        },
+        {
+          "name": "model",
+          "label": "Model",
+          "type": "Model",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [
+            "segment"
+          ],
+          "help": "What it knows, and who may use it, is on its card."
+        }
+      ],
+      "params": [
+        {
+          "name": "kinds",
+          "label": "Only these",
+          "default": null,
+          "help": "Empty means everything that the model knows. What the pixels are doesn't depend on this choice.",
+          "optional": true,
+          "kind": "classes",
+          "of": "model"
+        },
+        {
+          "name": "score",
+          "label": "Lowest score",
+          "default": null,
+          "help": "Pixels with a lower one belong to nothing. 0 means that the most likely class always counts. Empty means what is written on the card of the model",
+          "optional": true,
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "unit": null,
+          "slider": false,
+          "of": "model",
+          "usual": "score",
+          "kind": "number"
+        },
+        {
+          "name": "look",
+          "label": "Look at",
+          "default": "auto",
+          "help": "Parts show small things. The whole image at once is faster, and shows things that fill most of it",
+          "optional": false,
+          "advanced": true,
+          "kind": "choice",
+          "choices": [
+            {
+              "value": "auto",
+              "label": "What suits the model"
+            },
+            {
+              "value": "whole",
+              "label": "The whole image at once"
+            },
+            {
+              "value": "parts",
+              "label": "One part after the other"
+            }
+          ]
+        },
+        {
+          "name": "smaller",
+          "label": "Make the image smaller by",
+          "default": null,
+          "help": "For parts. 2 means half as wide and high. Empty means that its pixels become as large as those with which the model was trained, if both sizes are known",
+          "optional": true,
+          "advanced": true,
+          "min": 0.25,
+          "max": null,
+          "step": 0.5,
+          "unit": null,
+          "slider": false,
+          "kind": "number"
+        },
+        {
+          "name": "overlap",
+          "label": "Overlap of the parts",
+          "default": 25,
+          "help": "More of it helps if you can see the edges of the parts in the result.",
+          "optional": false,
+          "advanced": true,
+          "min": 5,
+          "max": 50,
+          "step": 5,
+          "unit": "pct",
+          "slider": true,
+          "kind": "whole"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "labels",
+          "label": "Labels",
+          "type": "Labels",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.segment_with_model:segment_with_model",
+      "code": "d40c75388f31884d39ad2ce435307e945490d64396c5751196b644e838106688"
+    },
+    {
+      "id": "core.select_channel",
+      "version": "1.1.0",
+      "name": "Select channel",
+      "category": "Prepare",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": false,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [
+        "[channel=grey] Colour images were converted to grey.",
+        "[channel=max] The largest value of all channels was used for each pixel.",
+        "[channel!=grey] [channel!=max] The channel {channel} was used."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "Take one channel of an image, or make one of all of them.",
+      "inputs": [
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "Image",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": ""
+        }
+      ],
+      "params": [
+        {
+          "name": "channel",
+          "label": "Channel",
+          "default": "grey",
+          "help": "A number from 1, a name such as green or DAPI, grey for the brightness of a colour photo, or max for",
+          "optional": false,
+          "kind": "text"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "Image",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.select_channel:select_channel",
+      "code": "b59f7209ef61426cdb6c4c227a3a8d5ee335c12fff8879daec78916618813820"
+    },
+    {
+      "id": "core.set_scale",
+      "version": "1.0.0",
+      "name": "Set scale",
+      "category": "Prepare",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": false,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [
+        "[!height] The width of a pixel was given as {width} {unit}.",
+        "[height] The width and height of a pixel were given as {width} and {height} {unit}."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "Say how large a pixel is in reality, so that sizes come out in real units.\n\nYou find the value in the software of the microscope. Or photograph a ruler, and divide a known length by the number\nof pixels along it. For drone photos it depends on the height above the ground, so a stitched map is better.",
+      "inputs": [
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "Image",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": ""
+        }
+      ],
+      "params": [
+        {
+          "name": "width",
+          "label": "Pixel width",
+          "default": null,
+          "help": "Width of one pixel, in the unit below",
+          "optional": false,
+          "min": 0,
+          "max": null,
+          "step": null,
+          "unit": null,
+          "slider": false,
+          "kind": "number"
+        },
+        {
+          "name": "unit",
+          "label": "Unit",
+          "default": "um",
+          "help": "",
+          "optional": false,
+          "kind": "choice",
+          "choices": [
+            {
+              "value": "nm",
+              "label": "nm"
+            },
+            {
+              "value": "um",
+              "label": "µm"
+            },
+            {
+              "value": "mm",
+              "label": "mm"
+            },
+            {
+              "value": "cm",
+              "label": "cm"
+            },
+            {
+              "value": "m",
+              "label": "m"
+            }
+          ]
+        },
+        {
+          "name": "height",
+          "label": "Pixel height",
+          "default": null,
+          "help": "Only if pixels aren't square",
+          "optional": true,
+          "min": 0,
+          "max": null,
+          "step": null,
+          "unit": null,
+          "slider": false,
+          "kind": "number"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "Image",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.set_scale:set_scale",
+      "code": "1717585765646f858a7c0fbc091eb1927e06a5b19012644a732a17c3762ec8f0"
+    },
+    {
+      "id": "core.smooth",
+      "version": "1.1.0",
+      "name": "Smooth",
+      "category": "Prepare",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": false,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [
+        "[method=gaussian] The images were smoothed with a Gaussian filter (sigma {size} {unit}).",
+        "[method=median] The images were smoothed with a median filter (radius {size} {unit})."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "Remove noise. Edges get softer as well, so use as little as possible. Pixels without data have no influence.",
+      "inputs": [
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "Image",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": ""
+        }
+      ],
+      "params": [
+        {
+          "name": "method",
+          "label": "Method",
+          "default": "gaussian",
+          "help": "Blur suits camera noise. Median removes single bright or dark pixels and keeps edges sharper.",
+          "optional": false,
+          "kind": "choice",
+          "choices": [
+            {
+              "value": "gaussian",
+              "label": "Blur (Gaussian)"
+            },
+            {
+              "value": "median",
+              "label": "Median"
+            }
+          ]
+        },
+        {
+          "name": "size",
+          "label": "Size",
+          "default": 1.0,
+          "help": "Sigma of the blur, or how far the median looks in each direction, which is at least one pixel",
+          "optional": false,
+          "min": 0.5,
+          "max": 20,
+          "step": 0.5,
+          "unit": null,
+          "slider": true,
+          "kind": "number"
+        },
+        {
+          "name": "unit",
+          "label": "Unit",
+          "default": "px",
+          "help": "With a real length, the same setting suits images from any height or microscope.",
+          "optional": false,
+          "kind": "choice",
+          "choices": [
+            {
+              "value": "px",
+              "label": "px"
+            },
+            {
+              "value": "um",
+              "label": "µm"
+            },
+            {
+              "value": "mm",
+              "label": "mm"
+            },
+            {
+              "value": "cm",
+              "label": "cm"
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "Image",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.smooth:smooth",
+      "code": "7ea0a6a8e071382758ef26133ed5f539ab9f57e36490c73d742bd1bea1dcd8df"
+    },
+    {
+      "id": "core.split_objects",
+      "version": "1.1.0",
+      "name": "Split touching objects",
+      "category": "Segment",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": false,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [
+        "Objects that touch each other were split with a watershed on the distance map, where a connection was at least {narrower} narrower than the smaller part."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "Separate round objects that touch, such as nuclei, cells, seeds or the crowns of trees. Not for long or branched\nones.\n\nIt looks for the middle of each part, which is the point farthest from the outline. Where the outline narrows\nbetween two middles, it cuts. This method is known as a watershed on the distance map.",
+      "inputs": [
+        {
+          "name": "labels",
+          "label": "Labels",
+          "type": "Labels",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": ""
+        }
+      ],
+      "params": [
+        {
+          "name": "narrower",
+          "label": "Narrower by",
+          "default": 10.0,
+          "help": "How much narrower a connection has to be than the smaller part, so that it is cut. Higher means fewer",
+          "optional": false,
+          "min": 0,
+          "max": 60,
+          "step": 1,
+          "unit": "pct",
+          "slider": true,
+          "kind": "number"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "labels",
+          "label": "Labels",
+          "type": "Labels",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.split_objects:split_objects",
+      "code": "d6aa27eb026819ca7b875cdae07439fdcdba68384c3fabd885b10b63cf01fdba"
+    },
+    {
+      "id": "core.stitch_photos",
+      "version": "1.0.0",
+      "name": "Stitch photos",
+      "category": "Prepare",
+      "device": "cpu",
+      "at_once": 1,
+      "saves": false,
+      "passes": false,
+      "learns": [],
+      "cite": [
+        "[photos!=1] https://github.com/OpenDroneMap/ODM"
+      ],
+      "method": [
+        "[photos!=1] [method=fast] The {photos} photos were stitched to one map with OpenDroneMap, with its fast orthophoto method.",
+        "[photos!=1] [method=exact] The {photos} photos were stitched to one map with OpenDroneMap, with a model of the surface.",
+        "[photos!=1] [points] Ground control points were used.",
+        "[photos!=1] The pixels of the map were set to {size}.",
+        "[photos!=1] They were stitched in groups of about {group} photos, which were joined afterwards.",
+        "[photos!=1] These settings of OpenDroneMap were changed: {more}."
+      ],
+      "program": "opendronemap",
+      "program_when": "[photos!=1]",
+      "help": "Make one map of the photos from a drone flight. A map that is finished already goes through as it is.\n\nThe photos have to overlap. For fields, 70 % is enough, and for trees and buildings about 80 %. Connect Load images\ndirectly, because only the camera's own files say where the photos were taken.\n\nThe map has real sizes, and it is on the right place of the ground. But the positions of most drones are off by a\nfew metres. If your plots come from another map, use ground control points, or draw the plots on this one.\n\nOpenDroneMap does the work, a free program that the editor brings after a click. It took 11 minutes for 86 photos on\na laptop with 16 GB of memory. If you close Nodoscope in the meantime, the next run goes on where this one was. A\nflight that is too large for the memory is stitched in groups.",
+      "inputs": [
+        {
+          "name": "photos",
+          "label": "Photos",
+          "type": "Image",
+          "all": true,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": "All photos of one flight, or one finished map"
+        },
+        {
+          "name": "points",
+          "label": "Ground control points",
+          "type": "File",
+          "all": false,
+          "several": false,
+          "optional": true,
+          "picker": {
+            "endings": [
+              ".txt"
+            ],
+            "many": false
+          },
+          "models": [],
+          "help": "Places that you measured on the ground, in a file like gcp_list.txt of OpenDroneMap"
+        }
+      ],
+      "params": [
+        {
+          "name": "method",
+          "label": "Method",
+          "default": "fast",
+          "help": "Exact needs much more time and memory",
+          "optional": false,
+          "kind": "choice",
+          "choices": [
+            {
+              "value": "fast",
+              "label": "Fast, for fields"
+            },
+            {
+              "value": "exact",
+              "label": "Exact, for trees and buildings"
+            }
+          ]
+        },
+        {
+          "name": "size",
+          "label": "Pixel size",
+          "default": null,
+          "help": "Of the map. Empty means as fine as the photos",
+          "optional": true,
+          "min": 0.1,
+          "max": null,
+          "step": null,
+          "unit": "cm",
+          "slider": false,
+          "kind": "number"
+        },
+        {
+          "name": "group",
+          "label": "Photos at once",
+          "default": null,
+          "help": "Empty means as many as fit into the memory. Where two groups meet, the map can be off by a few decimetres",
+          "optional": true,
+          "advanced": true,
+          "min": 20,
+          "max": null,
+          "step": null,
+          "unit": null,
+          "slider": false,
+          "kind": "whole"
+        },
+        {
+          "name": "more",
+          "label": "Other settings",
+          "default": "",
+          "help": "Of OpenDroneMap, as in its documentation, for example --rolling-shutter --feature-quality ultra",
+          "optional": false,
+          "advanced": true,
+          "kind": "text"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "Image",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.stitch_photos:stitch_photos",
+      "code": "d249b8fa48ab7e983d9000b9a432ea6b164f7586831e97781edc2c7ad6e52442"
+    },
+    {
+      "id": "core.subtract_background",
+      "version": "1.1.0",
+      "name": "Subtract background",
+      "category": "Prepare",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": false,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [
+        "[objects=bright] The background, estimated with a morphological opening (radius {radius} {unit}), was subtracted.",
+        "[objects=dark] The background, estimated with a morphological closing (radius {radius} {unit}), was subtracted."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "Even out uneven light, so that one threshold fits the whole image. The background becomes black behind bright\nobjects, and white behind dark ones.\n\nCheck the result: in images without objects, this also makes noise easier to mistake for objects.",
+      "inputs": [
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "Image",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": ""
+        }
+      ],
+      "params": [
+        {
+          "name": "radius",
+          "label": "Radius",
+          "default": 50.0,
+          "help": "Larger than the largest object. Everything smaller than this stays.",
+          "optional": false,
+          "min": 5,
+          "max": 500,
+          "step": 5,
+          "unit": null,
+          "slider": true,
+          "kind": "number"
+        },
+        {
+          "name": "unit",
+          "label": "Unit",
+          "default": "px",
+          "help": "With a real length, the same setting suits images from any height or microscope.",
+          "optional": false,
+          "kind": "choice",
+          "choices": [
+            {
+              "value": "px",
+              "label": "px"
+            },
+            {
+              "value": "um",
+              "label": "µm"
+            },
+            {
+              "value": "mm",
+              "label": "mm"
+            },
+            {
+              "value": "cm",
+              "label": "cm"
+            }
+          ]
+        },
+        {
+          "name": "objects",
+          "label": "Objects",
+          "default": "bright",
+          "help": "Are the objects brighter or darker than the background?",
+          "optional": false,
+          "kind": "choice",
+          "choices": [
+            {
+              "value": "bright",
+              "label": "Brighter"
+            },
+            {
+              "value": "dark",
+              "label": "Darker"
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "Image",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.subtract_background:subtract_background",
+      "code": "cfd0397df10f7b285768416bf9920cedbf47151a596f08149cdd9f16fb1c3c9e"
+    },
+    {
+      "id": "core.summarise",
+      "version": "1.2.0",
+      "name": "Summarise",
+      "category": "Measure",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": false,
+      "passes": false,
+      "learns": [],
+      "cite": [],
+      "method": [
+        "The objects were counted and summarised for each image."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "One row per image: how many objects it has, how dense they are, how much they cover, and average values.\n\nThe density needs a pixel size. Empty parts, such as those around a map, don't belong to the area. The standard\ndeviation (sd) is that of the objects in the image.",
+      "inputs": [
+        {
+          "name": "objects",
+          "label": "Objects",
+          "type": "Objects",
+          "all": true,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": ""
+        }
+      ],
+      "params": [
+        {
+          "name": "columns",
+          "label": "Averages of",
+          "default": null,
+          "help": "Mean, median and standard deviation of these. Empty means the area.",
+          "optional": true,
+          "kind": "columns",
+          "of": "objects",
+          "numbers": true
+        },
+        {
+          "name": "by",
+          "label": "Count separately",
+          "default": null,
+          "help": "A column with groups, such as class. Then there is also a count for each of them",
+          "optional": true,
+          "kind": "column",
+          "of": "objects",
+          "numbers": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "table",
+          "label": "Table",
+          "type": "Table",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.summarise:summarise",
+      "code": "927d1d4bd3ee7ac012aa527833598b8d1e2b0909ec1d791d11c59ad12c064745"
+    },
+    {
+      "id": "core.threshold",
+      "version": "1.1.0",
+      "name": "Threshold",
+      "category": "Segment",
+      "device": "cpu",
+      "at_once": 0,
+      "saves": false,
+      "passes": false,
+      "learns": [],
+      "cite": [
+        "[method=otsu] 10.1109/TSMC.1979.4310076",
+        "[method=li] 10.1016/S0167-8655(98)00057-9",
+        "[method=triangle] 10.1177/25.7.70454"
+      ],
+      "method": [
+        "[method=otsu] Objects were separated from the background with the threshold of Otsu for each image.",
+        "[method=li] Objects were separated from the background with the threshold of Li for each image, which has the minimum cross entropy.",
+        "[method=triangle] Objects were separated from the background with the triangle threshold for each image.",
+        "[method=fixed] [objects=bright] Pixels above {value} counted as objects.",
+        "[method=fixed] [objects=dark] Pixels up to {value} counted as objects.",
+        "[method!=fixed] [adjust!=1] This threshold was multiplied by {adjust}.",
+        "[method!=fixed] [objects=bright] It was never lower than {limit}.",
+        "[method!=fixed] [objects=dark] It was never higher than {limit}."
+      ],
+      "program": null,
+      "program_when": "",
+      "help": "Separate objects from the background by their brightness. Each connected area gets its own number.\n\nAn automatic threshold finds something in every image, even in an empty one. If some of your images may be empty,\nset a limit.",
+      "inputs": [
+        {
+          "name": "image",
+          "label": "Image",
+          "type": "Image",
+          "all": false,
+          "several": false,
+          "optional": false,
+          "picker": null,
+          "models": [],
+          "help": ""
+        }
+      ],
+      "params": [
+        {
+          "name": "method",
+          "label": "Method",
+          "default": "otsu",
+          "help": "Otsu suits objects that are clearly brighter than the rest. Li also finds dim ones. Triangle suits images with few objects. Fixed value uses the same threshold for all images.",
+          "optional": false,
+          "kind": "choice",
+          "choices": [
+            {
+              "value": "otsu",
+              "label": "Otsu"
+            },
+            {
+              "value": "li",
+              "label": "Li"
+            },
+            {
+              "value": "triangle",
+              "label": "Triangle"
+            },
+            {
+              "value": "fixed",
+              "label": "Fixed value"
+            }
+          ]
+        },
+        {
+          "name": "adjust",
+          "label": "Adjust",
+          "default": 1.0,
+          "help": "Multiplies the automatic threshold. For bright objects, less than 1 finds more.",
+          "optional": false,
+          "min": 0.1,
+          "max": 3,
+          "step": 0.05,
+          "unit": null,
+          "slider": true,
+          "kind": "number"
+        },
+        {
+          "name": "value",
+          "label": "Value",
+          "default": null,
+          "help": "The threshold, for the method Fixed value",
+          "optional": true,
+          "kind": "number"
+        },
+        {
+          "name": "limit",
+          "label": "Limit",
+          "default": null,
+          "help": "For bright objects the threshold never goes below this, and for dark objects never above",
+          "optional": true,
+          "kind": "number"
+        },
+        {
+          "name": "objects",
+          "label": "Objects",
+          "default": "bright",
+          "help": "Are the objects brighter or darker than the background?",
+          "optional": false,
+          "kind": "choice",
+          "choices": [
+            {
+              "value": "bright",
+              "label": "Brighter"
+            },
+            {
+              "value": "dark",
+              "label": "Darker"
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "labels",
+          "label": "Labels",
+          "type": "Labels",
+          "expands": false
+        }
+      ],
+      "story": false,
+      "function": "nodoscope.core_nodes.threshold:threshold",
+      "code": "538b75b92a59c4026949df0ff63bff733915bfbd839c3e3ca7dcecdb741b955e"
+    }
+  ]
+}

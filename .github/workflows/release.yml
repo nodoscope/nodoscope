@@ -1,0 +1,303 @@
+# From a tag to a release.
+# Started by hand, this only rehearses: it builds and tries everything, and publishes nothing.
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]*"]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    uses: $/.github/workflows/ci.yml # $: of this commit
+    permissions:
+      contents: read
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      final: ${{ steps.tag.outputs.final }}
+      sums: ${{ steps.sums.outputs.sums }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+          enable-cache: false # nothing that somebody else could have put there
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: uv sync --locked
+      - name: Does everything fit to this tag?
+        id: tag
+        if: github.event_name == 'push'
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::This commit isn't on main."; exit 1; }
+          uv run --no-sync python scripts/release.py check "$GITHUB_REF_NAME"
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9.]+$ ]] && echo final=true >> "$GITHUB_OUTPUT" || echo final=false >> "$GITHUB_OUTPUT"
+      - run: npm ci --ignore-scripts && npm run build
+        working-directory: frontend
+      - run: uv run --no-sync python scripts/website.py && uv run --no-sync python scripts/release.py pack dist
+      # Other jobs of this run could put something else where these files are kept. Nothing can change what this one says.
+      - name: Write down the checksums
+        id: sums
+        run: |
+          { echo "sums<<END"; (cd dist && sha256sum -- *); echo "END"; } | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nodoscope-sdk
+          path: dist/nodoscope_sdk-*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nodoscope
+          path: dist/nodoscope-*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nodoscope-page
+          path: |
+            dist/Nodoscope.zip
+            dist/notes.md
+          if-no-files-found: error
+
+  pages:
+    name: the web site with the demo
+    runs-on: ubuntu-latest
+    timeout-minutes: 45 # recording the demo takes most of it
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/site
+
+  try:
+    name: try on ${{ matrix.os }}
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        # The minutes of a Mac count ten times as long as the repository is private.
+        os: ${{ fromJSON(github.event.repository.visibility == 'public' && '["ubuntu-latest", "windows-latest", "macos-latest", "macos-15-intel"]' || '["ubuntu-latest", "windows-latest"]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: nodoscope*
+          path: dist
+          merge-multiple: true
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+          enable-cache: false
+      - name: With a terminal
+        run: uv run --no-project --with psutil python scripts/first_result.py --packages dist
+      - name: Without a terminal
+        run: uv run --no-project --with psutil python scripts/first_result.py --start-file --kit dist/Nodoscope.zip
+
+  # Everything below publishes something, so it needs a tag and a public repository.
+
+  rules:
+    name: a person has to agree
+    needs: [checks, try, pages]
+    if: github.event_name == 'push' && github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    steps:
+      # GitHub makes an environment without any rule if a job names one that doesn't exist. So look before.
+      - run: |
+          for name in pypi-sdk pypi; do
+            gh api "repos/$GITHUB_REPOSITORY/environments/$name" --jq '.protection_rules[].type' | grep -qx required_reviewers ||
+              { echo "::error::The environment $name has no reviewer. Add one in the settings of the repository."; exit 1; }
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  # PyPI wants one environment for each new project, and one job for each upload. The SDK comes first, because the app
+  # needs it.
+
+  testpypi-sdk:
+    needs: [build, rules]
+    if: github.event_name == 'push' && github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: testpypi-sdk
+      url: https://test.pypi.org/p/nodoscope-sdk
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nodoscope-sdk
+          path: dist
+      - name: Are these the files that were built and tried?
+        run: |
+          (cd dist && sha256sum -- *) > here.txt
+          test -s here.txt && ! grep -vxF -- "$SUMS" here.txt
+        env:
+          SUMS: ${{ needs.build.outputs.sums }}
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          skip-existing: true
+
+  testpypi:
+    needs: [build, testpypi-sdk]
+    if: github.event_name == 'push' && github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/nodoscope
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nodoscope
+          path: dist
+      - name: Are these the files that were built and tried?
+        run: |
+          (cd dist && sha256sum -- *) > here.txt
+          test -s here.txt && ! grep -vxF -- "$SUMS" here.txt
+        env:
+          SUMS: ${{ needs.build.outputs.sums }}
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          skip-existing: true
+
+  pypi-sdk:
+    needs: [build, testpypi]
+    if: github.event_name == 'push' && github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi-sdk # waits for a maintainer
+      url: https://pypi.org/p/nodoscope-sdk
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nodoscope-sdk
+          path: dist
+      - name: Are these the files that were built and tried?
+        run: |
+          (cd dist && sha256sum -- *) > here.txt
+          test -s here.txt && ! grep -vxF -- "$SUMS" here.txt
+        env:
+          SUMS: ${{ needs.build.outputs.sums }}
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  pypi:
+    needs: [build, pypi-sdk]
+    if: github.event_name == 'push' && github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi # waits as well
+      url: https://pypi.org/p/nodoscope
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nodoscope
+          path: dist
+      - name: Are these the files that were built and tried?
+        run: |
+          (cd dist && sha256sum -- *) > here.txt
+          test -s here.txt && ! grep -vxF -- "$SUMS" here.txt
+        env:
+          SUMS: ${{ needs.build.outputs.sums }}
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  typed:
+    name: does it work as people type it?
+    needs: pypi
+    if: github.event_name == 'push' && github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {} # it runs all libraries, so it may do nothing else
+    steps:
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+          enable-cache: false
+      - run: |
+          for wait in 0 15 30 60 120; do # until PyPI shows it everywhere
+            sleep $wait
+            uvx --refresh "nodoscope@${GITHUB_REF_NAME#v}" --version && exit 0
+          done
+          exit 1
+
+  page:
+    name: page of the release
+    needs: [build, typed]
+    if: github.event_name == 'push' && github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: nodoscope*
+          path: dist
+          merge-multiple: true
+      - name: Are these the files that were built and tried?
+        run: |
+          (cd dist && sha256sum -- *) > here.txt
+          test -s here.txt && ! grep -vxF -- "$SUMS" here.txt
+        env:
+          SUMS: ${{ needs.build.outputs.sums }}
+      - run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9.]+$ ]] || testers=--prerelease
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Nodoscope ${GITHUB_REF_NAME#v}" \
+            --notes-file dist/notes.md ${testers:-} dist/Nodoscope.zip dist/*.whl dist/*.tar.gz
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+
+  site:
+    needs: [build, page]
+    if: needs.build.outputs.final == 'true' && github.event_name == 'push' && github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: site
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.site.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - id: site
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

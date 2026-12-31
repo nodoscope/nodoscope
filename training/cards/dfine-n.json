@@ -1,0 +1,46 @@
+{
+  "nodoscope_model": 1,
+  "id": "dfine-n",
+  "name": "D-FINE N",
+  "about": "The small sister of D-FINE S, for slow computers and many photos. It finds the same 80 kinds of everyday things in ordinary photos: people, vehicles, animals, fruit, dishes, furniture and more. It is twice as fast, and misses more. It doesn't know plants, cells, or how things look from above.",
+  "task": "detect",
+  "file": {
+    "name": "dfine-n.onnx",
+    "sha256": "ed0802f6e317157eab0f5f663dfc6c780142720254a90ec14f4a0a79e6b5a726",
+    "bytes": 15531616
+  },
+  "classes": [
+    "person", "bicycle", "car", "motorcycle", "airplane", "bus", "train", "truck", "boat", "traffic light",
+    "fire hydrant", "stop sign", "parking meter", "bench", "bird", "cat", "dog", "horse", "sheep", "cow",
+    "elephant", "bear", "zebra", "giraffe", "backpack", "umbrella", "handbag", "tie", "suitcase", "frisbee",
+    "skis", "snowboard", "sports ball", "kite", "baseball bat", "baseball glove", "skateboard", "surfboard",
+    "tennis racket", "bottle", "wine glass", "cup", "fork", "knife", "spoon", "bowl", "banana", "apple", "sandwich",
+    "orange", "broccoli", "carrot", "hot dog", "pizza", "donut", "cake", "chair", "couch", "potted plant", "bed",
+    "dining table", "toilet", "tv", "laptop", "mouse", "remote", "keyboard", "cell phone", "microwave", "oven",
+    "toaster", "sink", "refrigerator", "book", "clock", "vase", "scissors", "teddy bear", "hair drier", "toothbrush"
+  ],
+  "input": {
+    "name": "images",
+    "width": 640,
+    "height": 640
+  },
+  "output": {
+    "layout": "boxes",
+    "boxes": "boxes",
+    "scores": "scores"
+  },
+  "looks_at": "image",
+  "score": 0.4,
+  "overlap": 0.5,
+  "licence": "Apache-2.0",
+  "commercial": "yes",
+  "licence_note": "Its makers say so for the weights that were trained only with COCO, and these are the ones.",
+  "trained_on": "COCO 2017, 118,000 photos from the web",
+  "accuracy": "Average precision (AP 50 to 95) of 42.8 % on the 5,000 test photos of COCO, measured by its makers",
+  "page": "https://github.com/Peterande/D-FINE",
+  "cite": [
+    "10.48550/arXiv.2410.13842"
+  ],
+  "memory_mb": 110,
+  "seconds": 0.08
+}

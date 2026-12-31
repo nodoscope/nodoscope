@@ -1,0 +1,46 @@
+# Local tools, downloads and results
+/.tools/
+/.cache/
+/out/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+
+# Editor
+node_modules/
+/frontend/test-results/
+/frontend/playwright-report/
+/packages/nodoscope/src/nodoscope/web/
+/packages/nodoscope/src/nodoscope/manual/
+*.tsbuildinfo
+
+# Systems and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Trained models. They are published on their own
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.bin
+*.onnx

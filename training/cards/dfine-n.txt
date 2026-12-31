@@ -1,0 +1,8 @@
+D-FINE N
+
+This network and its weights come from D-FINE: https://github.com/Peterande/D-FINE
+Copyright (c) 2024 The D-FINE Authors. All Rights Reserved.
+Copyright (c) 2023 lyuwenyu. All Rights Reserved.
+Licensed under the Apache License, Version 2.0. The file "Apache-2.0.txt" has its text.
+
+Nodoscope has only turned them into an ONNX file. It finds the same things as the original.

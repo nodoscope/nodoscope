@@ -1,0 +1,19 @@
+Young crop plants
+
+Copyright 2026 Collins Patrick Ohagwu and the Nodoscope contributors
+Licensed under the Apache License, Version 2.0. The file "Apache-2.0.txt" has its text.
+
+This network began with D-FINE S and its weights for the photos of COCO: https://github.com/Peterande/D-FINE
+Copyright (c) 2024 The D-FINE Authors. All Rights Reserved.
+Copyright (c) 2023 lyuwenyu. All Rights Reserved.
+It is under the Apache License, Version 2.0, too. We have changed it: it knows one kind of thing instead of 80, it was
+trained with the photos below, and it was turned into an ONNX file.
+
+The photos and the marks from which it has learned are under CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). The file doesn't contain them.
+
+- MatchPlant, by Worasit Sangjan, Piyush Pandey, Norman Best and Jacob Washburn (2025),
+  https://doi.org/10.5281/zenodo.14856123
+- Plant detection and counting from high-resolution RGB images acquired from UAVs, by Etienne David, Gaëtan Daubige,
+  François Joudelat, Philippe Burger, Alexis Comar, Benoit de Solan and Frédéric Baret (2021),
+  https://zenodo.org/records/4890370

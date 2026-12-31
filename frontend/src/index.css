@@ -1,0 +1,665 @@
+@layer theme, base, xyflow, components, utilities;
+@import "tailwindcss";
+@import "@xyflow/react/style.css" layer(xyflow);
+
+/*
+ * Every colour is defined once, for both themes. The button in the top bar only changes color-scheme. Text has a contrast
+ * of at least 4.5 : 1 on every background it is used on.
+ */
+:root {
+  color-scheme: light dark;
+
+  --canvas: light-dark(#eceee9, #121416);
+  --dots: light-dark(#c3c8bd, #30353a);
+  --panel: light-dark(#f8f9f6, #191c1f);
+  --card: light-dark(#ffffff, #202428);
+  --field: light-dark(#f1f3ee, #15181a);
+  --hover: light-dark(#eaede6, #2c3136);
+  --line: light-dark(#d5dacf, #363c42);
+  --ink: light-dark(#1a1e18, #eceff1);
+  --soft: light-dark(#555d51, #a9b1b8);
+  --faint: light-dark(#656d60, #929ba2);
+
+  --brand: light-dark(#0f766e, #2dd4bf);
+  --on-brand: light-dark(#ffffff, #04211d);
+  --run: light-dark(#2260e7, #6ea8ff);
+  --good: light-dark(#077a37, #4ade80);
+  --stale: light-dark(#a55200, #f5b82e);
+  --bad: light-dark(#c42121, #ff8080);
+
+  /* What a wire carries. These colours (Okabe and Ito) can be told apart with every kind of colour vision. */
+  --type-image: #56b4e9;
+  --type-labels: #e69f00;
+  --type-objects: #009e73;
+  --type-regions: light-dark(#cdbb00, #f0e442);
+  --type-table: light-dark(#0072b2, #3a94cf);
+  --type-model: #d55e00;
+  --type-file: #cc79a7;
+
+  /* Colours that the user can give to nodes, notes and frames. */
+  --tint-red: light-dark(#e05252, #e06c6c);
+  --tint-orange: light-dark(#dd8a2f, #dd9a4f);
+  --tint-yellow: light-dark(#cbb21d, #d8c548);
+  --tint-green: light-dark(#4b9e57, #62b26d);
+  --tint-blue: light-dark(#3f83cf, #5e9ee0);
+  --tint-purple: light-dark(#8a63c4, #a384d6);
+
+  accent-color: var(--brand);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-panel: var(--panel);
+  --color-card: var(--card);
+  --color-field: var(--field);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-faint: var(--faint);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-run: var(--run);
+  --color-good: var(--good);
+  --color-stale: var(--stale);
+  --color-bad: var(--bad);
+  --text-2xs: 0.6875rem;
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.12), 0 12px 32px -8px rgb(0 0 0 / 0.35);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 13px;
+    overflow: hidden;
+    overscroll-behavior: none; /* two fingers sideways must not go back a page */
+  }
+
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--brand) 35%, transparent);
+  }
+
+  /* Browsers show it in their own green otherwise. */
+  progress,
+  ::-webkit-progress-bar {
+    appearance: none;
+    background: var(--line);
+    border-radius: 2px;
+  }
+
+  ::-webkit-progress-value {
+    background: var(--brand);
+    border-radius: 2px;
+  }
+
+  ::-moz-progress-bar {
+    background: var(--brand);
+    border-radius: 2px;
+  }
+}
+
+@layer components {
+  /* --- the canvas --- */
+
+  .react-flow {
+    --thick: 2px;
+    --xy-background-color: var(--canvas);
+    --xy-background-pattern-dots-color: var(--dots);
+    --xy-minimap-background-color: var(--panel);
+    --xy-minimap-mask-background-color: color-mix(in oklab, var(--canvas) 70%, transparent);
+    --xy-edge-stroke: var(--faint);
+    --xy-selection-background-color: color-mix(in oklab, var(--brand) 10%, transparent);
+    --xy-selection-border: 1px solid var(--brand);
+    --xy-attribution-background-color: transparent;
+    font-family: inherit;
+  }
+
+  .react-flow__attribution a {
+    color: var(--faint);
+  }
+
+  /* The focus has a ring of its own, because a node can be selected as well. --thick is right for every zoom. */
+  .react-flow__node:focus-visible {
+    border-radius: 12px;
+    outline: var(--thick) solid var(--ink);
+    outline-offset: calc(2 * var(--thick) + 1px);
+  }
+
+  /* The frame of several selected nodes would cover their fields. The nodes themselves show that they are selected. */
+  .react-flow__nodesselection-rect {
+    border: 0;
+    background: none;
+  }
+
+  /* --- nodes --- */
+
+  /* Same as STEP_WIDTH. A node that the user made wider has its own width. */
+  .react-flow__node-step {
+    width: 264px;
+  }
+
+  .step {
+    --edge: var(--line);
+    background: var(--card);
+    border: 1px solid var(--edge);
+    border-radius: 10px;
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.08),
+      0 4px 12px -6px rgb(0 0 0 / 0.18);
+    font-size: 12px;
+    position: relative;
+    width: 100%;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s,
+      opacity 0.2s;
+  }
+
+  .step[data-light="done"],
+  .step[data-light="cached"] {
+    --edge: color-mix(in oklab, var(--good) 65%, var(--line));
+  }
+
+  .step[data-light="stale"] {
+    --edge: color-mix(in oklab, var(--stale) 45%, var(--line));
+  }
+
+  .step[data-light="incomplete"] {
+    --edge: var(--stale);
+  }
+
+  .step[data-light="failed"] {
+    --edge: var(--bad);
+    box-shadow:
+      0 0 0 1px var(--bad),
+      0 0 22px -6px var(--bad);
+  }
+
+  .step[data-light="running"] {
+    --edge: var(--run);
+    animation: glow 1.4s ease-in-out infinite alternate;
+  }
+
+  .step[data-mode="mute"],
+  .step[data-light="muted"] {
+    opacity: 0.5;
+  }
+
+  .step[data-mode="bypass"] {
+    border-style: dashed;
+    opacity: 0.65;
+  }
+
+  .step > header {
+    background: color-mix(in oklab, var(--tint, transparent) 28%, transparent);
+    border-radius: 9px 9px 0 0;
+  }
+
+  .doing {
+    animation: appear 0.2s 2s both;
+    bottom: calc(100% + 3px);
+    color: var(--soft);
+    display: flex;
+    font-size: 11px;
+    gap: 8px;
+    inset-inline: 4px;
+    justify-content: space-between;
+    pointer-events: none;
+    position: absolute;
+    white-space: nowrap;
+  }
+
+  /* The step may be cut off, but not the time. */
+  .doing > :not(:last-child) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  [data-far] .doing {
+    display: none; /* too small. The bar at the top says it as well */
+  }
+
+  .react-flow__node.selected :is(.step, .note) {
+    outline: var(--thick) solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  /* --- names on a canvas that is seen from far away, where --name is their size --- */
+
+  .react-flow[data-far] {
+    --thick: calc(var(--name) * 0.14);
+  }
+
+  .far {
+    display: none;
+  }
+
+  [data-far] .far {
+    --shade: color-mix(in oklab, var(--tint, transparent) 28%, transparent);
+    background: linear-gradient(var(--shade), var(--shade)) var(--card);
+    border-radius: 9px 9px 0 0;
+    display: block;
+    font-size: var(--name);
+    font-weight: 600;
+    line-height: 1.15;
+    min-height: 34px; /* of the header */
+    inset: 0 0 auto;
+    padding: 0.25em 0.35em;
+    position: absolute;
+    text-wrap: balance;
+    z-index: 1; /* below the ports */
+  }
+
+  [data-far] .step[data-collapsed] .far > p {
+    font-size: min(var(--name), 22px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The light sits on the corner, so that it takes no room from the name. */
+  .far > span {
+    background: var(--card);
+    border-radius: 50%;
+    height: 1.3em;
+    position: absolute;
+    right: -0.55em;
+    top: -0.55em;
+    width: 1.3em;
+  }
+
+  /* Whoever uses the keyboard sees what has the focus. */
+  [data-far] .step:has(header :focus-visible) .far {
+    display: none;
+  }
+
+  [data-tiny] .port-name {
+    visibility: hidden;
+  }
+
+  .frame-title {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  [data-far] .frame-title {
+    font-size: var(--name);
+    line-height: 1.15;
+  }
+
+  /* --- ports --- */
+
+  /* Light blue and yellow can hardly be seen on a light canvas, so they get a darker rim there. */
+  .port,
+  .rim {
+    --rim: light-dark(color-mix(in oklab, var(--type) 70%, var(--ink)), var(--type));
+  }
+
+  .port.react-flow__handle {
+    width: 11px;
+    height: 11px;
+    min-width: 0;
+    min-height: 0;
+    border: 2px solid var(--card);
+    background: var(--type);
+    box-shadow: 0 0 0 1px var(--rim);
+    transition:
+      scale 0.12s,
+      opacity 0.12s;
+    z-index: 2; /* in front of the edge that changes the width of a node */
+  }
+
+  .port.react-flow__handle::before {
+    /* A larger place to grab */
+    content: "";
+    position: absolute;
+    inset: -9px;
+    border-radius: 50%;
+  }
+
+  .port.connectionindicator:hover,
+  .port.connectingto {
+    scale: 1.35;
+  }
+
+  .port[data-empty="true"] {
+    background: var(--card);
+  }
+
+  /* Any number of wires can end here. */
+  .port[data-several="true"] {
+    height: 18px;
+    border-radius: 6px;
+  }
+
+  .port[data-fits="no"] {
+    opacity: 0.18;
+  }
+
+  .port[data-fits="yes"] {
+    scale: 1.35;
+  }
+
+  /* --- wires --- */
+
+  .react-flow__edge {
+    --wide: var(--thick);
+  }
+
+  .react-flow__edge:hover,
+  .react-flow__edge.selected {
+    --wide: calc(1.75 * var(--thick));
+  }
+
+  .react-flow__edge .react-flow__edge-path {
+    stroke: var(--type, var(--faint));
+    stroke-width: var(--wide);
+  }
+
+  .rim {
+    fill: none;
+    stroke: var(--rim);
+    stroke-width: calc(var(--wide) + 0.7 * var(--thick));
+  }
+
+  /* --- frames and notes --- */
+
+  .frame {
+    border: 1px solid color-mix(in oklab, var(--tint, var(--faint)) 60%, transparent);
+    background: color-mix(in oklab, var(--tint, var(--faint)) 9%, transparent);
+    border-radius: 12px;
+    height: 100%;
+  }
+
+  .react-flow__node.selected .frame {
+    outline: var(--thick) solid var(--brand);
+  }
+
+  .note {
+    background: color-mix(in oklab, var(--tint, #d9b400) 18%, var(--card));
+    border: 1px solid color-mix(in oklab, var(--tint, #d9b400) 45%, var(--line));
+    border-radius: 8px;
+    height: 100%;
+  }
+
+  .corner {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 14px;
+    height: 14px;
+    cursor: nwse-resize;
+    border-right: 2px solid var(--faint);
+    border-bottom: 2px solid var(--faint);
+    border-radius: 0 0 8px 0;
+    opacity: 0;
+  }
+
+  .react-flow__node:hover .corner,
+  .react-flow__node.selected .corner {
+    opacity: 0.7;
+  }
+
+  /* --- words that lead to a node --- */
+
+  .link {
+    border-radius: 2px;
+    color: var(--brand);
+    font-weight: 500;
+    text-align: left;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--brand) 40%, transparent);
+    text-underline-offset: 2px;
+  }
+
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* --- fields --- */
+
+  .field {
+    background: var(--field);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    color: var(--ink);
+    height: 24px;
+    min-width: 0;
+    padding: 0 6px;
+    width: 100%;
+  }
+
+  .field:hover {
+    border-color: var(--line);
+  }
+
+  /* As wide as what is chosen. Browsers that don't know this make it as wide as the longest choice. */
+  .field.short {
+    field-sizing: content;
+    width: auto;
+  }
+
+  .field:focus-visible {
+    border-color: var(--brand);
+    outline: 1px solid var(--brand);
+    outline-offset: 0;
+  }
+
+  .field::placeholder {
+    color: var(--faint);
+  }
+
+  .field[aria-invalid="true"] {
+    border-color: var(--bad);
+  }
+
+  textarea.field {
+    height: auto;
+    padding: 4px 6px;
+    resize: vertical;
+  }
+
+  .table-box:focus-visible {
+    outline-offset: -2px; /* the parts around it would cover the ring */
+  }
+
+  /* deck.gl takes the ring away from its canvas. */
+  .picture:has(canvas:focus-visible)::after {
+    content: "";
+    inset: 0;
+    outline: 2px solid var(--brand);
+    outline-offset: -2px;
+    pointer-events: none;
+    position: absolute;
+  }
+
+  /* What the user takes hold of, to change a region. White with a dark edge can be seen on every image. */
+  .grip {
+    --size: 13px;
+    background: #fff;
+    border: 1.5px solid #000;
+    border-radius: 50%;
+    color: #000;
+    cursor: move;
+    display: grid;
+    forced-color-adjust: none;
+    height: var(--size);
+    left: 0;
+    place-items: center;
+    position: absolute;
+    top: 0;
+    touch-action: none;
+    width: var(--size);
+  }
+
+  .grip::before {
+    /* A larger place to grab */
+    content: "";
+    inset: -6px;
+    position: absolute;
+  }
+
+  .grip:hover,
+  .grip:focus-visible {
+    background: var(--brand);
+    color: var(--on-brand);
+  }
+
+  .grip[data-grip="all"] {
+    --size: 24px;
+  }
+
+  .grip[data-grip="side"] {
+    border-radius: 3px;
+  }
+
+  .grip[data-grip="more"] {
+    --size: 11px;
+    opacity: 0.75;
+  }
+
+  /* The rows for the new order are on their way. Usually that takes too short a time to be seen. */
+  .table-box[aria-busy="true"] tbody {
+    opacity: 0.5;
+    transition: opacity 0.2s 0.2s;
+  }
+
+  /* --- buttons --- */
+
+  .button {
+    align-items: center;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--card);
+    display: inline-flex;
+    font-weight: 500;
+    gap: 6px;
+    height: 30px;
+    justify-content: center;
+    padding: 0 12px;
+    white-space: nowrap;
+  }
+
+  .button:disabled {
+    opacity: 0.4;
+  }
+
+  .button:hover:not(:disabled) {
+    background: var(--hover);
+  }
+
+  .button.main {
+    background: var(--brand);
+    border-color: transparent;
+    color: var(--on-brand);
+  }
+
+  .button.main:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--brand) 88%, var(--ink));
+  }
+
+  .button.plain {
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .button.plain:hover:not(:disabled) {
+    background: var(--hover);
+  }
+
+  .button.square {
+    padding: 0;
+    width: 30px;
+  }
+
+  .button.small {
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 6px;
+  }
+
+  .button.small.square {
+    padding: 0;
+    width: 24px;
+  }
+
+  .button[aria-pressed="true"] {
+    background: var(--hover);
+    color: var(--brand);
+  }
+
+  kbd {
+    border: 1px solid var(--line);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    background: var(--field);
+    color: var(--soft);
+    font: inherit;
+    font-size: 11px;
+    padding: 0 5px;
+  }
+
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.45);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes glow {
+  from {
+    box-shadow:
+      0 0 0 1px var(--run),
+      0 0 8px -4px var(--run);
+  }
+  to {
+    box-shadow:
+      0 0 0 1px var(--run),
+      0 0 26px 0 color-mix(in oklab, var(--run) 60%, transparent);
+  }
+}
+
+/* High contrast in Windows: only the browser's own few colours are left, so what is chosen needs one of them. */
+@media (forced-colors: active) {
+  [role^="menuitem"]:focus,
+  [role="option"][aria-selected="true"],
+  tr[aria-current="true"],
+  nav [aria-pressed="true"],
+  .button[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+/* biome-ignore-start lint/complexity/noImportantStyles: this wish of the user goes before everything else */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+  }
+}
+/* biome-ignore-end lint/complexity/noImportantStyles: see above */

@@ -1,0 +1,40 @@
+# The documentation as a web site on GitHub Pages, and the demo in the browser. A release does the same, so the site is
+# about the released version. This is for correcting something in between: start it by hand from a branch that begins at the
+# release. From a private repository, it only builds the site.
+name: Site
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45 # recording the demo takes most of it
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/site
+
+  publish:
+    needs: build
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.site.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - id: site
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

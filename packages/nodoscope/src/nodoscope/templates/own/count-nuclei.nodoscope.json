@@ -1,0 +1,468 @@
+{
+  "nodoscope": 1,
+  "name": "Count and measure objects",
+  "description": "Finds everything that is brighter or darker than its background, such as cells, seeds or colonies, splits what touches, and measures it. Count some images yourself, and the report says how far off the computer is.",
+  "requires": {
+    "packs": {
+      "core": "0.1.0"
+    },
+    "models": {}
+  },
+  "nodes": {
+    "images": {
+      "type": "core.load_images",
+      "version": "1.1.0",
+      "title": "Your images",
+      "ui": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "scale": {
+      "type": "core.set_scale",
+      "version": "1.0.0",
+      "mode": "bypass",
+      "ui": {
+        "x": 320,
+        "y": 0
+      }
+    },
+    "channel": {
+      "type": "core.select_channel",
+      "version": "1.1.0",
+      "ui": {
+        "x": 640,
+        "y": 0
+      }
+    },
+    "background": {
+      "type": "core.subtract_background",
+      "version": "1.1.0",
+      "mode": "bypass",
+      "ui": {
+        "x": 960,
+        "y": 0
+      }
+    },
+    "threshold": {
+      "type": "core.threshold",
+      "version": "1.1.0",
+      "ui": {
+        "x": 1280,
+        "y": 0
+      }
+    },
+    "clean": {
+      "type": "core.clean_up",
+      "version": "1.0.0",
+      "ui": {
+        "x": 0,
+        "y": 580
+      }
+    },
+    "split": {
+      "type": "core.split_objects",
+      "version": "1.1.0",
+      "ui": {
+        "x": 320,
+        "y": 580
+      }
+    },
+    "measure": {
+      "type": "core.measure_objects",
+      "version": "1.1.0",
+      "ui": {
+        "x": 640,
+        "y": 580
+      }
+    },
+    "summary": {
+      "type": "core.summarise",
+      "version": "1.2.0",
+      "title": "Counts per image",
+      "ui": {
+        "x": 960,
+        "y": 580
+      }
+    },
+    "sizes": {
+      "type": "core.histogram",
+      "version": "1.0.0",
+      "params": {
+        "title": "Size of the objects",
+        "name": "sizes"
+      },
+      "title": "Sizes",
+      "ui": {
+        "x": 1280,
+        "y": 580
+      }
+    },
+    "by_hand": {
+      "type": "core.count_by_hand",
+      "version": "1.0.0",
+      "ui": {
+        "x": 0,
+        "y": 1160
+      }
+    },
+    "compare": {
+      "type": "core.compare_counts",
+      "version": "1.0.0",
+      "ui": {
+        "x": 320,
+        "y": 1160
+      }
+    },
+    "draw": {
+      "type": "core.draw_objects",
+      "version": "1.3.0",
+      "title": "Pictures",
+      "ui": {
+        "x": 640,
+        "y": 1160
+      }
+    },
+    "save_counts": {
+      "type": "core.export_table",
+      "version": "1.1.0",
+      "params": {
+        "name": "counts per image"
+      },
+      "title": "Save the counts",
+      "ui": {
+        "x": 1640,
+        "y": 0
+      }
+    },
+    "save_objects": {
+      "type": "core.export_table",
+      "version": "1.1.0",
+      "params": {
+        "name": "objects"
+      },
+      "title": "Save the objects",
+      "ui": {
+        "x": 1640,
+        "y": 210
+      }
+    },
+    "report": {
+      "type": "core.report",
+      "version": "1.0.0",
+      "ui": {
+        "x": 1640,
+        "y": 580
+      }
+    }
+  },
+  "wires": [
+    {
+      "from": [
+        "images",
+        "image"
+      ],
+      "to": [
+        "scale",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "scale",
+        "image"
+      ],
+      "to": [
+        "channel",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "channel",
+        "image"
+      ],
+      "to": [
+        "background",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "background",
+        "image"
+      ],
+      "to": [
+        "threshold",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "threshold",
+        "labels"
+      ],
+      "to": [
+        "clean",
+        "labels"
+      ]
+    },
+    {
+      "from": [
+        "clean",
+        "labels"
+      ],
+      "to": [
+        "split",
+        "labels"
+      ]
+    },
+    {
+      "from": [
+        "split",
+        "labels"
+      ],
+      "to": [
+        "measure",
+        "labels"
+      ]
+    },
+    {
+      "from": [
+        "scale",
+        "image"
+      ],
+      "to": [
+        "measure",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "measure",
+        "objects"
+      ],
+      "to": [
+        "summary",
+        "objects"
+      ]
+    },
+    {
+      "from": [
+        "measure",
+        "objects"
+      ],
+      "to": [
+        "sizes",
+        "table"
+      ]
+    },
+    {
+      "from": [
+        "scale",
+        "image"
+      ],
+      "to": [
+        "by_hand",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "summary",
+        "table"
+      ],
+      "to": [
+        "compare",
+        "found"
+      ]
+    },
+    {
+      "from": [
+        "by_hand",
+        "counts"
+      ],
+      "to": [
+        "compare",
+        "manual"
+      ]
+    },
+    {
+      "from": [
+        "scale",
+        "image"
+      ],
+      "to": [
+        "draw",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "measure",
+        "objects"
+      ],
+      "to": [
+        "draw",
+        "objects"
+      ]
+    },
+    {
+      "from": [
+        "summary",
+        "table"
+      ],
+      "to": [
+        "save_counts",
+        "table"
+      ]
+    },
+    {
+      "from": [
+        "measure",
+        "objects"
+      ],
+      "to": [
+        "save_objects",
+        "table"
+      ]
+    },
+    {
+      "from": [
+        "summary",
+        "table"
+      ],
+      "to": [
+        "report",
+        "tables"
+      ]
+    },
+    {
+      "from": [
+        "measure",
+        "objects"
+      ],
+      "to": [
+        "report",
+        "tables"
+      ]
+    },
+    {
+      "from": [
+        "compare",
+        "summary"
+      ],
+      "to": [
+        "report",
+        "tables"
+      ]
+    },
+    {
+      "from": [
+        "compare",
+        "rows"
+      ],
+      "to": [
+        "report",
+        "tables"
+      ]
+    },
+    {
+      "from": [
+        "sizes",
+        "file"
+      ],
+      "to": [
+        "report",
+        "pictures"
+      ]
+    },
+    {
+      "from": [
+        "draw",
+        "file"
+      ],
+      "to": [
+        "report",
+        "pictures"
+      ]
+    },
+    {
+      "from": [
+        "compare",
+        "chart"
+      ],
+      "to": [
+        "report",
+        "pictures"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "title": "Find the objects",
+      "ui": {
+        "x": -24,
+        "y": -56,
+        "width": 1592,
+        "height": 560
+      }
+    },
+    {
+      "title": "Separate and measure them",
+      "ui": {
+        "x": -24,
+        "y": 524,
+        "width": 1592,
+        "height": 560
+      }
+    },
+    {
+      "title": "Check the count",
+      "ui": {
+        "x": -24,
+        "y": 1104,
+        "width": 632,
+        "height": 560
+      }
+    },
+    {
+      "title": "Look at them",
+      "ui": {
+        "x": 616,
+        "y": 1104,
+        "width": 312,
+        "height": 560
+      }
+    },
+    {
+      "title": "Save the results",
+      "ui": {
+        "x": 1616,
+        "y": -56,
+        "width": 312,
+        "height": 1720
+      }
+    }
+  ],
+  "notes": [
+    {
+      "text": "1. Press \"Run\" and look through your images in the viewer. Are the outlines right?\n2. Is the background marked, and not the objects? In \"Threshold\", set \"Objects\" to \"Darker\".\n3. Is too much or too little marked? Move \"Adjust\" in \"Threshold\", and press \"Try on this image\".\n4. Do specks count as objects? Raise \"Smallest object\" in \"Clean up\".\n5. Do several objects count as one? Lower \"Narrower by\" in \"Split touching objects\". Is one object cut into pieces? Raise it.\n6. Is one side of the images brighter than the other? Select \"Subtract background\" and press Ctrl+B to switch it on. For dark objects, choose \"Darker\" there, too.\n7. Sizes are in pixels, unless your files say how large a pixel is. If you know it, type it into \"Set scale\", and switch that node on with Ctrl+B as well.",
+      "ui": {
+        "x": 952,
+        "y": 1104,
+        "width": 616,
+        "height": 370
+      }
+    },
+    {
+      "text": "Is the count right? Press \"Set points\" in \"Count by hand\", and click on every object in a few images. Then run again. The report says how far off the computer is. Until then, it says \"Not validated\".",
+      "ui": {
+        "x": 952,
+        "y": 1494,
+        "width": 616,
+        "height": 170
+      }
+    }
+  ]
+}

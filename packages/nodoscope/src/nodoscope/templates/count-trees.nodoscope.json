@@ -1,0 +1,736 @@
+{
+  "nodoscope": 1,
+  "name": "Count trees from drone photos",
+  "description": "Makes one map of 86 drone photos, finds the trees in it without a trained model, and counts them in each block of an orchard. The first time, it downloads 1 to 1.5 GB. The map takes about 15 minutes.",
+  "requires": {
+    "packs": {
+      "core": "0.1.0"
+    },
+    "models": {}
+  },
+  "nodes": {
+    "photos": {
+      "type": "core.load_images",
+      "version": "1.1.0",
+      "params": {
+        "source": "sample:orchard/photos"
+      },
+      "title": "Drone photos",
+      "ui": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "map": {
+      "type": "core.stitch_photos",
+      "version": "1.0.0",
+      "params": {
+        "size": 2
+      },
+      "title": "Make the map",
+      "ui": {
+        "x": 320,
+        "y": 0
+      }
+    },
+    "green": {
+      "type": "core.colour_index",
+      "version": "1.0.0",
+      "title": "Greenness",
+      "ui": {
+        "x": 680,
+        "y": 0
+      }
+    },
+    "smooth": {
+      "type": "core.smooth",
+      "version": "1.1.0",
+      "params": {
+        "size": 13,
+        "unit": "cm"
+      },
+      "title": "Join the leaves",
+      "ui": {
+        "x": 1000,
+        "y": 0
+      }
+    },
+    "plants": {
+      "type": "core.threshold",
+      "version": "1.1.0",
+      "params": {
+        "method": "fixed",
+        "value": 2
+      },
+      "title": "Green plants",
+      "ui": {
+        "x": 1320,
+        "y": 0
+      }
+    },
+    "clean": {
+      "type": "core.clean_up",
+      "version": "1.0.0",
+      "params": {
+        "smallest": 0.4,
+        "unit": "m2"
+      },
+      "ui": {
+        "x": 1640,
+        "y": 0
+      }
+    },
+    "split": {
+      "type": "core.split_objects",
+      "version": "1.1.0",
+      "params": {
+        "narrower": 20
+      },
+      "title": "Split touching trees",
+      "ui": {
+        "x": 1960,
+        "y": 0
+      }
+    },
+    "measure": {
+      "type": "core.measure_objects",
+      "version": "1.1.0",
+      "params": {
+        "unit": "m"
+      },
+      "title": "Measure each plant",
+      "ui": {
+        "x": 2280,
+        "y": 0
+      }
+    },
+    "trees": {
+      "type": "core.filter_objects",
+      "version": "1.0.0",
+      "params": {
+        "column": "area_m2",
+        "smallest": 1.5
+      },
+      "title": "Trees, no weeds",
+      "ui": {
+        "x": 2600,
+        "y": 0
+      }
+    },
+    "blocks": {
+      "type": "core.draw_regions",
+      "version": "1.0.0",
+      "params": {
+        "areas": [
+          {
+            "crs": "EPSG:32630",
+            "areas": [
+              {
+                "name": "Block 1",
+                "corners": [
+                  [
+                    341317.55,
+                    4589712.05
+                  ],
+                  [
+                    341333.75,
+                    4589725.1
+                  ],
+                  [
+                    341405.46,
+                    4589759.42
+                  ],
+                  [
+                    341410.85,
+                    4589724.96
+                  ],
+                  [
+                    341325.82,
+                    4589682.89
+                  ],
+                  [
+                    341318.15,
+                    4589698.7
+                  ]
+                ]
+              },
+              {
+                "name": "Block 2",
+                "corners": [
+                  [
+                    341405.46,
+                    4589759.42
+                  ],
+                  [
+                    341480.45,
+                    4589795.3
+                  ],
+                  [
+                    341496.95,
+                    4589796.95
+                  ],
+                  [
+                    341501.49,
+                    4589769.79
+                  ],
+                  [
+                    341410.85,
+                    4589724.96
+                  ]
+                ]
+              },
+              {
+                "name": "Block 3",
+                "corners": [
+                  [
+                    341325.82,
+                    4589682.89
+                  ],
+                  [
+                    341410.85,
+                    4589724.96
+                  ],
+                  [
+                    341415.36,
+                    4589696.17
+                  ],
+                  [
+                    341333.85,
+                    4589655.84
+                  ]
+                ]
+              },
+              {
+                "name": "Block 4",
+                "corners": [
+                  [
+                    341410.85,
+                    4589724.96
+                  ],
+                  [
+                    341501.49,
+                    4589769.79
+                  ],
+                  [
+                    341506.28,
+                    4589741.15
+                  ],
+                  [
+                    341415.36,
+                    4589696.17
+                  ]
+                ]
+              },
+              {
+                "name": "Block 5",
+                "corners": [
+                  [
+                    341333.85,
+                    4589655.84
+                  ],
+                  [
+                    341437.93,
+                    4589707.33
+                  ],
+                  [
+                    341444.74,
+                    4589663.82
+                  ],
+                  [
+                    341392.25,
+                    4589637.35
+                  ],
+                  [
+                    341388.2,
+                    4589640.95
+                  ],
+                  [
+                    341377.85,
+                    4589661.35
+                  ],
+                  [
+                    341342.45,
+                    4589646.95
+                  ],
+                  [
+                    341334.35,
+                    4589654.15
+                  ]
+                ]
+              },
+              {
+                "name": "Block 6",
+                "corners": [
+                  [
+                    341437.93,
+                    4589707.33
+                  ],
+                  [
+                    341506.28,
+                    4589741.15
+                  ],
+                  [
+                    341513.45,
+                    4589698.25
+                  ],
+                  [
+                    341498.15,
+                    4589690.75
+                  ],
+                  [
+                    341444.74,
+                    4589663.82
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "title": "Blocks",
+      "ui": {
+        "x": 2960,
+        "y": 560
+      }
+    },
+    "count": {
+      "type": "core.count_per_region",
+      "version": "1.1.0",
+      "title": "Trees in each block",
+      "ui": {
+        "x": 2960,
+        "y": 0
+      }
+    },
+    "chart": {
+      "type": "core.bar_chart",
+      "version": "1.0.0",
+      "params": {
+        "values": "count",
+        "names": "region",
+        "title": "Trees in each block",
+        "name": "trees per block"
+      },
+      "title": "Chart",
+      "ui": {
+        "x": 3280,
+        "y": 0
+      }
+    },
+    "draw": {
+      "type": "core.draw_objects",
+      "version": "1.3.0",
+      "title": "Picture",
+      "ui": {
+        "x": 3280,
+        "y": 560
+      }
+    },
+    "by_hand": {
+      "type": "core.count_by_hand",
+      "version": "1.0.0",
+      "title": "Count by hand",
+      "ui": {
+        "x": 2960,
+        "y": 1180
+      }
+    },
+    "compare": {
+      "type": "core.compare_counts",
+      "version": "1.0.0",
+      "ui": {
+        "x": 3280,
+        "y": 1180
+      }
+    },
+    "save_table": {
+      "type": "core.export_table",
+      "version": "1.1.0",
+      "params": {
+        "name": "trees per block"
+      },
+      "title": "Save the table",
+      "ui": {
+        "x": 3640,
+        "y": 0
+      }
+    },
+    "save_trees": {
+      "type": "core.export_objects",
+      "version": "1.1.0",
+      "params": {
+        "kind": "geopackage"
+      },
+      "title": "Save the trees for QGIS",
+      "ui": {
+        "x": 3640,
+        "y": 210
+      }
+    },
+    "save_map": {
+      "type": "core.export_image",
+      "version": "1.0.0",
+      "title": "Save the map",
+      "ui": {
+        "x": 3640,
+        "y": 420
+      }
+    },
+    "report": {
+      "type": "core.report",
+      "version": "1.0.0",
+      "ui": {
+        "x": 3640,
+        "y": 780
+      }
+    }
+  },
+  "wires": [
+    {
+      "from": [
+        "photos",
+        "image"
+      ],
+      "to": [
+        "map",
+        "photos"
+      ]
+    },
+    {
+      "from": [
+        "map",
+        "image"
+      ],
+      "to": [
+        "green",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "green",
+        "image"
+      ],
+      "to": [
+        "smooth",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "smooth",
+        "image"
+      ],
+      "to": [
+        "plants",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "plants",
+        "labels"
+      ],
+      "to": [
+        "clean",
+        "labels"
+      ]
+    },
+    {
+      "from": [
+        "clean",
+        "labels"
+      ],
+      "to": [
+        "split",
+        "labels"
+      ]
+    },
+    {
+      "from": [
+        "split",
+        "labels"
+      ],
+      "to": [
+        "measure",
+        "labels"
+      ]
+    },
+    {
+      "from": [
+        "measure",
+        "objects"
+      ],
+      "to": [
+        "trees",
+        "objects"
+      ]
+    },
+    {
+      "from": [
+        "map",
+        "image"
+      ],
+      "to": [
+        "blocks",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "trees",
+        "kept"
+      ],
+      "to": [
+        "count",
+        "objects"
+      ]
+    },
+    {
+      "from": [
+        "blocks",
+        "regions"
+      ],
+      "to": [
+        "count",
+        "regions"
+      ]
+    },
+    {
+      "from": [
+        "count",
+        "regions"
+      ],
+      "to": [
+        "chart",
+        "table"
+      ]
+    },
+    {
+      "from": [
+        "map",
+        "image"
+      ],
+      "to": [
+        "draw",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "count",
+        "objects"
+      ],
+      "to": [
+        "draw",
+        "objects"
+      ]
+    },
+    {
+      "from": [
+        "count",
+        "regions"
+      ],
+      "to": [
+        "draw",
+        "regions"
+      ]
+    },
+    {
+      "from": [
+        "map",
+        "image"
+      ],
+      "to": [
+        "by_hand",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "blocks",
+        "regions"
+      ],
+      "to": [
+        "by_hand",
+        "regions"
+      ]
+    },
+    {
+      "from": [
+        "count",
+        "regions"
+      ],
+      "to": [
+        "compare",
+        "found"
+      ]
+    },
+    {
+      "from": [
+        "by_hand",
+        "counts"
+      ],
+      "to": [
+        "compare",
+        "manual"
+      ]
+    },
+    {
+      "from": [
+        "count",
+        "regions"
+      ],
+      "to": [
+        "save_table",
+        "table"
+      ]
+    },
+    {
+      "from": [
+        "count",
+        "objects"
+      ],
+      "to": [
+        "save_trees",
+        "objects"
+      ]
+    },
+    {
+      "from": [
+        "map",
+        "image"
+      ],
+      "to": [
+        "save_map",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "count",
+        "regions"
+      ],
+      "to": [
+        "report",
+        "tables"
+      ]
+    },
+    {
+      "from": [
+        "compare",
+        "summary"
+      ],
+      "to": [
+        "report",
+        "tables"
+      ]
+    },
+    {
+      "from": [
+        "chart",
+        "file"
+      ],
+      "to": [
+        "report",
+        "pictures"
+      ]
+    },
+    {
+      "from": [
+        "draw",
+        "file"
+      ],
+      "to": [
+        "report",
+        "pictures"
+      ]
+    },
+    {
+      "from": [
+        "compare",
+        "chart"
+      ],
+      "to": [
+        "report",
+        "pictures"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "title": "Make one map of all photos",
+      "ui": {
+        "x": -24,
+        "y": -56,
+        "width": 640,
+        "height": 560
+      }
+    },
+    {
+      "title": "Find the trees",
+      "ui": {
+        "x": 656,
+        "y": -56,
+        "width": 2240,
+        "height": 560
+      }
+    },
+    {
+      "title": "Count them in each block",
+      "ui": {
+        "x": 2936,
+        "y": -56,
+        "width": 632,
+        "height": 1120
+      }
+    },
+    {
+      "title": "Check against a count by hand",
+      "ui": {
+        "x": 2936,
+        "y": 1124,
+        "width": 632,
+        "height": 480
+      }
+    },
+    {
+      "title": "Save the results",
+      "ui": {
+        "x": 3616,
+        "y": -56,
+        "width": 312,
+        "height": 1260
+      }
+    }
+  ],
+  "notes": [
+    {
+      "text": "These blocks were drawn for the sample orchard. For your own photos, or for a map that you have already, open \"Templates\" and choose \"Use your own images\".",
+      "ui": {
+        "x": 0,
+        "y": 560,
+        "width": 272,
+        "height": 150
+      }
+    },
+    {
+      "text": "\"Trees, no weeds\" keeps plants of 1.5 m² or more. In the sample, that is right for 97 of 100 trees, judged by the pattern in which they were planted. For your trees, look at the picture and change the size.",
+      "ui": {
+        "x": 1640,
+        "y": 560,
+        "width": 592,
+        "height": 110
+      }
+    },
+    {
+      "text": "Nobody has counted these trees by hand. To check the result, press \"Set points\" in \"Count by hand\", click on every tree of a few blocks, and run again.",
+      "ui": {
+        "x": 2600,
+        "y": 1180,
+        "width": 272,
+        "height": 170
+      }
+    }
+  ]
+}

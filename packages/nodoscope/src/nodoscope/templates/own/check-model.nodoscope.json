@@ -1,0 +1,245 @@
+{
+  "nodoscope": 1,
+  "name": "Check your own model",
+  "description": "Tries a trained model of yours, an ONNX file, on images in which somebody has marked the objects. It says how many the model finds, misses and invents, for each class.",
+  "requires": {
+    "packs": {
+      "core": "0.1.0"
+    },
+    "models": {}
+  },
+  "nodes": {
+    "images": {
+      "type": "core.load_images",
+      "version": "1.1.0",
+      "title": "Your images",
+      "ui": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "find": {
+      "type": "core.detect_objects",
+      "version": "1.0.0",
+      "title": "Your model",
+      "ui": {
+        "x": 320,
+        "y": 0
+      }
+    },
+    "truth": {
+      "type": "core.load_objects",
+      "version": "1.0.0",
+      "title": "Marked by hand",
+      "ui": {
+        "x": 320,
+        "y": 604
+      }
+    },
+    "compare": {
+      "type": "core.compare_objects",
+      "version": "1.1.0",
+      "ui": {
+        "x": 640,
+        "y": 0
+      }
+    },
+    "counts": {
+      "type": "core.summarise",
+      "version": "1.2.0",
+      "params": {
+        "by": "class"
+      },
+      "title": "Objects in each image",
+      "ui": {
+        "x": 640,
+        "y": 604
+      }
+    },
+    "draw": {
+      "type": "core.draw_objects",
+      "version": "1.3.0",
+      "title": "Pictures",
+      "ui": {
+        "x": 960,
+        "y": 0
+      }
+    },
+    "save_objects": {
+      "type": "core.export_table",
+      "version": "1.1.0",
+      "params": {
+        "name": "objects"
+      },
+      "title": "Save the objects",
+      "ui": {
+        "x": 1320,
+        "y": 0
+      }
+    },
+    "report": {
+      "type": "core.report",
+      "version": "1.0.0",
+      "params": {
+        "title": "Check of a model"
+      },
+      "ui": {
+        "x": 1320,
+        "y": 210
+      }
+    }
+  },
+  "wires": [
+    {
+      "from": [
+        "images",
+        "image"
+      ],
+      "to": [
+        "find",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "images",
+        "image"
+      ],
+      "to": [
+        "truth",
+        "images"
+      ]
+    },
+    {
+      "from": [
+        "find",
+        "objects"
+      ],
+      "to": [
+        "compare",
+        "found"
+      ]
+    },
+    {
+      "from": [
+        "truth",
+        "objects"
+      ],
+      "to": [
+        "compare",
+        "truth"
+      ]
+    },
+    {
+      "from": [
+        "find",
+        "objects"
+      ],
+      "to": [
+        "counts",
+        "objects"
+      ]
+    },
+    {
+      "from": [
+        "images",
+        "image"
+      ],
+      "to": [
+        "draw",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "compare",
+        "objects"
+      ],
+      "to": [
+        "draw",
+        "objects"
+      ]
+    },
+    {
+      "from": [
+        "compare",
+        "objects"
+      ],
+      "to": [
+        "save_objects",
+        "table"
+      ]
+    },
+    {
+      "from": [
+        "compare",
+        "summary"
+      ],
+      "to": [
+        "report",
+        "tables"
+      ]
+    },
+    {
+      "from": [
+        "compare",
+        "classes"
+      ],
+      "to": [
+        "report",
+        "tables"
+      ]
+    },
+    {
+      "from": [
+        "counts",
+        "table"
+      ],
+      "to": [
+        "report",
+        "tables"
+      ]
+    },
+    {
+      "from": [
+        "draw",
+        "file"
+      ],
+      "to": [
+        "report",
+        "pictures"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "title": "Find and compare",
+      "ui": {
+        "x": -24,
+        "y": -56,
+        "width": 1280,
+        "height": 1160
+      }
+    },
+    {
+      "title": "Save the results",
+      "ui": {
+        "x": 1296,
+        "y": -56,
+        "width": 312,
+        "height": 1160
+      }
+    }
+  ],
+  "notes": [
+    {
+      "text": "1. Choose your images in \"Your images\".\n2. In \"Your model\", open the list of models and click on \"Add your own…\". Nodoscope reads the file and finds out how the network wants its images.\n3. Choose the file with the marks in \"Marked by hand\". Programs such as CVAT, Label Studio and Roboflow write them as COCO, YOLO or Pascal VOC. The files of LabelMe work too.\n4. Press \"Run\".",
+      "ui": {
+        "x": 0,
+        "y": 560,
+        "width": 272,
+        "height": 330
+      }
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+"""The formats that everything else agrees on: files, messages and events.
+
+Change these first, then docs/spec/, then the code that uses them. Afterwards run
+`uv run python scripts/generate.py`, which writes docs/spec/schema.json and the types of the editor.
+"""
+
+from nodoscope.contracts.artifacts import Artifact, Column, Item, PixelSize, Raster, Rows
+from nodoscope.contracts.drawing import Area, Plots, Sheet
+from nodoscope.contracts.models import ModelCard, ModelFile, ModelId, ModelInput, ModelOutput
+from nodoscope.contracts.nodes import Catalog, Choice, Input, NodeInfo, Output, Param, Picker
+from nodoscope.contracts.run import (
+    Event,
+    FileRecord,
+    NodeChanged,
+    NodeRecord,
+    NodeState,
+    PackRecord,
+    Problem,
+    Reference,
+    RunFinished,
+    RunRecord,
+    RunStarted,
+    RunState,
+    SystemRecord,
+    TaskFailed,
+    TaskPreview,
+    TaskProgress,
+    TaskSays,
+)
+from nodoscope.contracts.story import Story, StoryStep, WaitingCheck
+from nodoscope.contracts.workflow import (
+    BadFile,
+    Group,
+    Look,
+    NodeUse,
+    Note,
+    PythonNode,
+    Requires,
+    Wire,
+    Workflow,
+    read_workflow,
+    write_workflow,
+)
+
+__all__ = [
+    "Area",
+    "Artifact",
+    "BadFile",
+    "Catalog",
+    "Choice",
+    "Column",
+    "Event",
+    "FileRecord",
+    "Group",
+    "Input",
+    "Item",
+    "Look",
+    "ModelCard",
+    "ModelFile",
+    "ModelId",
+    "ModelInput",
+    "ModelOutput",
+    "NodeChanged",
+    "NodeInfo",
+    "NodeRecord",
+    "NodeState",
+    "NodeUse",
+    "Note",
+    "Output",
+    "PackRecord",
+    "Param",
+    "Picker",
+    "PixelSize",
+    "Plots",
+    "Problem",
+    "PythonNode",
+    "Raster",
+    "Reference",
+    "Requires",
+    "Rows",
+    "RunFinished",
+    "RunRecord",
+    "RunStarted",
+    "RunState",
+    "Sheet",
+    "Story",
+    "StoryStep",
+    "SystemRecord",
+    "TaskFailed",
+    "TaskPreview",
+    "TaskProgress",
+    "TaskSays",
+    "WaitingCheck",
+    "Wire",
+    "Workflow",
+    "read_workflow",
+    "write_workflow",
+]

@@ -1,0 +1,43 @@
+{
+  "nodoscope_model": 1,
+  "id": "young-crops",
+  "name": "Young crop plants",
+  "about": "Finds young plants of maize, sugar beet and sunflower in photos from above, as long as single plants can be told apart. It works for plants that are wider than about 10 cm. Of those with 6 to 8 cm it finds only half. It doesn't say which crop a plant is, and it takes some weeds for plants. In a new field its count can be a third too low. So count two or three photos or plots of each field by hand, and use Fit to counts by hand.",
+  "task": "detect",
+  "file": {
+    "name": "young-crops.onnx",
+    "sha256": "fd9b5d9b21b9a23f5c95787af637f325601b2cfb42575cb7451faa471bf751c7",
+    "bytes": 41623281
+  },
+  "classes": [
+    "plant"
+  ],
+  "input": {
+    "name": "images",
+    "width": 640,
+    "height": 640
+  },
+  "output": {
+    "layout": "boxes",
+    "boxes": "boxes",
+    "scores": "scores"
+  },
+  "looks_at": "tiles",
+  "pixel_size": 0.002,
+  "coarsest": 0.005,
+  "unit": "mm",
+  "score": 0.6,
+  "largest": 350,
+  "licence": "Apache-2.0",
+  "commercial": "yes",
+  "licence_note": "Made by Nodoscope. It began with D-FINE S (Apache-2.0) and learned from photos under CC-BY-4.0.",
+  "trained_on": "17,368 plants of maize, sugar beet and sunflower that people have marked in 165 photos of 22 fields in France and the United States, with pixels of 2.5 and 3 mm",
+  "accuracy": "F1 of 0.86 on average in 51 other photos of eight fields: 0.96 to 0.98 for sugar beet, 0.80 and 0.94 for sunflower, 0.67 to 0.90 for maize. The count of a photo is off by 10 %, mostly because plants are missing. Measured by Nodoscope with the lowest score of this card",
+  "cite": [
+    "10.48550/arXiv.2410.13842",
+    "10.1101/2021.04.27.441631",
+    "10.1016/j.atech.2026.102421"
+  ],
+  "memory_mb": 150,
+  "seconds": 0.2
+}

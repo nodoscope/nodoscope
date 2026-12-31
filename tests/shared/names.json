@@ -1,0 +1,10 @@
+{
+  "why": "Which names of nodes in a help text become links, in the editor and in the documentation",
+  "texts": [
+    { "text": "Use Load images, then Smooth. Load images again, and Threshold.", "names": ["Load images", "Smooth", "Threshold"] },
+    { "text": "Smooth edges first. Smooth them more, or use Smoothing", "names": [] },
+    { "text": "Connect the summary of Compare with ground truth, or a Report.", "names": ["Compare with ground truth", "Report"] },
+    { "text": "A **Chart** and Load objects2", "names": [] },
+    { "text": "Set 3 Threshold values", "names": ["Threshold"] }
+  ]
+}

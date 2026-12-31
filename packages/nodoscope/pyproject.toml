@@ -1,0 +1,69 @@
+[project]
+name = "nodoscope"
+version = "0.1.0.dev0"
+description = "A visual editor that turns drone and microscope images into counts and measurements you can check"
+readme = "README.md"
+# Our own part is under GPL-3.0-only. The rest: libraries in the editor and the manual, texts, and samples. See NOTICE.
+license = "GPL-3.0-only AND MIT AND ISC AND BSD-2-Clause AND BSD-3-Clause AND W3C AND CC0-1.0 AND CC-BY-2.0 AND CC-BY-4.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Collins Patrick Ohagwu" }]
+requires-python = ">=3.12,<3.15"
+keywords = ["computer-vision", "image-analysis", "node-editor", "microscopy", "drone", "phenotyping", "orthomosaic"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "Operating System :: MacOS",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Image Processing",
+]
+# What people install has the exact versions of uv.lock instead, see scripts/build.py.
+dependencies = [
+  "affine>=2.4",
+  "cryptography==48.0.1; sys_platform == 'darwin' and platform_machine == 'x86_64'",   # needed by mcp, as below
+  "fastapi>=0.168",
+  "matplotlib>=3.10",
+  "mcp>=2.4",                     # how AI assistants talk to Nodoscope
+  "nodoscope-sdk",
+  "numpy>=2",
+  "onnxruntime>=1.32; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+  "onnxruntime==1.23.2; sys_platform == 'darwin' and platform_machine == 'x86_64'",   # the last one for Intel's Macs
+  "opencv-python-headless>=4.12",
+  "pillow>=11",
+  "psutil>=7.2",
+  "pyarrow>=20",
+  "pydantic>=2.14",
+  "pyogrio>=0.12",
+  "rasterio>=1.5",
+  "rich>=14",
+  "scikit-image>=0.26",
+  "scipy>=1.16",
+  "shapely>=2.1",
+  "tifffile>=2025.1",
+  "typer>=0.27",
+  "typst>=0.15",                  # sets the pages of a report
+  "uv>=0.13",                     # gets another Python if this one doesn't work, and builds environments of node packs
+  "uvicorn>=0.58",
+  "websockets>=17",
+]
+
+[project.urls]
+Homepage = "https://github.com/nodoscope/nodoscope"
+Documentation = "https://nodoscope.github.io/nodoscope/"
+Changelog = "https://github.com/nodoscope/nodoscope/blob/main/CHANGELOG.md"
+Issues = "https://github.com/nodoscope/nodoscope/issues"
+
+[project.scripts]
+nodoscope = "nodoscope.launch:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build]
+# The built editor and the manual are ignored by Git but belong in the package.
+artifacts = ["src/nodoscope/web/**", "src/nodoscope/manual/**"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nodoscope"]

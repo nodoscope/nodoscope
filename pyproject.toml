@@ -1,0 +1,72 @@
+# Workspace root: development only, never published. The packages live in packages/.
+[project]
+name = "nodoscope-workspace"
+version = "0"
+requires-python = ">=3.12,<3.15"
+dependencies = ["nodoscope", "nodoscope-sdk"]
+
+[dependency-groups]
+build = ["hatchling>=1.33"]            # makes the packages. scripts/build.py takes exactly the files in uv.lock
+dev = [
+  "httpx2>=2.18",
+  "onnx>=1.21",                    # makes tiny networks for the tests
+  "packaging>=26",                 # how files of libraries are named, for scripts/kit.py
+  "pypdf>=7.4",                    # reads what is in a report
+  "pytest>=9.2",
+  "pytest-timeout>=2.4",
+  "pytest-xdist>=3.8",
+  "ruff>=0.17",
+  "zensical==0.1.8",               # the documentation as a web site. Young, so look at the pages after an update
+  "zizmor>=1.33",                  # looks for weaknesses in the workflow files of GitHub
+]
+
+[tool.uv]
+package = false
+default-groups = ["dev", "build"]
+# `uv sync` builds our packages, too, and doesn't look into uv.lock for what it needs for that. A test compares them.
+build-constraint-dependencies = [
+  "hatchling==1.33.0",
+  "packaging==26.4",
+  "pathspec==1.1.1",
+  "pluggy==1.7.0",
+  "tomlkit==0.15.3",
+  "trove-classifiers==2026.9.21.13",
+]
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv.sources]
+nodoscope = { workspace = true }
+nodoscope-sdk = { workspace = true }
+
+[tool.pytest.ini_options]
+testpaths = ["packages/nodoscope/tests", "packages/nodoscope-sdk/tests", "tests"]
+pythonpath = ["."]                        # so that all tests can use tests/networks.py
+timeout = 60                              # on Windows, this ends the test process without a word
+faulthandler_timeout = 45                 # so before that, say what every thread is doing
+markers = ["live: needs a network, GPU, model or service (run with: uv run pytest -m live)"]
+addopts = "-m 'not live' --import-mode=importlib"
+filterwarnings = [
+  "ignore:Dataset has no geotransform",     # most images aren't maps
+  "ignore:Setting the shape on a NumPy",    # inside scikit-image 0.26
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["packages/*/src", "tests"]
+extend-exclude = [".cache", ".tools"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "ASYNC", "RUF"]
+ignore = [
+  "S603", "S607",                 # subprocess calls are reviewed by hand; shell=True (S602) stays forbidden
+  "RUF001", "RUF002", "RUF003",   # typographic characters in strings and comments
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101"]          # assert is how pytest works
+"tests/**" = ["S101"]
+"packages/nodoscope-sdk/**" = ["UP017", "UP042", "UP046", "UP047"]   # the SDK also supports Python 3.10
+"packages/nodoscope/src/nodoscope/contracts/**" = ["RUF012"]   # Pydantic copies list and dict defaults

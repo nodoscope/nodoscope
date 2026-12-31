@@ -1,0 +1,522 @@
+{
+  "nodoscope": 1,
+  "name": "Measure green cover",
+  "description": "Measures how much of each field is covered by green plants, on a map from a drone. It needs no trained model. A small map with seven fields comes with Nodoscope.",
+  "requires": {
+    "packs": {
+      "core": "0.1.0"
+    },
+    "models": {}
+  },
+  "nodes": {
+    "map": {
+      "type": "core.load_images",
+      "version": "1.1.0",
+      "params": {
+        "source": "sample:orchard-map/map.tif"
+      },
+      "title": "The map",
+      "ui": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "green": {
+      "type": "core.colour_index",
+      "version": "1.0.0",
+      "title": "Greenness",
+      "ui": {
+        "x": 320,
+        "y": 0
+      }
+    },
+    "plants": {
+      "type": "core.threshold",
+      "version": "1.1.0",
+      "params": {
+        "method": "fixed",
+        "value": 2
+      },
+      "title": "Green plants",
+      "ui": {
+        "x": 640,
+        "y": 0
+      }
+    },
+    "fields": {
+      "type": "core.draw_regions",
+      "version": "1.0.0",
+      "params": {
+        "areas": [
+          {
+            "crs": "EPSG:32630",
+            "areas": [
+              {
+                "name": "Orchard",
+                "corners": [
+                  [
+                    341317.55,
+                    4589712.05
+                  ],
+                  [
+                    341333.75,
+                    4589725.1
+                  ],
+                  [
+                    341480.45,
+                    4589795.3
+                  ],
+                  [
+                    341496.95,
+                    4589796.95
+                  ],
+                  [
+                    341513.45,
+                    4589698.25
+                  ],
+                  [
+                    341498.15,
+                    4589690.75
+                  ],
+                  [
+                    341392.25,
+                    4589637.35
+                  ],
+                  [
+                    341388.2,
+                    4589640.95
+                  ],
+                  [
+                    341377.85,
+                    4589661.35
+                  ],
+                  [
+                    341342.45,
+                    4589646.95
+                  ],
+                  [
+                    341334.35,
+                    4589654.15
+                  ],
+                  [
+                    341325.8,
+                    4589682.95
+                  ],
+                  [
+                    341318.15,
+                    4589698.7
+                  ]
+                ]
+              },
+              {
+                "name": "North",
+                "corners": [
+                  [
+                    341307.35,
+                    4589739.2
+                  ],
+                  [
+                    341489.9,
+                    4589817.65
+                  ],
+                  [
+                    341492.15,
+                    4589806.55
+                  ],
+                  [
+                    341479.85,
+                    4589801.75
+                  ],
+                  [
+                    341475.65,
+                    4589798.45
+                  ],
+                  [
+                    341316.35,
+                    4589721.65
+                  ]
+                ]
+              },
+              {
+                "name": "Northwest",
+                "corners": [
+                  [
+                    341287.85,
+                    4589730.05
+                  ],
+                  [
+                    341301.65,
+                    4589736.65
+                  ],
+                  [
+                    341310.05,
+                    4589721.65
+                  ],
+                  [
+                    341306.45,
+                    4589712.65
+                  ],
+                  [
+                    341280.35,
+                    4589700.05
+                  ]
+                ]
+              },
+              {
+                "name": "West",
+                "corners": [
+                  [
+                    341275.85,
+                    4589687.75
+                  ],
+                  [
+                    341306.9,
+                    4589703.35
+                  ],
+                  [
+                    341318.45,
+                    4589679.05
+                  ],
+                  [
+                    341285.15,
+                    4589663.15
+                  ]
+                ]
+              },
+              {
+                "name": "Southwest",
+                "corners": [
+                  [
+                    341308.85,
+                    4589631.65
+                  ],
+                  [
+                    341333.45,
+                    4589643.95
+                  ],
+                  [
+                    341344.55,
+                    4589635.55
+                  ],
+                  [
+                    341351.45,
+                    4589618.15
+                  ],
+                  [
+                    341321.45,
+                    4589620.25
+                  ]
+                ]
+              },
+              {
+                "name": "Northeast",
+                "corners": [
+                  [
+                    341506.85,
+                    4589811.65
+                  ],
+                  [
+                    341526.95,
+                    4589786.15
+                  ],
+                  [
+                    341515.55,
+                    4589777.15
+                  ],
+                  [
+                    341510.45,
+                    4589781.65
+                  ]
+                ]
+              },
+              {
+                "name": "East",
+                "corners": [
+                  [
+                    341520.35,
+                    4589755.55
+                  ],
+                  [
+                    341531.45,
+                    4589774.15
+                  ],
+                  [
+                    341540.45,
+                    4589767.55
+                  ],
+                  [
+                    341547.95,
+                    4589742.95
+                  ],
+                  [
+                    341547.05,
+                    4589727.95
+                  ],
+                  [
+                    341537.45,
+                    4589709.65
+                  ],
+                  [
+                    341531.45,
+                    4589685.2
+                  ],
+                  [
+                    341526.35,
+                    4589715.95
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "title": "Fields",
+      "ui": {
+        "x": 960,
+        "y": 560
+      }
+    },
+    "cover": {
+      "type": "core.measure_cover",
+      "version": "1.0.0",
+      "title": "Cover of each field",
+      "ui": {
+        "x": 960,
+        "y": 0
+      }
+    },
+    "chart": {
+      "type": "core.bar_chart",
+      "version": "1.0.0",
+      "params": {
+        "values": "cover_pct",
+        "names": "region",
+        "title": "Green cover",
+        "name": "green cover"
+      },
+      "title": "Chart",
+      "ui": {
+        "x": 1280,
+        "y": 0
+      }
+    },
+    "draw": {
+      "type": "core.draw_objects",
+      "version": "1.3.0",
+      "params": {
+        "colour_by": "cover_pct",
+        "fill": 40,
+        "numbers": true
+      },
+      "title": "Map of the results",
+      "ui": {
+        "x": 1280,
+        "y": 560
+      }
+    },
+    "save_table": {
+      "type": "core.export_table",
+      "version": "1.1.0",
+      "params": {
+        "name": "green cover"
+      },
+      "title": "Save the table",
+      "ui": {
+        "x": 1640,
+        "y": 0
+      }
+    },
+    "save_fields": {
+      "type": "core.export_objects",
+      "version": "1.1.0",
+      "params": {
+        "kind": "geopackage"
+      },
+      "title": "Save for QGIS",
+      "ui": {
+        "x": 1640,
+        "y": 210
+      }
+    },
+    "report": {
+      "type": "core.report",
+      "version": "1.0.0",
+      "ui": {
+        "x": 1640,
+        "y": 560
+      }
+    }
+  },
+  "wires": [
+    {
+      "from": [
+        "map",
+        "image"
+      ],
+      "to": [
+        "green",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "green",
+        "image"
+      ],
+      "to": [
+        "plants",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "map",
+        "image"
+      ],
+      "to": [
+        "fields",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "plants",
+        "labels"
+      ],
+      "to": [
+        "cover",
+        "labels"
+      ]
+    },
+    {
+      "from": [
+        "fields",
+        "regions"
+      ],
+      "to": [
+        "cover",
+        "regions"
+      ]
+    },
+    {
+      "from": [
+        "cover",
+        "regions"
+      ],
+      "to": [
+        "chart",
+        "table"
+      ]
+    },
+    {
+      "from": [
+        "map",
+        "image"
+      ],
+      "to": [
+        "draw",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "cover",
+        "regions"
+      ],
+      "to": [
+        "draw",
+        "objects"
+      ]
+    },
+    {
+      "from": [
+        "cover",
+        "regions"
+      ],
+      "to": [
+        "save_table",
+        "table"
+      ]
+    },
+    {
+      "from": [
+        "cover",
+        "regions"
+      ],
+      "to": [
+        "save_fields",
+        "objects"
+      ]
+    },
+    {
+      "from": [
+        "cover",
+        "regions"
+      ],
+      "to": [
+        "report",
+        "tables"
+      ]
+    },
+    {
+      "from": [
+        "chart",
+        "file"
+      ],
+      "to": [
+        "report",
+        "pictures"
+      ]
+    },
+    {
+      "from": [
+        "draw",
+        "file"
+      ],
+      "to": [
+        "report",
+        "pictures"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "title": "Find what is green",
+      "ui": {
+        "x": -24,
+        "y": -56,
+        "width": 952,
+        "height": 520
+      }
+    },
+    {
+      "title": "Measure each field",
+      "ui": {
+        "x": 936,
+        "y": -56,
+        "width": 632,
+        "height": 1120
+      }
+    },
+    {
+      "title": "Save the results",
+      "ui": {
+        "x": 1616,
+        "y": -56,
+        "width": 312,
+        "height": 1120
+      }
+    }
+  ],
+  "notes": [
+    {
+      "text": "These fields were drawn for the sample map. For your own photos or maps, open \"Templates\" and choose \"Use your own images\".",
+      "ui": {
+        "x": 0,
+        "y": 560,
+        "width": 272,
+        "height": 130
+      }
+    }
+  ]
+}

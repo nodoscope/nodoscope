@@ -1,0 +1,468 @@
+{
+  "nodoscope": 1,
+  "name": "Count animals in photos",
+  "description": "Finds animals with a trained model, counts each kind in every photo, and compares the result with animals that people marked. Twelve sample photos come with Nodoscope.",
+  "requires": {
+    "packs": {
+      "core": "0.1.0"
+    },
+    "models": {
+      "dfine-s": {
+        "nodoscope_model": 1,
+        "id": "dfine-s",
+        "name": "D-FINE S",
+        "about": "Finds 80 kinds of everyday things in ordinary photos: people, vehicles, animals, fruit, dishes, furniture and more. It doesn't know plants, cells, or how things look from above.",
+        "task": "detect",
+        "file": {
+          "name": "dfine-s.onnx",
+          "sha256": "cd8a49a945feda6d28c6304ae8ae85c2759ba1d78a5a83a22c5ce8db82ef7238",
+          "bytes": 41535197,
+          "url": "https://huggingface.co/onnx-community/dfine_s_coco-ONNX/resolve/a3cf03147a9b86c78475139115c8ac142577352d/onnx/model.onnx"
+        },
+        "classes": [
+          "person",
+          "bicycle",
+          "car",
+          "motorcycle",
+          "airplane",
+          "bus",
+          "train",
+          "truck",
+          "boat",
+          "traffic light",
+          "fire hydrant",
+          "stop sign",
+          "parking meter",
+          "bench",
+          "bird",
+          "cat",
+          "dog",
+          "horse",
+          "sheep",
+          "cow",
+          "elephant",
+          "bear",
+          "zebra",
+          "giraffe",
+          "backpack",
+          "umbrella",
+          "handbag",
+          "tie",
+          "suitcase",
+          "frisbee",
+          "skis",
+          "snowboard",
+          "sports ball",
+          "kite",
+          "baseball bat",
+          "baseball glove",
+          "skateboard",
+          "surfboard",
+          "tennis racket",
+          "bottle",
+          "wine glass",
+          "cup",
+          "fork",
+          "knife",
+          "spoon",
+          "bowl",
+          "banana",
+          "apple",
+          "sandwich",
+          "orange",
+          "broccoli",
+          "carrot",
+          "hot dog",
+          "pizza",
+          "donut",
+          "cake",
+          "chair",
+          "couch",
+          "potted plant",
+          "bed",
+          "dining table",
+          "toilet",
+          "tv",
+          "laptop",
+          "mouse",
+          "remote",
+          "keyboard",
+          "cell phone",
+          "microwave",
+          "oven",
+          "toaster",
+          "sink",
+          "refrigerator",
+          "book",
+          "clock",
+          "vase",
+          "scissors",
+          "teddy bear",
+          "hair drier",
+          "toothbrush"
+        ],
+        "input": {
+          "name": "pixel_values",
+          "width": 640,
+          "height": 640
+        },
+        "output": {
+          "layout": "boxes",
+          "boxes": "pred_boxes",
+          "scores": "logits",
+          "corners": "centre",
+          "finish": "sigmoid"
+        },
+        "looks_at": "image",
+        "score": 0.45,
+        "overlap": 0.7,
+        "licence": "Apache-2.0",
+        "commercial": "yes",
+        "licence_note": "Its makers say so for the weights that were trained only with COCO, and these are the ones.",
+        "trained_on": "COCO 2017, 118,000 photos from the web",
+        "accuracy": "Average precision (AP 50 to 95) of 48.5 % on the 5,000 test photos of COCO, measured by its makers",
+        "page": "https://github.com/Peterande/D-FINE",
+        "cite": [
+          "10.48550/arXiv.2410.13842"
+        ],
+        "memory_mb": 250,
+        "seconds": 0.2
+      }
+    }
+  },
+  "nodes": {
+    "images": {
+      "type": "core.load_images",
+      "version": "1.1.0",
+      "params": {
+        "source": "sample:animals-12/images"
+      },
+      "ui": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "find": {
+      "type": "core.detect_objects",
+      "version": "1.0.0",
+      "params": {
+        "model": "dfine-s",
+        "kinds": [
+          "bird",
+          "cat",
+          "dog",
+          "horse",
+          "sheep",
+          "cow",
+          "elephant",
+          "bear",
+          "zebra",
+          "giraffe"
+        ]
+      },
+      "title": "Find the animals",
+      "ui": {
+        "x": 320,
+        "y": 0
+      }
+    },
+    "counts": {
+      "type": "core.summarise",
+      "version": "1.2.0",
+      "params": {
+        "by": "class"
+      },
+      "title": "Animals per photo",
+      "ui": {
+        "x": 640,
+        "y": 0
+      }
+    },
+    "kinds": {
+      "type": "core.bar_chart",
+      "version": "1.0.0",
+      "params": {
+        "names": "class",
+        "title": "Animals found",
+        "name": "animals of each kind"
+      },
+      "title": "Animals of each kind",
+      "ui": {
+        "x": 960,
+        "y": 0
+      }
+    },
+    "truth": {
+      "type": "core.load_objects",
+      "version": "1.0.0",
+      "params": {
+        "files": "sample:animals-12/marks.json"
+      },
+      "title": "Marked by hand",
+      "ui": {
+        "x": 320,
+        "y": 604
+      }
+    },
+    "compare": {
+      "type": "core.compare_objects",
+      "version": "1.1.0",
+      "ui": {
+        "x": 640,
+        "y": 604
+      }
+    },
+    "draw": {
+      "type": "core.draw_objects",
+      "version": "1.3.0",
+      "title": "Pictures",
+      "ui": {
+        "x": 960,
+        "y": 604
+      }
+    },
+    "save_counts": {
+      "type": "core.export_table",
+      "version": "1.1.0",
+      "params": {
+        "name": "animals per photo"
+      },
+      "title": "Save the counts",
+      "ui": {
+        "x": 1320,
+        "y": 0
+      }
+    },
+    "save_animals": {
+      "type": "core.export_table",
+      "version": "1.1.0",
+      "params": {
+        "name": "animals"
+      },
+      "title": "Save the animals",
+      "ui": {
+        "x": 1320,
+        "y": 210
+      }
+    },
+    "report": {
+      "type": "core.report",
+      "version": "1.0.0",
+      "ui": {
+        "x": 1320,
+        "y": 604
+      }
+    }
+  },
+  "wires": [
+    {
+      "from": [
+        "images",
+        "image"
+      ],
+      "to": [
+        "find",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "find",
+        "objects"
+      ],
+      "to": [
+        "counts",
+        "objects"
+      ]
+    },
+    {
+      "from": [
+        "find",
+        "objects"
+      ],
+      "to": [
+        "kinds",
+        "table"
+      ]
+    },
+    {
+      "from": [
+        "counts",
+        "table"
+      ],
+      "to": [
+        "save_counts",
+        "table"
+      ]
+    },
+    {
+      "from": [
+        "find",
+        "objects"
+      ],
+      "to": [
+        "save_animals",
+        "table"
+      ]
+    },
+    {
+      "from": [
+        "images",
+        "image"
+      ],
+      "to": [
+        "truth",
+        "images"
+      ]
+    },
+    {
+      "from": [
+        "find",
+        "objects"
+      ],
+      "to": [
+        "compare",
+        "found"
+      ]
+    },
+    {
+      "from": [
+        "truth",
+        "objects"
+      ],
+      "to": [
+        "compare",
+        "truth"
+      ]
+    },
+    {
+      "from": [
+        "images",
+        "image"
+      ],
+      "to": [
+        "draw",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "compare",
+        "objects"
+      ],
+      "to": [
+        "draw",
+        "objects"
+      ]
+    },
+    {
+      "from": [
+        "counts",
+        "table"
+      ],
+      "to": [
+        "report",
+        "tables"
+      ]
+    },
+    {
+      "from": [
+        "find",
+        "objects"
+      ],
+      "to": [
+        "report",
+        "tables"
+      ]
+    },
+    {
+      "from": [
+        "compare",
+        "summary"
+      ],
+      "to": [
+        "report",
+        "tables"
+      ]
+    },
+    {
+      "from": [
+        "compare",
+        "classes"
+      ],
+      "to": [
+        "report",
+        "tables"
+      ]
+    },
+    {
+      "from": [
+        "kinds",
+        "file"
+      ],
+      "to": [
+        "report",
+        "pictures"
+      ]
+    },
+    {
+      "from": [
+        "draw",
+        "file"
+      ],
+      "to": [
+        "report",
+        "pictures"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "title": "Find and count the animals",
+      "ui": {
+        "x": -24,
+        "y": -56,
+        "width": 1272,
+        "height": 564
+      }
+    },
+    {
+      "title": "Check against marks made by hand",
+      "ui": {
+        "x": 296,
+        "y": 548,
+        "width": 952,
+        "height": 552
+      }
+    },
+    {
+      "title": "Save the results",
+      "ui": {
+        "x": 1296,
+        "y": -56,
+        "width": 312,
+        "height": 1156
+      }
+    }
+  ],
+  "notes": [
+    {
+      "text": "The model knows 80 kinds of things. This workflow looks only for animals. For your own photos, open \"Templates\" and choose \"Use your own images\".",
+      "ui": {
+        "x": 0,
+        "y": 548,
+        "width": 272,
+        "height": 150
+      }
+    },
+    {
+      "text": "Photos from Flickr by MollySVH, David Berkowitz, Simmy's Photography, _temaki_, L'amande, Reading Tom, Elsie esq., Roller Coaster Philosophy, lori05871, amodelofcontrol and ben.hollis (CC BY 2.0). Marks from COCO (CC BY 4.0).",
+      "ui": {
+        "x": 0,
+        "y": 804,
+        "width": 272,
+        "height": 152
+      }
+    }
+  ]
+}

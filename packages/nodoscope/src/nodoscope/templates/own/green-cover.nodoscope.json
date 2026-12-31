@@ -1,0 +1,299 @@
+{
+  "nodoscope": 1,
+  "name": "Measure green cover",
+  "description": "Measures how much of the ground is covered by green plants, in photos or on a map from a drone. It needs no trained model. The results are for each image, or for each plot if you draw plots.",
+  "requires": {
+    "packs": {
+      "core": "0.1.0"
+    },
+    "models": {}
+  },
+  "nodes": {
+    "images": {
+      "type": "core.load_images",
+      "version": "1.1.0",
+      "title": "Photos or maps",
+      "ui": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "green": {
+      "type": "core.colour_index",
+      "version": "1.0.0",
+      "title": "Greenness",
+      "ui": {
+        "x": 320,
+        "y": 0
+      }
+    },
+    "plants": {
+      "type": "core.threshold",
+      "version": "1.1.0",
+      "params": {
+        "method": "fixed",
+        "value": 2
+      },
+      "title": "Green plants",
+      "ui": {
+        "x": 640,
+        "y": 0
+      }
+    },
+    "plots": {
+      "type": "core.draw_regions",
+      "version": "1.0.0",
+      "title": "Plots",
+      "ui": {
+        "x": 0,
+        "y": 580
+      }
+    },
+    "cover": {
+      "type": "core.measure_cover",
+      "version": "1.0.0",
+      "title": "Green cover",
+      "ui": {
+        "x": 320,
+        "y": 580
+      }
+    },
+    "chart": {
+      "type": "core.bar_chart",
+      "version": "1.0.0",
+      "params": {
+        "values": "cover_pct",
+        "title": "Green cover",
+        "name": "green cover"
+      },
+      "title": "Chart",
+      "ui": {
+        "x": 640,
+        "y": 580
+      }
+    },
+    "draw": {
+      "type": "core.draw_labels",
+      "version": "1.0.0",
+      "title": "Pictures",
+      "ui": {
+        "x": 960,
+        "y": 580
+      }
+    },
+    "save_table": {
+      "type": "core.export_table",
+      "version": "1.1.0",
+      "params": {
+        "name": "green cover"
+      },
+      "title": "Save the table",
+      "ui": {
+        "x": 1320,
+        "y": 0
+      }
+    },
+    "save_plots": {
+      "type": "core.export_objects",
+      "version": "1.1.0",
+      "params": {
+        "kind": "geopackage"
+      },
+      "title": "Save for QGIS",
+      "ui": {
+        "x": 1320,
+        "y": 210
+      }
+    },
+    "report": {
+      "type": "core.report",
+      "version": "1.0.0",
+      "ui": {
+        "x": 1320,
+        "y": 580
+      }
+    }
+  },
+  "wires": [
+    {
+      "from": [
+        "images",
+        "image"
+      ],
+      "to": [
+        "green",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "green",
+        "image"
+      ],
+      "to": [
+        "plants",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "images",
+        "image"
+      ],
+      "to": [
+        "plots",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "plants",
+        "labels"
+      ],
+      "to": [
+        "cover",
+        "labels"
+      ]
+    },
+    {
+      "from": [
+        "plots",
+        "regions"
+      ],
+      "to": [
+        "cover",
+        "regions"
+      ]
+    },
+    {
+      "from": [
+        "cover",
+        "regions"
+      ],
+      "to": [
+        "chart",
+        "table"
+      ]
+    },
+    {
+      "from": [
+        "images",
+        "image"
+      ],
+      "to": [
+        "draw",
+        "image"
+      ]
+    },
+    {
+      "from": [
+        "plants",
+        "labels"
+      ],
+      "to": [
+        "draw",
+        "labels"
+      ]
+    },
+    {
+      "from": [
+        "plots",
+        "regions"
+      ],
+      "to": [
+        "draw",
+        "regions"
+      ]
+    },
+    {
+      "from": [
+        "cover",
+        "regions"
+      ],
+      "to": [
+        "save_table",
+        "table"
+      ]
+    },
+    {
+      "from": [
+        "cover",
+        "regions"
+      ],
+      "to": [
+        "save_plots",
+        "objects"
+      ]
+    },
+    {
+      "from": [
+        "cover",
+        "regions"
+      ],
+      "to": [
+        "report",
+        "tables"
+      ]
+    },
+    {
+      "from": [
+        "chart",
+        "file"
+      ],
+      "to": [
+        "report",
+        "pictures"
+      ]
+    },
+    {
+      "from": [
+        "draw",
+        "file"
+      ],
+      "to": [
+        "report",
+        "pictures"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "title": "Find what is green",
+      "ui": {
+        "x": -24,
+        "y": -56,
+        "width": 952,
+        "height": 560
+      }
+    },
+    {
+      "title": "Measure it",
+      "ui": {
+        "x": -24,
+        "y": 524,
+        "width": 1272,
+        "height": 560
+      }
+    },
+    {
+      "title": "Save the results",
+      "ui": {
+        "x": 1296,
+        "y": -56,
+        "width": 312,
+        "height": 1140
+      }
+    }
+  ],
+  "notes": [
+    {
+      "text": "1. Press \"Run\". In \"Pictures\", everything that counts as a green plant is blue.\n2. Is soil blue as well? Raise \"Value\" in \"Green plants\". Are leaves missing? Lower it.\n3. Do you have a map with plots? Press \"Draw\" in \"Plots\". One rectangle can be divided into rows and columns. If you have the plots in a file, for example from QGIS, press \"File…\" instead.\n4. Run again. The table now has one row for each plot. Without plots, it has one for each image.",
+      "ui": {
+        "x": 952,
+        "y": -56,
+        "width": 296,
+        "height": 560
+      }
+    }
+  ]
+}

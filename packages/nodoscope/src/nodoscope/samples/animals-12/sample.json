@@ -1,0 +1,69 @@
+{
+  "title": "Twelve photos with 67 animals that people have marked",
+  "page": "https://cocodataset.org",
+  "licence": "CC BY 2.0 (photos), CC BY 4.0 (marks)",
+  "cite": "Lin et al. (2014), Microsoft COCO: Common Objects in Context, https://doi.org/10.1007/978-3-319-10602-1_48",
+  "licence_page": "https://creativecommons.org/licenses/by/2.0/",
+  "photos": {
+    "zebras-110211.jpg": {
+      "title": "Zebras and warthogs at Karkloof game reserve",
+      "by": "MollySVH",
+      "page": "https://www.flickr.com/photos/18472724@N00/7884061016/"
+    },
+    "zebras-215245.jpg": {
+      "title": "Zebra - Serengeti National Park safari - Tanzania, Africa",
+      "by": "David Berkowitz",
+      "page": "https://www.flickr.com/photos/davidberkowitz/5699107573/"
+    },
+    "zebras-218424.jpg": {
+      "title": "Zebra - Serengeti National Park safari - Tanzania, Africa",
+      "by": "David Berkowitz",
+      "page": "https://www.flickr.com/photos/davidberkowitz/5699138741/"
+    },
+    "cows-244411.jpg": {
+      "title": "Two Aberdeen Angus Cows",
+      "by": "Simmy's Photography",
+      "page": "https://www.flickr.com/photos/simmysphotos/7442803416/"
+    },
+    "giraffes-272364.jpg": {
+      "title": "キリン（giraffe）",
+      "by": "_temaki_",
+      "page": "https://www.flickr.com/photos/_temaki_/3262516437/"
+    },
+    "elephants-330790.jpg": {
+      "title": "T'as de beaux yeux, tu sais",
+      "by": "L'amande",
+      "page": "https://www.flickr.com/photos/l_amande/6949409387/"
+    },
+    "cows-402992.jpg": {
+      "title": "Cows",
+      "by": "Reading Tom",
+      "page": "https://www.flickr.com/photos/16801915@N06/5922506927/"
+    },
+    "horses-and-birds-419201.jpg": {
+      "title": "Birds and horses",
+      "by": "Elsie esq.",
+      "page": "https://www.flickr.com/photos/elsie/8103122581/"
+    },
+    "zebras-447313.jpg": {
+      "title": "Disney's Animal Kingdom",
+      "by": "Roller Coaster Philosophy",
+      "page": "https://www.flickr.com/photos/rollercoasterphilosophy/8209481947/"
+    },
+    "cows-500663.jpg": {
+      "title": "Cows graze by the swollen Moose River.",
+      "by": "lori05871",
+      "page": "https://www.flickr.com/photos/mrsmaxspix/4046745441/"
+    },
+    "elephants-535156.jpg": {
+      "title": "Asian Elephant: Whipsnade Zoo: 09-June 2012",
+      "by": "amodelofcontrol",
+      "page": "https://www.flickr.com/photos/asw909/7355684452/"
+    },
+    "elephants-564133.jpg": {
+      "title": "The herd approaches",
+      "by": "ben.hollis",
+      "page": "https://www.flickr.com/photos/dalangalma/8197453784/"
+    }
+  }
+}

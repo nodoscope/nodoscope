@@ -1,0 +1,13 @@
+{
+  "title": "Five images of cell nuclei, with every nucleus outlined by hand",
+  "page": "https://bbbc.broadinstitute.org/BBBC039",
+  "licence": "CC0-1.0",
+  "cite": "We used image set BBBC039v1 Caicedo et al. 2018, available from the Broad Bioimage Benchmark Collection [Ljosa et al., Nature Methods, 2012].",
+  "original_names": {
+    "P07_s8": "IXMtest_P07_s8_w19D682C29-5685-4A33-8CAA-F0797DD7F021",
+    "P19_s6": "IXMtest_P19_s6_w10EBAD15B-2822-48B9-B9C8-4DF5D80AB940",
+    "F14_s7": "IXMtest_F14_s7_w1E67F2A8A-EEC1-4F01-A1E2-0ECFC639637F",
+    "D10_s2": "IXMtest_D10_s2_w1BB72A093-72AB-476C-9513-2FF43BFB2134",
+    "D06_s8": "IXMtest_D06_s8_w1BE84C8EF-4CD0-4B56-8267-4E662F57AC25"
+  }
+}

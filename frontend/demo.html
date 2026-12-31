@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- The same rules as those of the server (guard.py). So this page asks nobody but its own site. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; frame-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="description" content="Count cell nuclei or the trees in an orchard, or measure how green a field is, in the editor of Nodoscope. Without installing it." />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <title>Try Nodoscope in the browser</title>
+    <!-- What other sites show beside a link to the demo. scripts/website.py has the same for all other pages. -->
+    <link rel="canonical" href="https://nodoscope.github.io/nodoscope/demo/" />
+    <meta property="og:site_name" content="Nodoscope" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://nodoscope.github.io/nodoscope/demo/" />
+    <meta property="og:title" content="Try Nodoscope in the browser" />
+    <meta property="og:description" content="Count cell nuclei or the trees in an orchard, or measure how green a field is, in the editor of Nodoscope. Without installing it." />
+    <meta property="og:image" content="https://nodoscope.github.io/nodoscope/images/social.jpg" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="A map of an orchard, with an outline around every tree" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body class="grid grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr]">
+    <div id="bar"></div>
+    <div id="root"></div>
+    <script type="module" src="/src/demo/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: If you use Nodoscope in your work, please cite it.
+title: Nodoscope
+abstract: A visual editor that turns drone and microscope images into counts and measurements that can be checked and reproduced.
+type: software
+authors:
+  - family-names: Ohagwu
+    given-names: Collins Patrick
+license: GPL-3.0-only
+repository-code: https://github.com/nodoscope/nodoscope
+keywords:
+  - image analysis
+  - reproducibility
+  - drone imagery
+  - microscopy
+  - plant phenotyping

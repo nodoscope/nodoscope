@@ -1,0 +1,29 @@
+name: Something is wrong
+description: A crash, an error, or a number that can't be right
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen again?
+      description: The workflow file helps most. You can also attach a report or chart, because they contain the workflow.
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `nodoscope doctor`
+      render: text
+  - type: checkboxes
+    id: data
+    attributes:
+      label: Before you attach files
+      options:
+        - label: I may share these images and this workflow publicly
+          required: true

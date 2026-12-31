@@ -1,0 +1,36 @@
+Nodoscope
+Copyright 2026 Collins Patrick Ohagwu and the Nodoscope contributors
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License
+as published by the Free Software Foundation, version 3 of the License.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty
+of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License in the file LICENSE
+for more details.
+
+The package "nodoscope" also contains work by others, which has its own licences:
+
+- web/licences.md lists the libraries that are part of the built editor, with their licences.
+- manual: the pages of the documentation. Zensical (https://zensical.org) has made them, and its styles and scripts are in
+  them, with signs of Lucide, Material Design Icons and Font Awesome. Their licences are in manual/licences/index.html
+  and manual/assets/javascripts/LICENSE. The photos in the pages are from the images below, and manual/credits names
+  who has made them.
+- samples/nuclei-5: five images and outlines of BBBC039 from the Broad Bioimage Benchmark Collection
+  (https://bbbc.broadinstitute.org/BBBC039). Public domain, CC0 1.0.
+- samples/animals-12: twelve photos from Flickr by MollySVH, David Berkowitz, Simmy's Photography, _temaki_, L'amande,
+  Reading Tom, Elsie esq., Roller Coaster Philosophy, lori05871, amodelofcontrol and ben.hollis, under CC BY 2.0
+  (https://creativecommons.org/licenses/by/2.0/). Its file sample.json has the title and the page of each photo. Only
+  the names of the files are new. The marks are from COCO (https://cocodataset.org), under CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/), with corners rounded to a tenth of a pixel.
+- samples/orchard-map: a map that was made from 86 photos by Sergio Vélez, Rubén Vacas, Hugo Martín, David Ruano-Rosa
+  and Sara Álvarez (https://doi.org/10.5281/zenodo.7271542), under CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/). OpenDroneMap stitched them, and the pixels were enlarged to 10 cm.
+- templates/count-plants.webp: a part of a photo from "Plant detection and counting from high-resolution RGB images
+  acquired from UAVs" by Etienne David and others (https://zenodo.org/records/4890370), under CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/). Nodoscope has drawn boxes around the plants.
+- templates/count-crowns.webp: a part of a photo of the NEON tree benchmark
+  (https://github.com/weecology/NeonTreeEvaluation), with boxes around the trees. Public domain, CC0 1.0.
+
+Nodoscope is an independent project. It is not affiliated with or endorsed by Comfy Org, OpenDroneMap or any other
+project it works with. Models, datasets and node packs that you install have their own licences, which Nodoscope shows
+before downloading them.

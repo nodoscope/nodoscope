@@ -1,0 +1,5391 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Nodoscope contracts",
+  "$defs": {
+    "AddModel": {
+      "additionalProperties": false,
+      "properties": {
+        "card": {
+          "$ref": "#/$defs/ModelCard"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The user's file, which is copied. Missing: get it from where the card says"
+        }
+      },
+      "required": [
+        "card"
+      ],
+      "title": "AddModel",
+      "type": "object"
+    },
+    "Area": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "default": "",
+          "description": "If it is divided, it stands before the names of the plots",
+          "type": "string"
+        },
+        "corners": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "minItems": 3,
+          "type": "array"
+        },
+        "plots": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Plots"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "corners"
+      ],
+      "title": "Area",
+      "type": "object"
+    },
+    "Artifact": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "\"<task key>/<output>/<number>\", or \"file:<sha256>/<name>\" for a file of the user. If others belong to it, such as the table of a shapefile, \"+\" and a second hash follow the first one. \"model:<fingerprint of its card>\" for a model",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/WireType"
+        },
+        "path": {
+          "description": "Where the file is on this computer. Never part of anything that is shared",
+          "type": "string"
+        },
+        "name": {
+          "default": "",
+          "description": "Name for people, usually the original file name without folder",
+          "type": "string"
+        },
+        "raster": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Raster"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "rows": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Rows"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "model": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModelCard"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "path",
+        "name",
+        "raster",
+        "rows",
+        "model"
+      ],
+      "title": "Artifact",
+      "type": "object"
+    },
+    "AssistantSetup": {
+      "additionalProperties": false,
+      "description": "What programs with an AI assistant want to be told, so that they start `nodoscope mcp`. With whole paths of this\ncomputer.",
+      "properties": {
+        "line": {
+          "description": "The command itself, as somebody types it",
+          "type": "string"
+        },
+        "claude_code": {
+          "description": "A command that adds it to Claude Code",
+          "type": "string"
+        },
+        "codex": {
+          "description": "A command that adds it to Codex",
+          "type": "string"
+        },
+        "file": {
+          "description": "JSON for the file in which many programs list their servers, such as Claude Desktop",
+          "type": "string"
+        },
+        "lm_studio": {
+          "description": "A link with which LM Studio asks the user whether to add it",
+          "type": "string"
+        }
+      },
+      "required": [
+        "line",
+        "claude_code",
+        "codex",
+        "file",
+        "lm_studio"
+      ],
+      "title": "AssistantSetup",
+      "type": "object"
+    },
+    "Bundle": {
+      "additionalProperties": false,
+      "description": "What one of several wires brings to the same input.",
+      "properties": {
+        "node": {
+          "description": "Where the wire begins",
+          "pattern": "^[A-Za-z0-9_-]{1,40}$",
+          "type": "string"
+        },
+        "output": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "title": {
+          "description": "Of this node, as the user sees it",
+          "type": "string"
+        },
+        "label": {
+          "default": "",
+          "description": "Of this output, as the user sees it. Empty if the node has only one",
+          "type": "string"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/Item"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "node",
+        "output",
+        "title",
+        "label",
+        "items"
+      ],
+      "title": "Bundle",
+      "type": "object"
+    },
+    "Cancel": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "cancel",
+          "default": "cancel",
+          "type": "string"
+        },
+        "task": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "task"
+      ],
+      "title": "Cancel",
+      "type": "object"
+    },
+    "Catalog": {
+      "additionalProperties": false,
+      "description": "All nodes of one pack, as written to its nodes.json.",
+      "properties": {
+        "protocol": {
+          "const": 1,
+          "default": 1,
+          "type": "integer"
+        },
+        "pack": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "sdk": {
+          "type": "string"
+        },
+        "uses": {
+          "description": "Installed packages that the code imports. The server looks up their versions",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/NodeInfo"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "protocol",
+        "pack",
+        "version",
+        "sdk",
+        "uses",
+        "nodes"
+      ],
+      "title": "Catalog",
+      "type": "object"
+    },
+    "Channel": {
+      "additionalProperties": false,
+      "description": "The brightness of one band, so that a dim image can be shown bright. Measurements don't change.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "least": {
+          "type": "number"
+        },
+        "most": {
+          "type": "number"
+        },
+        "low": {
+          "description": "Shown as black, unless the user changes it",
+          "type": "number"
+        },
+        "high": {
+          "description": "Shown as white",
+          "type": "number"
+        },
+        "counts": {
+          "description": "How many pixels have which brightness, from least to most",
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "least",
+        "most",
+        "low",
+        "high",
+        "counts"
+      ],
+      "title": "Channel",
+      "type": "object"
+    },
+    "CheckRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "workflow": {
+          "$ref": "#/$defs/Workflow"
+        },
+        "folder": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Where relative paths in the workflow start"
+        },
+        "only": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Limit it to these items. The results are partial"
+        },
+        "continue_without": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "default": false,
+          "description": "Go on although items are missing. True, or the names of the items that the user gave up"
+        },
+        "client": {
+          "default": "",
+          "description": "Any name for a page. Its newer check ends its older one",
+          "maxLength": 100,
+          "type": "string"
+        },
+        "number": {
+          "default": 0,
+          "description": "Counts the checks of a client, because one can overtake another on the way. 0 stands for the next",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "after": {
+          "default": [],
+          "description": "The check, or also the run, whose results the page shows now. The most important one comes first",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "workflow"
+      ],
+      "title": "CheckRequest",
+      "type": "object"
+    },
+    "CheckResult": {
+      "additionalProperties": false,
+      "properties": {
+        "results": {
+          "description": "Id of the results that exist already",
+          "type": "string"
+        },
+        "problems": {
+          "items": {
+            "$ref": "#/$defs/Problem"
+          },
+          "type": "array"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/NodeChanged"
+          },
+          "type": "array"
+        },
+        "samples": {
+          "description": "Sample data that the workflow needs and that isn't on this computer",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "models": {
+          "description": "Models that the workflow needs and that aren't on this computer",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "computers": {
+          "description": "Other computers that hold chosen files, and that nobody has named yet. They haven't been asked",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "programs": {
+          "description": "Programs that nodes need which have something to do. They may be running, or not",
+          "items": {
+            "$ref": "#/$defs/ProgramName"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "results",
+        "problems",
+        "nodes",
+        "samples",
+        "models",
+        "computers",
+        "programs"
+      ],
+      "title": "CheckResult",
+      "type": "object"
+    },
+    "Choice": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "label"
+      ],
+      "title": "Choice",
+      "type": "object"
+    },
+    "Column": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "A measured column ends in its unit, for example area_um2 or area_px",
+          "type": "string"
+        },
+        "kind": {
+          "description": "\"number\", \"whole\", \"text\", \"switch\" or \"shape\"",
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "label": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "unit",
+        "label"
+      ],
+      "title": "Column",
+      "type": "object"
+    },
+    "Device": {
+      "enum": [
+        "cpu",
+        "gpu"
+      ],
+      "type": "string"
+    },
+    "Done": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "done",
+          "default": "done",
+          "type": "string"
+        },
+        "task": {
+          "type": "string"
+        },
+        "outputs": {
+          "description": "An output that doesn't expand has one item, and its key is empty",
+          "patternProperties": {
+            "^[a-z][a-z0-9_]*$": {
+              "items": {
+                "$ref": "#/$defs/Item"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "seconds": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "type",
+        "task",
+        "outputs",
+        "seconds"
+      ],
+      "title": "Done",
+      "type": "object"
+    },
+    "Event": {
+      "additionalProperties": false,
+      "description": "Numbered, so that a client that lost the connection can ask for what it missed.",
+      "properties": {
+        "run": {
+          "type": "string"
+        },
+        "n": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "at": {
+          "description": "Time in UTC, ISO 8601",
+          "type": "string"
+        },
+        "event": {
+          "discriminator": {
+            "mapping": {
+              "failed": "#/$defs/TaskFailed",
+              "node": "#/$defs/NodeChanged",
+              "preview": "#/$defs/TaskPreview",
+              "progress": "#/$defs/TaskProgress",
+              "run_finished": "#/$defs/RunFinished",
+              "run_started": "#/$defs/RunStarted",
+              "say": "#/$defs/TaskSays"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/RunStarted"
+            },
+            {
+              "$ref": "#/$defs/NodeChanged"
+            },
+            {
+              "$ref": "#/$defs/TaskProgress"
+            },
+            {
+              "$ref": "#/$defs/TaskPreview"
+            },
+            {
+              "$ref": "#/$defs/TaskSays"
+            },
+            {
+              "$ref": "#/$defs/TaskFailed"
+            },
+            {
+              "$ref": "#/$defs/RunFinished"
+            }
+          ]
+        }
+      },
+      "required": [
+        "run",
+        "n",
+        "at",
+        "event"
+      ],
+      "title": "Event",
+      "type": "object"
+    },
+    "Failed": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "failed",
+          "default": "failed",
+          "type": "string"
+        },
+        "task": {
+          "type": "string"
+        },
+        "kind": {
+          "description": "error: raised by the node. memory: not enough. result: not what the node says it returns",
+          "enum": [
+            "error",
+            "cancelled",
+            "memory",
+            "result"
+          ],
+          "type": "string"
+        },
+        "message": {
+          "description": "One or two sentences for the user",
+          "type": "string"
+        },
+        "hint": {
+          "default": "",
+          "type": "string"
+        },
+        "traceback": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "task",
+        "kind",
+        "message",
+        "hint",
+        "traceback"
+      ],
+      "title": "Failed",
+      "type": "object"
+    },
+    "FileEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "bytes": {
+          "type": "integer"
+        },
+        "changed": {
+          "description": "Seconds since 1970",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "path",
+        "bytes",
+        "changed"
+      ],
+      "title": "FileEntry",
+      "type": "object"
+    },
+    "FileRecord": {
+      "additionalProperties": false,
+      "description": "A file that went in or came out.",
+      "properties": {
+        "node": {
+          "pattern": "^[A-Za-z0-9_-]{1,40}$",
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "name": {
+          "description": "Without its folder. A result may be in a subfolder: Pictures/photo_01.png",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "bytes": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "node",
+        "key",
+        "name",
+        "sha256",
+        "bytes"
+      ],
+      "title": "FileRecord",
+      "type": "object"
+    },
+    "FolderView": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "parents": {
+          "description": "From the drive to the folder above this one",
+          "items": {
+            "$ref": "#/$defs/Place"
+          },
+          "type": "array"
+        },
+        "folders": {
+          "items": {
+            "$ref": "#/$defs/Place"
+          },
+          "type": "array"
+        },
+        "files": {
+          "items": {
+            "$ref": "#/$defs/FileEntry"
+          },
+          "type": "array"
+        },
+        "more": {
+          "description": "So many files could be used as well, but the list would be too long",
+          "type": "integer"
+        },
+        "others": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "description": "How many files can't be used here, by the end of their names: \".czi\". The most frequent is first",
+          "type": "object"
+        },
+        "sample": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "If it belongs to sample data: its name in a workflow, \"sample:nuclei/images\""
+        }
+      },
+      "required": [
+        "path",
+        "name",
+        "parents",
+        "folders",
+        "files",
+        "more",
+        "others",
+        "sample"
+      ],
+      "title": "FolderView",
+      "type": "object"
+    },
+    "FoundObject": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "score": {
+          "type": "number"
+        },
+        "box": {
+          "description": "Left, top, right, bottom, as shares of the picture",
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        },
+        "outline": {
+          "description": "Rings of x, y, x, y ... as shares of the picture",
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "score",
+        "box",
+        "outline"
+      ],
+      "title": "FoundObject",
+      "type": "object"
+    },
+    "Group": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "ui": {
+          "$ref": "#/$defs/Look",
+          "default": {
+            "x": 0.0,
+            "y": 0.0,
+            "width": null,
+            "height": null,
+            "collapsed": false,
+            "colour": null
+          }
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "title": "Group",
+      "type": "object"
+    },
+    "Handover": {
+      "additionalProperties": false,
+      "description": "A workflow that a program has ready for the next page, such as one that an assistant has set up.",
+      "properties": {
+        "opened": {
+          "$ref": "#/$defs/OpenedWorkflow"
+        },
+        "unsaved": {
+          "default": true,
+          "description": "It isn't what the file holds, or there is no file",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "opened",
+        "unsaved"
+      ],
+      "title": "Handover",
+      "type": "object"
+    },
+    "Hello": {
+      "additionalProperties": false,
+      "description": "The first message of a connection.",
+      "properties": {
+        "type": {
+          "const": "hello",
+          "default": "hello",
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "pictures": {
+          "description": "Part of the address of every picture. Changes when they are drawn differently",
+          "type": "string"
+        },
+        "runs": {
+          "items": {
+            "$ref": "#/$defs/RunInfo"
+          },
+          "type": "array"
+        },
+        "current": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RunView"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The run that is working now, or the last one"
+        }
+      },
+      "required": [
+        "type",
+        "version",
+        "pictures",
+        "runs",
+        "current"
+      ],
+      "title": "Hello",
+      "type": "object"
+    },
+    "Input": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/WireType"
+        },
+        "all": {
+          "default": false,
+          "description": "The node runs once and gets every item, instead of once per item",
+          "type": "boolean"
+        },
+        "several": {
+          "default": false,
+          "description": "Any number of wires can end here, and the node gets what each of them brings, in the order of the workflow file. Only together with `all`",
+          "type": "boolean"
+        },
+        "optional": {
+          "default": false,
+          "type": "boolean"
+        },
+        "picker": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Picker"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "models": {
+          "default": [],
+          "description": "The user can choose a model for one of these tasks on the node itself. Only for Model",
+          "items": {
+            "$ref": "#/$defs/ModelTask"
+          },
+          "type": "array"
+        },
+        "help": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "label",
+        "type",
+        "all",
+        "several",
+        "optional",
+        "picker",
+        "models",
+        "help"
+      ],
+      "title": "Input",
+      "type": "object"
+    },
+    "Invitation": {
+      "additionalProperties": false,
+      "description": "Opens one page, once. So the key itself never appears in a list of programs or a browser history.",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "version": {
+          "description": "Of the server that is running",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "version"
+      ],
+      "title": "Invitation",
+      "type": "object"
+    },
+    "Item": {
+      "additionalProperties": false,
+      "description": "One entry of the collection on a wire.",
+      "properties": {
+        "key": {
+          "description": "Name of the item, for example \"photo_01\" or \"photo_01/tile_003\"",
+          "type": "string"
+        },
+        "artifact": {
+          "$ref": "#/$defs/Artifact"
+        }
+      },
+      "required": [
+        "key",
+        "artifact"
+      ],
+      "title": "Item",
+      "type": "object"
+    },
+    "ItemList": {
+      "additionalProperties": false,
+      "description": "All items of a node, as two lists of the same length.",
+      "properties": {
+        "keys": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "states": {
+          "items": {
+            "$ref": "#/$defs/NodeState"
+          },
+          "type": "array"
+        },
+        "warnings": {
+          "additionalProperties": {
+            "items": {
+              "pattern": "^[A-Za-z0-9_-]{1,40}$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": "Items with a warning, and the nodes that say one",
+          "type": "object"
+        }
+      },
+      "required": [
+        "keys",
+        "states",
+        "warnings"
+      ],
+      "title": "ItemList",
+      "type": "object"
+    },
+    "ItemResult": {
+      "additionalProperties": false,
+      "description": "What one node made of one item.",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/NodeState"
+        },
+        "message": {
+          "default": "",
+          "description": "Why it failed",
+          "type": "string"
+        },
+        "hint": {
+          "default": "",
+          "type": "string"
+        },
+        "log": {
+          "default": "",
+          "type": "string"
+        },
+        "because": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,40}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "If it was skipped: the node where the trouble began"
+        },
+        "said": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Said"
+          },
+          "type": "array"
+        },
+        "outputs": {
+          "default": {},
+          "description": "An output is empty if the node made something, but nothing of it is about this item",
+          "patternProperties": {
+            "^[a-z][a-z0-9_]*$": {
+              "items": {
+                "$ref": "#/$defs/ResultItem"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "older": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OlderResult"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Only in a check, and only if there is no result now"
+        }
+      },
+      "required": [
+        "key",
+        "state",
+        "message",
+        "hint",
+        "log",
+        "because",
+        "said",
+        "outputs",
+        "older"
+      ],
+      "title": "ItemResult",
+      "type": "object"
+    },
+    "ItemView": {
+      "additionalProperties": false,
+      "description": "What every node made of the item that somebody is looking at.",
+      "properties": {
+        "key": {
+          "description": "The item. If the request didn't name one, the first. Empty as long as there is none",
+          "type": "string"
+        },
+        "nodes": {
+          "description": "Nodes that have nothing to do with this item are missing",
+          "patternProperties": {
+            "^[A-Za-z0-9_-]{1,40}$": {
+              "$ref": "#/$defs/ItemResult"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "key",
+        "nodes"
+      ],
+      "title": "ItemView",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "LabelClass": {
+      "additionalProperties": false,
+      "description": "Objects of one kind, such as weeds.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "objects": {
+          "description": "How many there are",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "objects"
+      ],
+      "title": "LabelClass",
+      "type": "object"
+    },
+    "LengthUnit": {
+      "enum": [
+        "nm",
+        "um",
+        "mm",
+        "cm",
+        "m"
+      ],
+      "type": "string"
+    },
+    "Library": {
+      "additionalProperties": false,
+      "properties": {
+        "categories": {
+          "description": "In the order in which people need them",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/NodeInfo"
+          },
+          "type": "array"
+        },
+        "accepts": {
+          "additionalProperties": {
+            "items": {
+              "$ref": "#/$defs/WireType"
+            },
+            "type": "array"
+          },
+          "description": "What can be connected to an input, by its type",
+          "propertyNames": {
+            "$ref": "#/$defs/WireType"
+          },
+          "type": "object"
+        },
+        "manual": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Pages of the manual, and where they are below /manual/. Their names: index, node/<id>, template/<name of the workflow>, and guides such as guide/models. Empty if nobody has built it",
+          "type": "object"
+        }
+      },
+      "required": [
+        "categories",
+        "nodes",
+        "accepts",
+        "manual"
+      ],
+      "title": "Library",
+      "type": "object"
+    },
+    "Look": {
+      "additionalProperties": false,
+      "description": "Where and how a node, note or group is drawn. It never changes a result.",
+      "properties": {
+        "x": {
+          "default": 0,
+          "type": "number"
+        },
+        "y": {
+          "default": 0,
+          "type": "number"
+        },
+        "width": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "height": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "collapsed": {
+          "default": false,
+          "type": "boolean"
+        },
+        "colour": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "Look",
+      "type": "object"
+    },
+    "LookAtModel": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "description": "Of a file with a network",
+          "type": "string"
+        },
+        "cards": {
+          "default": [],
+          "description": "That the workflow brings along. One of them may be about this file",
+          "items": {
+            "$ref": "#/$defs/ModelCard"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "LookAtModel",
+      "type": "object"
+    },
+    "ModelCard": {
+      "additionalProperties": false,
+      "properties": {
+        "nodoscope_model": {
+          "const": 1,
+          "default": 1,
+          "description": "Number of this format",
+          "type": "integer"
+        },
+        "id": {
+          "description": "Workflows refer to it. A model with another file gets another id",
+          "maxLength": 60,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 80,
+          "minLength": 1,
+          "type": "string"
+        },
+        "about": {
+          "default": "",
+          "description": "What it finds, and in which images",
+          "maxLength": 1000,
+          "type": "string"
+        },
+        "task": {
+          "$ref": "#/$defs/ModelTask"
+        },
+        "file": {
+          "$ref": "#/$defs/ModelFile"
+        },
+        "classes": {
+          "description": "In the order of the network. An empty name stands for something that isn't a result, such as the background",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10000,
+          "minItems": 1,
+          "type": "array"
+        },
+        "input": {
+          "$ref": "#/$defs/ModelInput"
+        },
+        "output": {
+          "$ref": "#/$defs/ModelOutput"
+        },
+        "looks_at": {
+          "default": "tiles",
+          "description": "How the images were made with which it was trained. image: whole ones, as small as the input. tiles: parts of larger ones",
+          "enum": [
+            "image",
+            "tiles"
+          ],
+          "type": "string"
+        },
+        "pixel_size": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "tiles: how large their pixels were on the ground or in the sample, in metres. Every image gets pixels of this size"
+        },
+        "coarsest": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "tiles: the largest pixels, in metres, with which it is as good as with pixel_size. An image with larger ones is used too, but the node says that small objects will be missing"
+        },
+        "unit": {
+          "$ref": "#/$defs/LengthUnit",
+          "default": "cm",
+          "description": "In which people want to read the pixel size"
+        },
+        "score": {
+          "default": 0.5,
+          "description": "Objects or pixels with a lower score don't count, unless the user says so. 0: the most likely class of a pixel always counts",
+          "exclusiveMaximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "overlap": {
+          "anyOf": [
+            {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "If two boxes of a class share more than this of their joint area, only the better one counts. Missing: the network takes care of that"
+        },
+        "largest": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A box with a longer side than this, in pixels of the input, doesn't count, because no object from which it has learned was so large. Missing: all of them count"
+        },
+        "licence": {
+          "default": "",
+          "description": "Of the file. An SPDX name where there is one",
+          "type": "string"
+        },
+        "commercial": {
+          "default": "unclear",
+          "description": "May it be used for commercial work?",
+          "enum": [
+            "yes",
+            "unclear",
+            "no"
+          ],
+          "type": "string"
+        },
+        "licence_note": {
+          "default": "",
+          "type": "string"
+        },
+        "trained_on": {
+          "default": "",
+          "type": "string"
+        },
+        "accuracy": {
+          "default": "",
+          "description": "Always with the name of the data, and who measured it",
+          "type": "string"
+        },
+        "page": {
+          "default": "",
+          "pattern": "^(https://\\S+)?$",
+          "type": "string"
+        },
+        "cite": {
+          "default": [],
+          "description": "DOIs",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "memory_mb": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What it needs while it works, measured without a graphics card"
+        },
+        "seconds": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "For one tile, on a laptop with 8 cores"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "task",
+        "file",
+        "classes",
+        "input",
+        "output"
+      ],
+      "title": "ModelCard",
+      "type": "object"
+    },
+    "ModelDraft": {
+      "additionalProperties": false,
+      "description": "A card, as far as the file tells. The user checks it with an image before the model is added.",
+      "properties": {
+        "path": {
+          "description": "Of the file to add. If the network was in two files, this is a copy with everything",
+          "type": "string"
+        },
+        "card": {
+          "$ref": "#/$defs/ModelCard"
+        },
+        "known": {
+          "default": false,
+          "description": "Somebody has described this file already, so nothing had to be guessed",
+          "type": "boolean"
+        },
+        "open": {
+          "default": [],
+          "description": "Parts of the card about which the file says nothing",
+          "items": {
+            "enum": [
+              "classes",
+              "input",
+              "looks_at"
+            ],
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "more": {
+          "default": false,
+          "description": "There can be more classes. The network only gives the number of each",
+          "type": "boolean"
+        },
+        "maker": {
+          "default": "",
+          "description": "The program that wrote the file, if it says so and always writes it in one way",
+          "type": "string"
+        },
+        "inputs": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/NetworkPort"
+          },
+          "type": "array"
+        },
+        "outputs": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/NetworkPort"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "path",
+        "card",
+        "known",
+        "open",
+        "more",
+        "maker",
+        "inputs",
+        "outputs"
+      ],
+      "title": "ModelDraft",
+      "type": "object"
+    },
+    "ModelFile": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "default": "model.onnx",
+          "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,99}\\.onnx$",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "bytes": {
+          "description": "No ONNX file can be larger",
+          "exclusiveMaximum": 2147483648,
+          "exclusiveMinimum": 0,
+          "type": "integer"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "pattern": "^https://[A-Za-z0-9.-]+(:\\d+)?(/[!-\\[\\]-~]*)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Where it can be downloaded. Missing if the user brought it"
+        }
+      },
+      "required": [
+        "sha256",
+        "bytes"
+      ],
+      "title": "ModelFile",
+      "type": "object"
+    },
+    "ModelGone": {
+      "additionalProperties": false,
+      "description": "The user has removed one of their own models.",
+      "properties": {
+        "type": {
+          "const": "model_gone",
+          "default": "model_gone",
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "id"
+      ],
+      "title": "ModelGone",
+      "type": "object"
+    },
+    "ModelInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "card": {
+          "$ref": "#/$defs/ModelCard"
+        },
+        "own": {
+          "description": "The user has added it",
+          "type": "boolean"
+        },
+        "state": {
+          "enum": [
+            "here",
+            "missing",
+            "loading",
+            "failed"
+          ],
+          "type": "string"
+        },
+        "done": {
+          "default": 0,
+          "description": "Bytes that are there",
+          "type": "integer"
+        },
+        "message": {
+          "default": "",
+          "type": "string"
+        },
+        "fits": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Is there enough free memory for it now? Missing if nobody has measured it"
+        }
+      },
+      "required": [
+        "card",
+        "own",
+        "state",
+        "done",
+        "message",
+        "fits"
+      ],
+      "title": "ModelInfo",
+      "type": "object"
+    },
+    "ModelInput": {
+      "additionalProperties": false,
+      "description": "What the network gets: images as decimals, N x channels x height x width.",
+      "properties": {
+        "name": {
+          "default": "",
+          "description": "Of this input in the file. Empty: the first one",
+          "type": "string"
+        },
+        "width": {
+          "description": "In pixels",
+          "exclusiveMinimum": 0,
+          "maximum": 8192,
+          "type": "integer"
+        },
+        "height": {
+          "exclusiveMinimum": 0,
+          "maximum": 8192,
+          "type": "integer"
+        },
+        "channels": {
+          "default": [
+            "red",
+            "green",
+            "blue"
+          ],
+          "description": "In this order. \"grey\" is the brightness, or the channel that the user has chosen",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "type": "array"
+        },
+        "white": {
+          "default": 1,
+          "description": "What the largest value of an 8-bit image becomes, for example 1 or 255",
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "mean": {
+          "default": [],
+          "description": "Then this is taken away from each channel",
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "sd": {
+          "default": [],
+          "description": "And each channel is divided by this",
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "fit": {
+          "default": "stretch",
+          "description": "If the whole image is shown and has another shape: stretch it, or keep its shape and pad the rest",
+          "enum": [
+            "stretch",
+            "pad"
+          ],
+          "type": "string"
+        },
+        "fill": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Brightness of what is filled, from 0 to 1. Missing: the mean colour of the image"
+        },
+        "resample": {
+          "default": "smooth",
+          "description": "How an image is made smaller. smooth: a new pixel is a mean of all that it covers. linear: only of the four in its middle",
+          "enum": [
+            "smooth",
+            "linear"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "width",
+        "height"
+      ],
+      "title": "ModelInput",
+      "type": "object"
+    },
+    "ModelNews": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "model",
+          "default": "model",
+          "type": "string"
+        },
+        "model": {
+          "$ref": "#/$defs/ModelInfo"
+        }
+      },
+      "required": [
+        "type",
+        "model"
+      ],
+      "title": "ModelNews",
+      "type": "object"
+    },
+    "ModelOutput": {
+      "additionalProperties": false,
+      "description": "Where the answers are. The names are those of the outputs in the file.",
+      "properties": {
+        "layout": {
+          "description": "boxes: candidates in two outputs, K x 4 and K x classes. table: candidates in one output, with the box and the scores next to each other. list: finished objects. pixels: classes x height x width, or the number of the class for each pixel",
+          "enum": [
+            "boxes",
+            "table",
+            "list",
+            "pixels"
+          ],
+          "type": "string"
+        },
+        "boxes": {
+          "default": "",
+          "description": "Output with the boxes. A table, and a list in one piece, have only this one",
+          "type": "string"
+        },
+        "scores": {
+          "default": "",
+          "description": "Output with the scores",
+          "type": "string"
+        },
+        "labels": {
+          "default": "",
+          "description": "list: output with the numbers of the classes",
+          "type": "string"
+        },
+        "masks": {
+          "default": "",
+          "description": "Output with the outlines. If the lines of a table or list have more numbers than they need, these say how to mix each outline from the basic shapes in here. Otherwise it holds one picture for each candidate",
+          "type": "string"
+        },
+        "corners": {
+          "default": "ltrb",
+          "description": "ltrb: left, top, right, bottom. centre: x and y of the middle, width, height",
+          "enum": [
+            "ltrb",
+            "centre"
+          ],
+          "type": "string"
+        },
+        "unit": {
+          "default": "share",
+          "description": "share: the width and height of the input are 1. px: pixels of the input",
+          "enum": [
+            "share",
+            "px"
+          ],
+          "type": "string"
+        },
+        "finish": {
+          "default": "none",
+          "description": "What is left to do, so that scores go from 0 to 1. sigmoid: each class for itself. softmax: all classes together, because only one can be true. One of them is usually the background",
+          "enum": [
+            "none",
+            "sigmoid",
+            "softmax"
+          ],
+          "type": "string"
+        },
+        "certainty": {
+          "default": false,
+          "description": "table: a fifth number says how certain it is that there is anything. Scores are multiplied by it",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "layout"
+      ],
+      "title": "ModelOutput",
+      "type": "object"
+    },
+    "ModelTask": {
+      "enum": [
+        "detect",
+        "segment"
+      ],
+      "type": "string"
+    },
+    "ModelTrial": {
+      "additionalProperties": false,
+      "properties": {
+        "card": {
+          "$ref": "#/$defs/ModelCard",
+          "description": "With everything that this has found out"
+        },
+        "picture": {
+          "description": "What the network has seen, as the address of an image",
+          "type": "string"
+        },
+        "ratio": {
+          "description": "Width by height of what the picture shows. The network may see it in another shape",
+          "type": "number"
+        },
+        "width": {
+          "description": "Of the whole image, in pixels",
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "part": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SeenPart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Missing: the picture shows the whole image"
+        },
+        "seconds": {
+          "type": "number"
+        },
+        "objects": {
+          "description": "At most 500, the best first, also those below the score of the card",
+          "items": {
+            "$ref": "#/$defs/FoundObject"
+          },
+          "type": "array"
+        },
+        "pixels": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SeenPixels"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Instead of objects, if the network says of every pixel what it is"
+        },
+        "colours": {
+          "default": [],
+          "description": "Red, green and blue, for the first class with a name, for the second one and so on. Label images have the same ones",
+          "items": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "said": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Said"
+          },
+          "type": "array"
+        },
+        "tried": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WaySearch"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "card",
+        "picture",
+        "ratio",
+        "width",
+        "height",
+        "part",
+        "seconds",
+        "objects",
+        "pixels",
+        "colours",
+        "said",
+        "tried"
+      ],
+      "title": "ModelTrial",
+      "type": "object"
+    },
+    "NetworkPort": {
+      "additionalProperties": false,
+      "description": "An input or output of a network, as its file describes it.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "description": "Of its numbers, such as float32",
+          "type": "string"
+        },
+        "shape": {
+          "description": "Missing: any size",
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "shape"
+      ],
+      "title": "NetworkPort",
+      "type": "object"
+    },
+    "NodeChanged": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "node",
+          "default": "node",
+          "type": "string"
+        },
+        "node": {
+          "pattern": "^[A-Za-z0-9_-]{1,40}$",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/NodeState"
+        },
+        "done": {
+          "default": 0,
+          "description": "Finished items, including those from the cache",
+          "type": "integer"
+        },
+        "total": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "null while it isn't known yet"
+        },
+        "cached": {
+          "default": 0,
+          "type": "integer"
+        },
+        "failed": {
+          "default": 0,
+          "type": "integer"
+        },
+        "skipped": {
+          "default": 0,
+          "type": "integer"
+        },
+        "warned": {
+          "default": 0,
+          "description": "Finished items about which the node says a warning",
+          "type": "integer"
+        },
+        "share": {
+          "default": 0,
+          "description": "How much is done, from 0 to 1. Items that are in work count in part",
+          "type": "number"
+        },
+        "left": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Seconds that it will probably still need. null: nobody can say"
+        },
+        "text": {
+          "default": "",
+          "description": "Why, when the state needs an explanation",
+          "type": "string"
+        },
+        "missing": {
+          "default": [],
+          "description": "If it is incomplete: the items without which it goes on only if the user agrees",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "node",
+        "state",
+        "done",
+        "total",
+        "cached",
+        "failed",
+        "skipped",
+        "warned",
+        "share",
+        "left",
+        "text",
+        "missing"
+      ],
+      "title": "NodeChanged",
+      "type": "object"
+    },
+    "NodeInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "version": {
+          "description": "Higher whenever results change. Part of the cache key",
+          "pattern": "^\\d+\\.\\d+\\.\\d+([.-]?[A-Za-z0-9.]+)?$",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "help": {
+          "type": "string"
+        },
+        "inputs": {
+          "items": {
+            "$ref": "#/$defs/Input"
+          },
+          "type": "array"
+        },
+        "params": {
+          "items": {
+            "$ref": "#/$defs/Param"
+          },
+          "type": "array"
+        },
+        "outputs": {
+          "items": {
+            "$ref": "#/$defs/Output"
+          },
+          "type": "array"
+        },
+        "device": {
+          "$ref": "#/$defs/Device",
+          "default": "cpu",
+          "description": "\"gpu\" means: uses a graphics card if there is one"
+        },
+        "at_once": {
+          "default": 0,
+          "description": "So many of its tasks may run at the same time, and they share all processors. Nodes with a limit wait for each other. 0: as many as there are workers",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "saves": {
+          "default": false,
+          "description": "Its files belong in the results folder",
+          "type": "boolean"
+        },
+        "passes": {
+          "default": false,
+          "description": "As long as somebody still has to draw or count for it, the nodes after it get its first input of the same type, as if it were bypassed",
+          "type": "boolean"
+        },
+        "learns": {
+          "default": [],
+          "description": "Inputs that decide how it does its work, such as counts by hand. A check behind it needs other ones. Otherwise it looks too good, and the editor and the report say so",
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "cite": {
+          "default": [],
+          "description": "DOIs of the methods behind this node. With \"[method=otsu]\" in front, only for this setting",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "method": {
+          "default": [],
+          "description": "Sentences for the methods section of a paper, with settings in braces, for example \"[method=median] Images were smoothed with a median filter ({size}).\" See docs/spec/nodes.md",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "story": {
+          "default": false,
+          "description": "The node gets the story of its inputs: how they were made, and from what",
+          "type": "boolean"
+        },
+        "program": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProgramName"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The node talks to this program, which has to run. The user starts it with a click"
+        },
+        "program_when": {
+          "default": "",
+          "description": "Only then, for example \"[photos!=1]\". Conditions as in front of a sentence. Empty means always",
+          "type": "string"
+        },
+        "function": {
+          "description": "Where the code is: \"module:function\"",
+          "type": "string"
+        },
+        "code": {
+          "description": "Hash of the node's own source files. Part of the cache key",
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "name",
+        "category",
+        "help",
+        "inputs",
+        "params",
+        "outputs",
+        "device",
+        "at_once",
+        "saves",
+        "passes",
+        "learns",
+        "cite",
+        "method",
+        "story",
+        "program",
+        "program_when",
+        "function",
+        "code"
+      ],
+      "title": "NodeInfo",
+      "type": "object"
+    },
+    "NodeRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "params": {
+          "description": "All settings, including the defaults",
+          "patternProperties": {
+            "^[a-z][a-z0-9_]*$": {
+              "$ref": "#/$defs/JsonValue"
+            }
+          },
+          "type": "object"
+        },
+        "device": {
+          "$ref": "#/$defs/Device"
+        },
+        "state": {
+          "$ref": "#/$defs/NodeState"
+        },
+        "items": {
+          "type": "integer"
+        },
+        "cached": {
+          "type": "integer"
+        },
+        "seconds": {
+          "description": "Working time of all items, also when they came from the cache",
+          "type": "number"
+        },
+        "failed": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "Item and message",
+          "type": "object"
+        },
+        "skipped": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "warnings": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "default": {},
+          "description": "Item and messages",
+          "type": "object"
+        },
+        "used_by": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,40}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Only for a check: a node before it that has learned from the same counts or marks. So the check looks better than the result is"
+        }
+      },
+      "required": [
+        "type",
+        "version",
+        "name",
+        "params",
+        "device",
+        "state",
+        "items",
+        "cached",
+        "seconds",
+        "failed",
+        "skipped",
+        "warnings",
+        "used_by"
+      ],
+      "title": "NodeRecord",
+      "type": "object"
+    },
+    "NodeState": {
+      "enum": [
+        "waiting",
+        "running",
+        "done",
+        "cached",
+        "failed",
+        "skipped",
+        "incomplete",
+        "muted",
+        "open",
+        "blocked",
+        "stale"
+      ],
+      "type": "string"
+    },
+    "NodeUse": {
+      "additionalProperties": false,
+      "description": "One node on the canvas.",
+      "properties": {
+        "type": {
+          "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "version": {
+          "description": "Version of the node when the workflow was saved",
+          "pattern": "^\\d+\\.\\d+\\.\\d+([.-]?[A-Za-z0-9.]+)?$",
+          "type": "string"
+        },
+        "params": {
+          "default": {},
+          "description": "Settings that the user changed. The rest have their default",
+          "patternProperties": {
+            "^[a-z][a-z0-9_]*$": {
+              "$ref": "#/$defs/JsonValue"
+            }
+          },
+          "type": "object"
+        },
+        "mode": {
+          "default": "run",
+          "description": "mute: doesn't run. bypass: passes its input on unchanged",
+          "enum": [
+            "run",
+            "mute",
+            "bypass"
+          ],
+          "type": "string"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A name given by the user"
+        },
+        "ui": {
+          "$ref": "#/$defs/Look",
+          "default": {
+            "x": 0.0,
+            "y": 0.0,
+            "width": null,
+            "height": null,
+            "collapsed": false,
+            "colour": null
+          }
+        }
+      },
+      "required": [
+        "type",
+        "version"
+      ],
+      "title": "NodeUse",
+      "type": "object"
+    },
+    "Note": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "ui": {
+          "$ref": "#/$defs/Look",
+          "default": {
+            "x": 0.0,
+            "y": 0.0,
+            "width": null,
+            "height": null,
+            "collapsed": false,
+            "colour": null
+          }
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "Note",
+      "type": "object"
+    },
+    "OlderResult": {
+      "additionalProperties": false,
+      "description": "What a node had made of an item before the last changes.",
+      "properties": {
+        "outputs": {
+          "patternProperties": {
+            "^[a-z][a-z0-9_]*$": {
+              "items": {
+                "$ref": "#/$defs/ResultItem"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "outputs"
+      ],
+      "title": "OlderResult",
+      "type": "object"
+    },
+    "OpenedWorkflow": {
+      "additionalProperties": false,
+      "properties": {
+        "workflow": {
+          "$ref": "#/$defs/Workflow"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The file it is in. Missing for templates and for files dropped on the page"
+        },
+        "folder": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Where its relative paths start"
+        }
+      },
+      "required": [
+        "workflow",
+        "path",
+        "folder"
+      ],
+      "title": "OpenedWorkflow",
+      "type": "object"
+    },
+    "Output": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/WireType"
+        },
+        "expands": {
+          "default": false,
+          "description": "One item in, several items out",
+          "type": "boolean"
+        },
+        "help": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "label",
+        "type",
+        "expands",
+        "help"
+      ],
+      "title": "Output",
+      "type": "object"
+    },
+    "PackRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "sdk": {
+          "type": "string"
+        },
+        "libraries": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "version",
+        "sdk",
+        "libraries"
+      ],
+      "title": "PackRecord",
+      "type": "object"
+    },
+    "Param": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "number",
+            "whole",
+            "text",
+            "switch",
+            "choice",
+            "column",
+            "columns",
+            "classes",
+            "areas",
+            "points"
+          ],
+          "type": "string"
+        },
+        "default": {
+          "$ref": "#/$defs/JsonValue",
+          "description": "null means: not set. If it isn't optional, the user has to set it"
+        },
+        "help": {
+          "default": "",
+          "type": "string"
+        },
+        "optional": {
+          "default": false,
+          "description": "null is a valid value",
+          "type": "boolean"
+        },
+        "min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "step": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Shown after the field, for example \"px\""
+        },
+        "slider": {
+          "default": false,
+          "type": "boolean"
+        },
+        "choices": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Choice"
+          },
+          "type": "array"
+        },
+        "lines": {
+          "default": 1,
+          "description": "Height of a text field",
+          "type": "integer"
+        },
+        "of": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "For column and columns: the input that has these columns. For classes, and for numbers with usual: the model. For areas and points: the image that the user draws them on"
+        },
+        "usual": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "As long as this number isn't set, this entry of the card of the model counts, such as score"
+        },
+        "numbers": {
+          "default": false,
+          "description": "For column and columns: only those that hold numbers",
+          "type": "boolean"
+        },
+        "advanced": {
+          "default": false,
+          "description": "Shown under \"More settings\"",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "label",
+        "kind",
+        "default",
+        "help",
+        "optional",
+        "min",
+        "max",
+        "step",
+        "unit",
+        "slider",
+        "choices",
+        "lines",
+        "of",
+        "usual",
+        "numbers",
+        "advanced"
+      ],
+      "title": "Param",
+      "type": "object"
+    },
+    "Picker": {
+      "additionalProperties": false,
+      "description": "The user can choose files on the node itself instead of connecting a wire.",
+      "properties": {
+        "endings": {
+          "description": "File name endings in lower case, for example [\".tif\", \".png\"]",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "many": {
+          "default": false,
+          "description": "A folder or several files, one item each",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "endings",
+        "many"
+      ],
+      "title": "Picker",
+      "type": "object"
+    },
+    "PixelSize": {
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "description": "Width of a pixel in metres",
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "y": {
+          "description": "Height of a pixel in metres",
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "unit": {
+          "$ref": "#/$defs/LengthUnit",
+          "default": "m",
+          "description": "The unit in which people want to read lengths"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "unit"
+      ],
+      "title": "PixelSize",
+      "type": "object"
+    },
+    "Place": {
+      "additionalProperties": false,
+      "description": "A folder that is offered as a starting point.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "home",
+            "folder",
+            "drive",
+            "sample",
+            "recent"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "path",
+        "kind"
+      ],
+      "title": "Place",
+      "type": "object"
+    },
+    "Plots": {
+      "additionalProperties": false,
+      "description": "Divides an area with four corners into rows and columns. The first row lies between its first two corners.",
+      "properties": {
+        "rows": {
+          "default": 1,
+          "maximum": 500,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "columns": {
+          "default": 1,
+          "maximum": 500,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "between_rows": {
+          "default": 0,
+          "description": "Width of the gaps, in metres on a map and otherwise in px",
+          "minimum": 0,
+          "type": "number"
+        },
+        "between_columns": {
+          "default": 0,
+          "description": "The same between the plots of a row",
+          "minimum": 0,
+          "type": "number"
+        },
+        "names": {
+          "default": "A1",
+          "description": "Of the first plot. The second one is A2, 2 or 102, and the second row begins with B1 or 201",
+          "enum": [
+            "A1",
+            "1",
+            "101"
+          ],
+          "type": "string"
+        },
+        "back": {
+          "default": false,
+          "description": "In every second row, the plots are counted in the other direction",
+          "type": "boolean"
+        }
+      },
+      "title": "Plots",
+      "type": "object"
+    },
+    "Preview": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "preview",
+          "default": "preview",
+          "type": "string"
+        },
+        "task": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "task",
+        "path"
+      ],
+      "title": "Preview",
+      "type": "object"
+    },
+    "Problem": {
+      "additionalProperties": false,
+      "description": "Something that is wrong with a workflow before it runs.",
+      "properties": {
+        "level": {
+          "enum": [
+            "error",
+            "warning"
+          ],
+          "type": "string"
+        },
+        "code": {
+          "description": "For programs, for example \"missing_input\"",
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "hint": {
+          "default": "",
+          "type": "string"
+        },
+        "node": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,40}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "port": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "level",
+        "code",
+        "message",
+        "hint",
+        "node",
+        "port"
+      ],
+      "title": "Problem",
+      "type": "object"
+    },
+    "ProgramInfo": {
+      "additionalProperties": false,
+      "description": "A separate program that some nodes need, and whether it is ready, which is what `here` means.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ProgramName"
+        },
+        "title": {
+          "type": "string"
+        },
+        "page": {
+          "type": "string"
+        },
+        "licence": {
+          "type": "string"
+        },
+        "bytes": {
+          "description": "Size of the download, which is needed only once",
+          "type": "integer"
+        },
+        "state": {
+          "enum": [
+            "here",
+            "missing",
+            "loading",
+            "failed"
+          ],
+          "type": "string"
+        },
+        "installs": {
+          "default": false,
+          "description": "It is installed, and a node starts it. Otherwise it is a service, which has to run",
+          "type": "boolean"
+        },
+        "step": {
+          "anyOf": [
+            {
+              "enum": [
+                "docker",
+                "download",
+                "unpack",
+                "start",
+                "install"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What happens now, as long as it is loading. `docker`: Docker itself starts"
+        },
+        "done": {
+          "default": 0,
+          "description": "Bytes that are there",
+          "type": "integer"
+        },
+        "message": {
+          "default": "",
+          "description": "Why it can't be started, or why that has failed",
+          "type": "string"
+        },
+        "get": {
+          "default": "",
+          "description": "A page with something that the user has to install first",
+          "type": "string"
+        },
+        "startable": {
+          "default": true,
+          "description": "Nodoscope can try to start it",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "page",
+        "licence",
+        "bytes",
+        "state",
+        "installs",
+        "step",
+        "done",
+        "message",
+        "get",
+        "startable"
+      ],
+      "title": "ProgramInfo",
+      "type": "object"
+    },
+    "ProgramName": {
+      "const": "opendronemap",
+      "type": "string"
+    },
+    "ProgramNews": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "program",
+          "default": "program",
+          "type": "string"
+        },
+        "program": {
+          "$ref": "#/$defs/ProgramInfo"
+        }
+      },
+      "required": [
+        "type",
+        "program"
+      ],
+      "title": "ProgramNews",
+      "type": "object"
+    },
+    "ProgramPlace": {
+      "additionalProperties": false,
+      "description": "Where the program is that a node talks to: at an address, or in a folder of this computer.",
+      "properties": {
+        "address": {
+          "default": "",
+          "description": "Of its service, for example http://127.0.0.1:3000",
+          "type": "string"
+        },
+        "folder": {
+          "default": "",
+          "description": "Where it is installed. Then the node starts it itself, whenever it needs it",
+          "type": "string"
+        },
+        "work": {
+          "default": "",
+          "description": "A folder for what isn't finished, so that the next run can go on there",
+          "type": "string"
+        },
+        "missing": {
+          "default": "",
+          "description": "What to say if nobody answers at the address",
+          "type": "string"
+        },
+        "hint": {
+          "default": "",
+          "description": "What the user can do then",
+          "type": "string"
+        }
+      },
+      "required": [
+        "address",
+        "folder",
+        "work",
+        "missing",
+        "hint"
+      ],
+      "title": "ProgramPlace",
+      "type": "object"
+    },
+    "Progress": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "progress",
+          "default": "progress",
+          "type": "string"
+        },
+        "task": {
+          "type": "string"
+        },
+        "done": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        },
+        "text": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "task",
+        "done",
+        "total",
+        "text"
+      ],
+      "title": "Progress",
+      "type": "object"
+    },
+    "Pyramid": {
+      "additionalProperties": false,
+      "description": "An image in several sizes, cut into tiles. In level n, one pixel covers 2^n pixels of the image.",
+      "properties": {
+        "width": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "tile": {
+          "description": "Width and height of a tile",
+          "type": "integer"
+        },
+        "levels": {
+          "type": "integer"
+        },
+        "colour": {
+          "description": "Red, green and blue. Otherwise one channel is shown at a time",
+          "type": "boolean"
+        },
+        "gaps": {
+          "description": "Are there parts without data, such as around a map? They are transparent",
+          "type": "boolean"
+        },
+        "places": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Longitude and latitude of 17 x 17 places on a map, row by row from corner to corner. All other places are in between. Missing if nobody knows where the image is"
+        },
+        "channels": {
+          "items": {
+            "$ref": "#/$defs/Channel"
+          },
+          "type": "array"
+        },
+        "classes": {
+          "default": [],
+          "description": "Of labels, if there are at least two. They decide the colours. Otherwise each object has its own",
+          "items": {
+            "$ref": "#/$defs/ShownClass"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "tile",
+        "levels",
+        "colour",
+        "gaps",
+        "places",
+        "channels",
+        "classes"
+      ],
+      "title": "Pyramid",
+      "type": "object"
+    },
+    "PythonNode": {
+      "additionalProperties": false,
+      "description": "Code that travels with the workflow. It never runs before the user trusts this exact hash.",
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "sha256"
+      ],
+      "title": "PythonNode",
+      "type": "object"
+    },
+    "Raster": {
+      "additionalProperties": false,
+      "description": "Image and Labels.",
+      "properties": {
+        "width": {
+          "exclusiveMinimum": 0,
+          "type": "integer"
+        },
+        "height": {
+          "exclusiveMinimum": 0,
+          "type": "integer"
+        },
+        "bands": {
+          "default": 1,
+          "description": "Channels. A mask isn't one",
+          "exclusiveMinimum": 0,
+          "type": "integer"
+        },
+        "dtype": {
+          "description": "numpy name, for example \"uint16\"",
+          "type": "string"
+        },
+        "band_names": {
+          "default": [],
+          "description": "Of the channels, for example red or DAPI",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "pixel_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PixelSize"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Missing means unknown. It is never guessed"
+        },
+        "crs": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Map projection as WKT or EPSG code"
+        },
+        "transform": {
+          "anyOf": [
+            {
+              "maxItems": 6,
+              "minItems": 6,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "From pixel to map coordinates, in the order of GDAL and rasterio's Affine: a, b, c, d, e, f"
+        },
+        "mask_band": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The band of the file that says which pixels hold data. It isn't counted in `bands`"
+        },
+        "nodata": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A value in the file that stands for no data"
+        },
+        "valid_pixels": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How many pixels hold data. Missing means all of them, as far as anybody knows"
+        },
+        "objects": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Labels: how many objects there are, if the node knows it"
+        },
+        "classes": {
+          "default": [],
+          "description": "Labels: if objects are of different classes. Those of the first one have the lowest numbers, then come those of the second one, and so on",
+          "items": {
+            "$ref": "#/$defs/LabelClass"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "bands",
+        "dtype",
+        "band_names",
+        "pixel_size",
+        "crs",
+        "transform",
+        "mask_band",
+        "nodata",
+        "valid_pixels",
+        "objects",
+        "classes"
+      ],
+      "title": "Raster",
+      "type": "object"
+    },
+    "Ready": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "ready",
+          "default": "ready",
+          "type": "string"
+        },
+        "protocol": {
+          "type": "integer"
+        },
+        "sdk": {
+          "type": "string"
+        },
+        "python": {
+          "type": "string"
+        },
+        "pid": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "type",
+        "protocol",
+        "sdk",
+        "python",
+        "pid"
+      ],
+      "title": "Ready",
+      "type": "object"
+    },
+    "Reference": {
+      "additionalProperties": false,
+      "description": "One entry of a list of references.",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "link": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "link"
+      ],
+      "title": "Reference",
+      "type": "object"
+    },
+    "Refusal": {
+      "additionalProperties": false,
+      "description": "The body of every answer that isn't a success.",
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "hint": {
+          "default": "",
+          "type": "string"
+        },
+        "code": {
+          "description": "For programs, for example \"gone\". They are listed in docs/spec/http.md",
+          "type": "string"
+        }
+      },
+      "required": [
+        "message",
+        "hint",
+        "code"
+      ],
+      "title": "Refusal",
+      "type": "object"
+    },
+    "Requires": {
+      "additionalProperties": false,
+      "properties": {
+        "packs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "Pack and the version it was made with",
+          "type": "object"
+        },
+        "models": {
+          "default": {},
+          "description": "Every model that it uses, as it was then. So whoever gets the workflow needs only the file",
+          "patternProperties": {
+            "^[a-z0-9]+(-[a-z0-9]+)*$": {
+              "$ref": "#/$defs/ModelCard"
+            }
+          },
+          "propertyNames": {
+            "maxLength": 60
+          },
+          "type": "object"
+        }
+      },
+      "title": "Requires",
+      "type": "object"
+    },
+    "ResultItem": {
+      "additionalProperties": false,
+      "description": "An item without its place on this computer.",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "id": {
+          "description": "Of the artifact. The same id always means the same content",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/WireType"
+        },
+        "name": {
+          "type": "string"
+        },
+        "raster": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Raster"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rows": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Rows"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "together": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "If it isn't about one of several items: how many of them it was made from. A map of 86 photos has 86, and so has everything that is made from the map. Missing for a table with rows for each item"
+        }
+      },
+      "required": [
+        "key",
+        "id",
+        "type",
+        "name",
+        "raster",
+        "rows",
+        "together"
+      ],
+      "title": "ResultItem",
+      "type": "object"
+    },
+    "Rows": {
+      "additionalProperties": false,
+      "description": "Objects, Regions and Table.",
+      "properties": {
+        "count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "columns": {
+          "items": {
+            "$ref": "#/$defs/Column"
+          },
+          "type": "array"
+        },
+        "raster": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Raster"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Objects and Regions: the image that x and y refer to"
+        }
+      },
+      "required": [
+        "count",
+        "columns",
+        "raster"
+      ],
+      "title": "Rows",
+      "type": "object"
+    },
+    "RowsPage": {
+      "additionalProperties": false,
+      "properties": {
+        "total": {
+          "type": "integer"
+        },
+        "offset": {
+          "description": "Place of the first of these rows, in the order that was asked for",
+          "type": "integer"
+        },
+        "columns": {
+          "items": {
+            "$ref": "#/$defs/Column"
+          },
+          "type": "array"
+        },
+        "rows": {
+          "items": {
+            "items": {
+              "$ref": "#/$defs/JsonValue"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "numbers": {
+          "description": "Place of each row in the table. It connects a row with its outline",
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "total",
+        "offset",
+        "columns",
+        "rows",
+        "numbers"
+      ],
+      "title": "RowsPage",
+      "type": "object"
+    },
+    "RunFinished": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "run_finished",
+          "default": "run_finished",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/RunState"
+        },
+        "seconds": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "type",
+        "state",
+        "seconds"
+      ],
+      "title": "RunFinished",
+      "type": "object"
+    },
+    "RunInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RunState"
+            },
+            {
+              "const": "queued",
+              "type": "string"
+            }
+          ]
+        },
+        "created": {
+          "description": "Time in UTC, ISO 8601",
+          "type": "string"
+        },
+        "seconds": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Missing until it has finished"
+        },
+        "only": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "saved": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The folder with its results"
+        },
+        "message": {
+          "default": "",
+          "description": "Why it ended, if that wasn't the fault of a node",
+          "type": "string"
+        },
+        "quiet": {
+          "default": false,
+          "description": "Nobody asked for it, so nobody needs to hear that it was done",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "state",
+        "created",
+        "seconds",
+        "only",
+        "saved",
+        "message",
+        "quiet"
+      ],
+      "title": "RunInfo",
+      "type": "object"
+    },
+    "RunNews": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "event",
+          "default": "event",
+          "type": "string"
+        },
+        "event": {
+          "$ref": "#/$defs/Event"
+        }
+      },
+      "required": [
+        "type",
+        "event"
+      ],
+      "title": "RunNews",
+      "type": "object"
+    },
+    "RunRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "nodoscope": {
+          "const": 1,
+          "default": 1,
+          "type": "integer"
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/RunState"
+        },
+        "started": {
+          "type": "string"
+        },
+        "finished": {
+          "type": "string"
+        },
+        "seconds": {
+          "type": "number"
+        },
+        "system": {
+          "$ref": "#/$defs/SystemRecord"
+        },
+        "packs": {
+          "additionalProperties": {
+            "$ref": "#/$defs/PackRecord"
+          },
+          "type": "object"
+        },
+        "workflow": {
+          "$ref": "#/$defs/Workflow",
+          "description": "Without folders, user names and keys. It holds the cards of the models"
+        },
+        "inputs": {
+          "items": {
+            "$ref": "#/$defs/FileRecord"
+          },
+          "type": "array"
+        },
+        "nodes": {
+          "patternProperties": {
+            "^[A-Za-z0-9_-]{1,40}$": {
+              "$ref": "#/$defs/NodeRecord"
+            }
+          },
+          "type": "object"
+        },
+        "outputs": {
+          "items": {
+            "$ref": "#/$defs/FileRecord"
+          },
+          "type": "array"
+        },
+        "only": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The run was limited to these items, so its results are partial"
+        },
+        "continued_without": {
+          "default": {},
+          "description": "Items that a node left out because the user chose to continue without them",
+          "patternProperties": {
+            "^[A-Za-z0-9_-]{1,40}$": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "method": {
+          "default": "",
+          "description": "Text for the methods section of a paper. Numbers in brackets stand for `references`",
+          "type": "string"
+        },
+        "references": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Reference"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "nodoscope",
+        "id",
+        "name",
+        "state",
+        "started",
+        "finished",
+        "seconds",
+        "system",
+        "packs",
+        "workflow",
+        "inputs",
+        "nodes",
+        "outputs",
+        "only",
+        "continued_without",
+        "method",
+        "references"
+      ],
+      "title": "RunRecord",
+      "type": "object"
+    },
+    "RunRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "workflow": {
+          "$ref": "#/$defs/Workflow"
+        },
+        "folder": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Where relative paths in the workflow start"
+        },
+        "only": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Limit it to these items. The results are partial"
+        },
+        "continue_without": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "default": false,
+          "description": "Go on although items are missing. True, or the names of the items that the user gave up"
+        },
+        "first": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The item that the user is looking at. It is ready before the others"
+        },
+        "quiet": {
+          "default": false,
+          "description": "Nobody asked for it: the page wants to show files that were chosen just now. No history keeps it",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "workflow"
+      ],
+      "title": "RunRequest",
+      "type": "object"
+    },
+    "RunStarted": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "run_started",
+          "default": "run_started",
+          "type": "string"
+        },
+        "nodes": {
+          "description": "Nodes that take part, in the order they run",
+          "items": {
+            "pattern": "^[A-Za-z0-9_-]{1,40}$",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "nodes"
+      ],
+      "title": "RunStarted",
+      "type": "object"
+    },
+    "RunState": {
+      "enum": [
+        "running",
+        "done",
+        "failed",
+        "incomplete",
+        "stopped"
+      ],
+      "type": "string"
+    },
+    "RunTask": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "run",
+          "default": "run",
+          "type": "string"
+        },
+        "task": {
+          "description": "Key of the task. Results use it in their ids",
+          "type": "string"
+        },
+        "function": {
+          "description": "\"module:function\"",
+          "type": "string"
+        },
+        "key": {
+          "description": "Name of the item, or \"all\" for a node that runs once",
+          "type": "string"
+        },
+        "params": {
+          "patternProperties": {
+            "^[a-z][a-z0-9_]*$": {
+              "$ref": "#/$defs/JsonValue"
+            }
+          },
+          "type": "object"
+        },
+        "inputs": {
+          "patternProperties": {
+            "^[a-z][a-z0-9_]*$": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Item"
+                },
+                {
+                  "items": {
+                    "$ref": "#/$defs/Item"
+                  },
+                  "type": "array"
+                },
+                {
+                  "items": {
+                    "$ref": "#/$defs/Bundle"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "folder": {
+          "description": "An empty folder. The worker writes only here",
+          "type": "string"
+        },
+        "device": {
+          "default": "cpu",
+          "description": "\"cpu\", or for example \"cuda:0\"",
+          "type": "string"
+        },
+        "threads": {
+          "default": 1,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "story": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Story"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Only for nodes that ask for it"
+        },
+        "program": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProgramPlace"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Only for nodes that talk to one"
+        }
+      },
+      "required": [
+        "type",
+        "task",
+        "function",
+        "key",
+        "params",
+        "inputs",
+        "folder",
+        "device",
+        "threads",
+        "story",
+        "program"
+      ],
+      "title": "RunTask",
+      "type": "object"
+    },
+    "RunView": {
+      "additionalProperties": false,
+      "description": "Everything that a client needs to show a run, for example after the page was loaded again.",
+      "properties": {
+        "info": {
+          "$ref": "#/$defs/RunInfo"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/NodeChanged"
+          },
+          "type": "array"
+        },
+        "n": {
+          "description": "Number of the last event that is part of this",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "info",
+        "nodes",
+        "n"
+      ],
+      "title": "RunView",
+      "type": "object"
+    },
+    "RunsChanged": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "runs",
+          "default": "runs",
+          "type": "string"
+        },
+        "runs": {
+          "items": {
+            "$ref": "#/$defs/RunInfo"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "runs"
+      ],
+      "title": "RunsChanged",
+      "type": "object"
+    },
+    "Said": {
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "enum": [
+            "info",
+            "warning"
+          ],
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "level",
+        "text"
+      ],
+      "title": "Said",
+      "type": "object"
+    },
+    "SampleInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "about": {
+          "type": "string"
+        },
+        "page": {
+          "type": "string"
+        },
+        "licence": {
+          "type": "string"
+        },
+        "cite": {
+          "type": "string"
+        },
+        "bytes": {
+          "description": "Size of the download",
+          "type": "integer"
+        },
+        "state": {
+          "enum": [
+            "here",
+            "missing",
+            "loading",
+            "failed"
+          ],
+          "type": "string"
+        },
+        "done": {
+          "default": 0,
+          "description": "Bytes that are there",
+          "type": "integer"
+        },
+        "message": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "about",
+        "page",
+        "licence",
+        "cite",
+        "bytes",
+        "state",
+        "done",
+        "message"
+      ],
+      "title": "SampleInfo",
+      "type": "object"
+    },
+    "SampleNews": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "sample",
+          "default": "sample",
+          "type": "string"
+        },
+        "sample": {
+          "$ref": "#/$defs/SampleInfo"
+        }
+      },
+      "required": [
+        "type",
+        "sample"
+      ],
+      "title": "SampleNews",
+      "type": "object"
+    },
+    "SaveRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "folder": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "If it is missing: a new one, next to the workflow"
+        },
+        "replace": {
+          "default": false,
+          "description": "Replace earlier results in this folder. Other files in it stay",
+          "type": "boolean"
+        }
+      },
+      "title": "SaveRequest",
+      "type": "object"
+    },
+    "SaveWorkflow": {
+      "additionalProperties": false,
+      "properties": {
+        "workflow": {
+          "$ref": "#/$defs/Workflow"
+        },
+        "path": {
+          "type": "string"
+        },
+        "folder": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Where its relative paths start now"
+        },
+        "replace": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "workflow",
+        "path"
+      ],
+      "title": "SaveWorkflow",
+      "type": "object"
+    },
+    "SavedResults": {
+      "additionalProperties": false,
+      "properties": {
+        "folder": {
+          "type": "string"
+        },
+        "files": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "folder",
+        "files"
+      ],
+      "title": "SavedResults",
+      "type": "object"
+    },
+    "Say": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "say",
+          "default": "say",
+          "type": "string"
+        },
+        "task": {
+          "type": "string"
+        },
+        "level": {
+          "enum": [
+            "info",
+            "warning"
+          ],
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "task",
+        "level",
+        "text"
+      ],
+      "title": "Say",
+      "type": "object"
+    },
+    "SeenPart": {
+      "additionalProperties": false,
+      "properties": {
+        "number": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Missing: the user has chosen the place"
+        },
+        "box": {
+          "description": "Left, top, right, bottom, as shares of the image",
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        }
+      },
+      "required": [
+        "number",
+        "box"
+      ],
+      "title": "SeenPart",
+      "type": "object"
+    },
+    "SeenPixels": {
+      "additionalProperties": false,
+      "description": "What a network says of every pixel. Both lists are bytes in base64, from left to right and from top to bottom.",
+      "properties": {
+        "width": {
+          "description": "Of these lists. The picture can have more pixels",
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "kinds": {
+          "description": "The number of the most likely class, with 16 bits each, the lower ones first. 65535: the image has no data there",
+          "type": "string"
+        },
+        "scores": {
+          "description": "Its score, with 8 bits each. 255 means 1",
+          "type": "string"
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "kinds",
+        "scores"
+      ],
+      "title": "SeenPixels",
+      "type": "object"
+    },
+    "SeenWay": {
+      "additionalProperties": false,
+      "properties": {
+        "input": {
+          "$ref": "#/$defs/ModelInput",
+          "description": "Only the brightness and the order of the colours differ"
+        },
+        "pixels": {
+          "$ref": "#/$defs/SeenPixels"
+        }
+      },
+      "required": [
+        "input",
+        "pixels"
+      ],
+      "title": "SeenWay",
+      "type": "object"
+    },
+    "Sheet": {
+      "additionalProperties": false,
+      "description": "Areas or points that share the kind of place: on the ground if `crs` is there, otherwise pixels of an image.",
+      "properties": {
+        "item": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The image that it belongs to. Missing means all of them"
+        },
+        "crs": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Places are map coordinates in this projection, an EPSG code or WKT"
+        },
+        "size": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Places are pixels of an image that is so wide and so high"
+        },
+        "areas": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Area"
+          },
+          "type": "array"
+        },
+        "points": {
+          "default": [],
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "none": {
+          "default": [],
+          "description": "Regions that the user has looked at and found nothing in",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "title": "Sheet",
+      "type": "object"
+    },
+    "ShownClass": {
+      "additionalProperties": false,
+      "description": "A class of objects in a label image, and how it is painted.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "objects": {
+          "type": "integer"
+        },
+        "colour": {
+          "description": "Red, green and blue. The same in every image with these classes",
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "objects",
+        "colour"
+      ],
+      "title": "ShownClass",
+      "type": "object"
+    },
+    "Started": {
+      "additionalProperties": false,
+      "description": "The task has begun. If a worker ends before it says so, the task can run again on another one.",
+      "properties": {
+        "type": {
+          "const": "started",
+          "default": "started",
+          "type": "string"
+        },
+        "task": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "task"
+      ],
+      "title": "Started",
+      "type": "object"
+    },
+    "Stop": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "stop",
+          "default": "stop",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "Stop",
+      "type": "object"
+    },
+    "Story": {
+      "additionalProperties": false,
+      "description": "All that happened before a node, in the order of the workflow. Without folders.",
+      "properties": {
+        "workflow": {
+          "description": "Its name",
+          "type": "string"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/StoryStep"
+          },
+          "type": "array"
+        },
+        "files": {
+          "description": "What went in. The models are with the steps",
+          "items": {
+            "$ref": "#/$defs/FileRecord"
+          },
+          "type": "array"
+        },
+        "method": {
+          "description": "Methods section of a paper. Numbers in brackets stand for `references`",
+          "type": "string"
+        },
+        "references": {
+          "items": {
+            "$ref": "#/$defs/Reference"
+          },
+          "type": "array"
+        },
+        "system": {
+          "$ref": "#/$defs/SystemRecord"
+        },
+        "packs": {
+          "additionalProperties": {
+            "$ref": "#/$defs/PackRecord"
+          },
+          "type": "object"
+        },
+        "only": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The run was limited to these items, so its results are partial"
+        },
+        "waiting": {
+          "default": [],
+          "description": "Checks that couldn't run yet",
+          "items": {
+            "$ref": "#/$defs/WaitingCheck"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "workflow",
+        "steps",
+        "files",
+        "method",
+        "references",
+        "system",
+        "packs",
+        "only",
+        "waiting"
+      ],
+      "title": "Story",
+      "type": "object"
+    },
+    "StoryStep": {
+      "additionalProperties": false,
+      "description": "What one node did.",
+      "properties": {
+        "node": {
+          "pattern": "^[A-Za-z0-9_-]{1,40}$",
+          "type": "string"
+        },
+        "type": {
+          "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^\\d+\\.\\d+\\.\\d+([.-]?[A-Za-z0-9.]+)?$",
+          "type": "string"
+        },
+        "title": {
+          "description": "As the user sees it on the canvas",
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "settings": {
+          "description": "Names and values as people read them, also the defaults",
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "method": {
+          "default": "",
+          "description": "Its part of the methods section",
+          "type": "string"
+        },
+        "device": {
+          "$ref": "#/$defs/Device"
+        },
+        "items": {
+          "type": "integer"
+        },
+        "failed": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "Item and message",
+          "type": "object"
+        },
+        "skipped": {
+          "default": [],
+          "description": "Items that never came here, because something before failed",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "left_out": {
+          "default": [],
+          "description": "Items that are missing in its result, because the user agreed to that",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "warnings": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "default": {},
+          "description": "Item and messages",
+          "type": "object"
+        },
+        "notes": {
+          "default": [],
+          "description": "What else it said, if it ran once",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModelCard"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The network that it used"
+        },
+        "used_by": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,40}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Only for a check: a node before it that has learned from the same counts or marks. So the check looks better than the result is"
+        }
+      },
+      "required": [
+        "node",
+        "type",
+        "version",
+        "title",
+        "category",
+        "settings",
+        "method",
+        "device",
+        "items",
+        "failed",
+        "skipped",
+        "left_out",
+        "warnings",
+        "notes",
+        "model",
+        "used_by"
+      ],
+      "title": "StoryStep",
+      "type": "object"
+    },
+    "SystemInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "system": {
+          "$ref": "#/$defs/SystemRecord"
+        },
+        "workers": {
+          "type": "integer"
+        },
+        "cache_bytes": {
+          "type": "integer"
+        },
+        "cache_limit": {
+          "type": "integer"
+        },
+        "folder": {
+          "description": "Where the server was started. New files are saved here unless the user says so",
+          "type": "string"
+        }
+      },
+      "required": [
+        "system",
+        "workers",
+        "cache_bytes",
+        "cache_limit",
+        "folder"
+      ],
+      "title": "SystemInfo",
+      "type": "object"
+    },
+    "SystemRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "app": {
+          "type": "string"
+        },
+        "python": {
+          "type": "string"
+        },
+        "system": {
+          "type": "string"
+        },
+        "processor": {
+          "type": "string"
+        },
+        "memory_gb": {
+          "type": "number"
+        },
+        "gpu": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "app",
+        "python",
+        "system",
+        "processor",
+        "memory_gb",
+        "gpu"
+      ],
+      "title": "SystemRecord",
+      "type": "object"
+    },
+    "TaskFailed": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "failed",
+          "default": "failed",
+          "type": "string"
+        },
+        "node": {
+          "pattern": "^[A-Za-z0-9_-]{1,40}$",
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "hint": {
+          "default": "",
+          "type": "string"
+        },
+        "log": {
+          "default": "",
+          "description": "Traceback, or the last lines a crashed worker wrote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "node",
+        "key",
+        "message",
+        "hint",
+        "log"
+      ],
+      "title": "TaskFailed",
+      "type": "object"
+    },
+    "TaskPreview": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "preview",
+          "default": "preview",
+          "type": "string"
+        },
+        "node": {
+          "pattern": "^[A-Za-z0-9_-]{1,40}$",
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "node",
+        "key",
+        "path"
+      ],
+      "title": "TaskPreview",
+      "type": "object"
+    },
+    "TaskProgress": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "progress",
+          "default": "progress",
+          "type": "string"
+        },
+        "node": {
+          "pattern": "^[A-Za-z0-9_-]{1,40}$",
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "done": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        },
+        "text": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "node",
+        "key",
+        "done",
+        "total",
+        "text"
+      ],
+      "title": "TaskProgress",
+      "type": "object"
+    },
+    "TaskSays": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "say",
+          "default": "say",
+          "type": "string"
+        },
+        "node": {
+          "pattern": "^[A-Za-z0-9_-]{1,40}$",
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "level": {
+          "enum": [
+            "info",
+            "warning"
+          ],
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "node",
+        "key",
+        "level",
+        "text"
+      ],
+      "title": "TaskSays",
+      "type": "object"
+    },
+    "TemplateInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "nodes": {
+          "type": "integer"
+        },
+        "samples": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "download": {
+          "description": "Bytes of its models and sample data that aren't on this computer yet",
+          "type": "integer"
+        },
+        "picture": {
+          "description": "There is a small picture of its result",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "nodes",
+        "samples",
+        "download",
+        "picture"
+      ],
+      "title": "TemplateInfo",
+      "type": "object"
+    },
+    "TryModel": {
+      "additionalProperties": false,
+      "description": "What does a network find in an image?",
+      "properties": {
+        "card": {
+          "$ref": "#/$defs/ModelCard"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Of its file. Missing: the model is on this computer already"
+        },
+        "file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Of the image"
+        },
+        "artifact": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Instead of a file: an image that a node has made"
+        },
+        "part": {
+          "default": 0,
+          "description": "If the network looks at parts of a larger image: which one. 0 is in the middle, and the others are spread over the image. Those without data are left out",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "place": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Instead of a number: the part around this place, from the left and from the top"
+        },
+        "map_in_parts": {
+          "default": false,
+          "description": "Look at parts of an image if it is a map, or larger than any photo, whatever the card says. For as long as nobody has decided that",
+          "type": "boolean"
+        },
+        "search": {
+          "default": false,
+          "description": "First find out which brightness and order of colours the network needs",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "card"
+      ],
+      "title": "TryModel",
+      "type": "object"
+    },
+    "Unload": {
+      "additionalProperties": false,
+      "description": "Let go of loaded models, because another worker needs the graphics card.",
+      "properties": {
+        "type": {
+          "const": "unload",
+          "default": "unload",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "Unload",
+      "type": "object"
+    },
+    "Upload": {
+      "additionalProperties": false,
+      "description": "A new folder for files that were dropped on the page.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "folder": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "folder"
+      ],
+      "title": "Upload",
+      "type": "object"
+    },
+    "WaitingCheck": {
+      "additionalProperties": false,
+      "description": "It is connected to the node, but can't run before somebody has drawn or counted.",
+      "properties": {
+        "title": {
+          "description": "As the user sees it on the canvas",
+          "type": "string"
+        },
+        "first": {
+          "description": "What somebody has to press, and the titles of the nodes with it",
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "type": "array"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "title",
+        "first"
+      ],
+      "title": "WaitingCheck",
+      "type": "object"
+    },
+    "WaySearch": {
+      "additionalProperties": false,
+      "properties": {
+        "images": {
+          "description": "So many were looked at, or parts of one",
+          "type": "integer"
+        },
+        "found": {
+          "description": "In at least one way, the network finds the same things in mirrored images",
+          "type": "boolean"
+        },
+        "changed": {
+          "description": "Another way than that of the card is better",
+          "type": "boolean"
+        },
+        "ways": {
+          "default": [],
+          "description": "What a network for pixels says of the picture in each of the usual ways, in fewer pixels. Often only a person can see which one is right",
+          "items": {
+            "$ref": "#/$defs/SeenWay"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "images",
+        "found",
+        "changed",
+        "ways"
+      ],
+      "title": "WaySearch",
+      "type": "object"
+    },
+    "Wire": {
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,40}$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "type": "array"
+        },
+        "to": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,40}$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          ],
+          "type": "array"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "title": "Wire",
+      "type": "object"
+    },
+    "WireType": {
+      "enum": [
+        "Image",
+        "Labels",
+        "Objects",
+        "Regions",
+        "Table",
+        "Model",
+        "File"
+      ],
+      "type": "string"
+    },
+    "Workflow": {
+      "additionalProperties": false,
+      "properties": {
+        "nodoscope": {
+          "const": 1,
+          "default": 1,
+          "description": "Number of this file format",
+          "type": "integer"
+        },
+        "name": {
+          "default": "",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "type": "string"
+        },
+        "requires": {
+          "$ref": "#/$defs/Requires",
+          "default": {
+            "packs": {},
+            "models": {}
+          }
+        },
+        "nodes": {
+          "default": {},
+          "patternProperties": {
+            "^[A-Za-z0-9_-]{1,40}$": {
+              "$ref": "#/$defs/NodeUse"
+            }
+          },
+          "type": "object"
+        },
+        "wires": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Wire"
+          },
+          "type": "array"
+        },
+        "groups": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Group"
+          },
+          "type": "array"
+        },
+        "notes": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Note"
+          },
+          "type": "array"
+        },
+        "python_nodes": {
+          "default": {},
+          "patternProperties": {
+            "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$": {
+              "$ref": "#/$defs/PythonNode"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "title": "Workflow",
+      "type": "object"
+    }
+  }
+}

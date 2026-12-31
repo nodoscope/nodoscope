@@ -1,0 +1,41 @@
+{
+  "nodoscope_model": 1,
+  "id": "deepforest-tree",
+  "name": "DeepForest trees",
+  "about": "Finds single trees from above, in photos from drones and airplanes. It works best where crowns are 2 to 6 m wide. It misses more than half of the smaller ones, and where they are larger it finds about a quarter too many. It was trained with forests and woodland in North America. In orchards and in other forests it can be far less good, so count some places by hand.",
+  "task": "detect",
+  "file": {
+    "name": "deepforest-tree.onnx",
+    "sha256": "9fa2043093fe4c1950b4f09ba14d480c1021e7678fb06832702b2f5e93674d9a",
+    "bytes": 130860684
+  },
+  "classes": [
+    "tree"
+  ],
+  "input": {
+    "name": "images",
+    "width": 400,
+    "height": 400
+  },
+  "output": {
+    "layout": "boxes",
+    "boxes": "boxes",
+    "scores": "scores"
+  },
+  "looks_at": "tiles",
+  "pixel_size": 0.1,
+  "unit": "cm",
+  "score": 0.2,
+  "overlap": 0.05,
+  "licence": "MIT",
+  "commercial": "yes",
+  "trained_on": "Aerial photos of the National Ecological Observatory Network (NEON) in the United States, with pixels of 10 cm: millions of trees that a laser scanner had found, then trees that people have marked",
+  "accuracy": "Precision 0.71 and recall 0.73 on the 194 photos of the NEON tree benchmark. The total is 9 % too low. Measured by Nodoscope with the lowest score of this card",
+  "page": "https://huggingface.co/weecology/deepforest-tree",
+  "cite": [
+    "10.1111/2041-210X.13472",
+    "10.3390/rs11111309"
+  ],
+  "memory_mb": 290,
+  "seconds": 0.9
+}
