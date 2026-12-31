@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## Unreleased
 
+### Since 0.1.0a1, the first version for testers
+
+- If something fails, the terminal also says what to do about it, as the editor does.
+- If only some images of a folder have a pixel size, charts and reports name the others, and say what to do.
+
 ### Added
 
 - **The editor:** a canvas with nodes, wires that offer only what fits, undo, copy and paste, frames and notes. Nodes light up

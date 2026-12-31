@@ -158,19 +158,22 @@ def time_left(seconds: float) -> str:
 
 
 def show_messages(run: Run) -> None:
-    """Failures and warnings, a few of each node."""
+    """Failures with what to do about them, and warnings. A few of each node."""
     for node in run.nodes.values():
         tasks = list(node.tasks.values())
-        failed = [_about(task.name, task.message) for task in tasks if task.state == "failed"]
-        said = [_about(task.name, text) for task in tasks for level, text in task.said if level == "warning"]
+        failed = [(_about(task.name, task.message), task.hint) for task in tasks if task.state == "failed"]
+        said = [(_about(task.name, text), "") for task in tasks for level, text in task.said if level == "warning"]
         for texts, title, style in (
             (failed, f"{len(failed)} failed", "red"),
             (said, several(len(said), "warning"), "yellow"),
         ):
             if texts:
                 say(f"\n{node.step.title}, {title}", style)
-                for text in texts[:MOST]:
+                shown = texts[:MOST]
+                for (text, hint), (_, following) in zip(shown, [*shown[1:], ("", "")], strict=True):
                     say(f"  {text}")
+                    if hint and hint != following:  # several with the same hint share it
+                        say(f"    {hint}")
                 if len(texts) > MOST:
                     say(f"  and {len(texts) - MOST} more")
         if node.state != "failed" and (why := node.why.get(node.state)):

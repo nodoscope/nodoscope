@@ -9,6 +9,7 @@ from typing import Any
 
 import numpy as np
 
+from nodoscope.core_nodes._regions import listed
 from nodoscope_sdk import Collection, Context, NodeError, Objects, Regions, Table
 from nodoscope_sdk.rows import POSITION
 from nodoscope_sdk.units import WRITTEN, unit_of
@@ -138,9 +139,27 @@ class Rows:
             try:
                 parts.append(read(table))
             except NodeError as error:
+                if unknown := self._without_scale(column):
+                    raise NodeError(
+                        "Some images have no pixel size, so their sizes can't be put together with those of the "
+                        f"others: {listed(unknown)}.",
+                        hint="If all images have the same scale, add Set scale after loading. If not, leave them out.",
+                    ) from None
                 where = f"{item}: " if len(self.all) > 1 else ""
                 raise NodeError(f"{where}{error.message}", hint=error.hint) from None
         return parts
+
+    def _without_scale(self, column: str) -> list[str]:
+        """The images in which this is measured in pixels, if others have it in a real unit."""
+        size = column.rpartition("_")[0]
+        units = {
+            item: {unit_of(name) for name in table.names if name.rpartition("_")[0] == size}
+            for item, table in self.tables.items()
+            if len(table)
+        }
+        if not unit_of(column) or not any(found - {"px", None} for found in units.values()):
+            return []
+        return [item for item, found in units.items() if "px" in found]
 
 
 def titled(column: str, unit: str | None) -> str:

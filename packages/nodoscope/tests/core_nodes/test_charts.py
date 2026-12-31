@@ -91,16 +91,28 @@ def test_values_that_are_missing(call, words) -> None:
 
 
 def test_the_wrong_column(call) -> None:
-    images = Collection({"a": nuclei(1), "b": Objects({"area_px": [5.0]}, RASTER)})
     with pytest.raises(NodeError, match="class holds no numbers"):
         call(histogram, Collection({"a": nuclei(1)}), "class")
-    with pytest.raises(NodeError, match=r'^b: There is no column "area_um2"') as problem:
-        call(histogram, images)
+    with pytest.raises(NodeError, match=r'^There is no column "area_um2"') as problem:
+        call(histogram, Collection({"a": Objects({"area_px": [5.0]}, RASTER)}), "area_um2")
     assert "no pixel size" in problem.value.hint
     with pytest.raises(NodeError, match="no column with measured numbers"):
         call(histogram, summary(item=["a"], note=["b"]))
     with pytest.raises(NodeError, match="too narrow"):
         call(histogram, Collection({"a": nuclei(1, 1000)}), step=0.01)
+
+
+def test_images_with_and_without_a_pixel_size(call) -> None:
+    """Whichever comes first, somebody who has never heard of columns has to understand what is wrong."""
+    known, unknown = nuclei(1, 2), Objects({"area_px": [5.0]}, RASTER)
+    for images in ({"a": known, "b": unknown, "c": known}, {"b": unknown, "a": known}):
+        for column in (None, "area_um2", "area_px"):
+            with pytest.raises(NodeError) as problem:
+                call(histogram, Collection(images), column)
+            assert problem.value.message.endswith("so their sizes can't be put together with those of the others: b.")
+            assert "Set scale" in problem.value.hint
+    with pytest.raises(NodeError, match=r'^b: There is no column "round"'):  # that has nothing to do with sizes
+        call(histogram, Collection({"a": Objects({"area_um2": [1.0], "round": [1.0]}, RASTER), "b": unknown}), "round")
 
 
 @pytest.mark.parametrize("whole", [False, True])

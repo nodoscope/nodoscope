@@ -53,6 +53,9 @@ def test_a_missing_column_says_what_to_do() -> None:
         table["area_um2"]
     assert "area_px" in error.value.hint and "Set scale" in error.value.hint
     with pytest.raises(NodeError) as error:
+        objects(area_um2=[1.0, 2.0, 3.0])["area_px"]
+    assert error.value.hint == "It has area_um2. The image has a pixel size, so sizes are in real units."
+    with pytest.raises(NodeError) as error:
         Table({"a": [1]}).need("b")
     assert error.value.hint == "It has a."
 

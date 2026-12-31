@@ -188,6 +188,15 @@ def test_nothing_is_summarised_without_the_users_word(damaged) -> None:
     assert made.continued_without == {"summary": ["photo_2"]} and list(made.nodes["images"].failed) == ["photo_2"]
 
 
+def test_a_failure_says_what_to_do_about_it(damaged, place: Path) -> None:
+    """As the editor does. What helps with several images stands there once, below them."""
+    shutil.copy(place / "photos/photo_2.tif", place / "photos/photo_1.tif")
+    text = call("run", "discs.nodoscope.json", code=1)
+    hint = "It may be damaged, or still being copied. Try to open it in another program."
+    assert "Load images, 2 failed" in text and text.count(hint) == 1
+    assert text.index("photo_1.tif") < text.index("photo_2.tif") < text.index(hint)
+
+
 @pytest.mark.parametrize(("answer", "code"), [("y\n", 0), ("n\n", 1)])
 def test_a_person_is_asked(damaged, monkeypatch, answer: str, code: int) -> None:
     monkeypatch.setattr(terminal, "interactive", lambda: True)

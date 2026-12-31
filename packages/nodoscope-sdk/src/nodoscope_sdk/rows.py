@@ -84,6 +84,8 @@ class Table:
             hint = f"It has {', '.join(similar or self.names)}."
             if similar and similar[0].endswith("_px"):
                 hint += " The image has no pixel size, so sizes are in pixels. Add a Set scale node after loading."
+            elif similar and column.endswith("_px"):
+                hint += " The image has a pixel size, so sizes are in real units."
             raise NodeError(f'There is no column "{column}" in this table.', hint=hint)
 
     # --- changing, always as a new table ---

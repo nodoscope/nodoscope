@@ -188,7 +188,7 @@
       ],
       "story": false,
       "function": "nodoscope.core_nodes.bar_chart:bar_chart",
-      "code": "d0e3f00c09fe33e9ee4939ed0e6d41b33ae1482ed5b3ff3c797d73cffd54fa4f"
+      "code": "b444e958fb415942421fa4040fb600aea4c246d66f863ac47417f77d32c30840"
     },
     {
       "id": "core.clean_up",
@@ -588,7 +588,7 @@
       ],
       "story": false,
       "function": "nodoscope.core_nodes.compare_counts:compare_counts",
-      "code": "66d5d870d796f659fd371e464823da93ccf879607649d3a90fb7db8d01b175ba"
+      "code": "07594b5489a0d7479b47b3f52e077566f2527355b83ec52e0607d1034da75f20"
     },
     {
       "id": "core.compare_objects",
@@ -845,7 +845,7 @@
       ],
       "story": false,
       "function": "nodoscope.core_nodes.count_per_region:count_per_region",
-      "code": "c208e3744b8f31e802eaf717cd970b233eed39f296694c7593b74816f6b0aa29"
+      "code": "f30205fba08d4ddfdde7d3291615b55d20ce58b222c20d671eb17b6895bf9ca3"
     },
     {
       "id": "core.crop",
@@ -1405,7 +1405,7 @@
       ],
       "story": false,
       "function": "nodoscope.core_nodes.draw_objects:draw_objects",
-      "code": "067b281d8dac5a6aad9f4e8ff8af4b70acec28fc20031d263f1ee81a89901b16"
+      "code": "7c74c8c07342c42a2cb7503e8026b8e3b1799f4404d9eabe7321e577717fafee"
     },
     {
       "id": "core.draw_regions",
@@ -1910,7 +1910,7 @@
       ],
       "story": false,
       "function": "nodoscope.core_nodes.fit_to_counts:fit_to_counts",
-      "code": "a8596c424b6379d2d5db9a7396f542da93d836781036e5d95fc84f3fbaedd071"
+      "code": "81e73cb4bdb5ef38ca921ed99aeee2359d156f30ddad47907ad360725bcb5361"
     },
     {
       "id": "core.histogram",
@@ -2016,7 +2016,7 @@
       ],
       "story": false,
       "function": "nodoscope.core_nodes.histogram:histogram",
-      "code": "97f347210b7c84caa8ff4499eccfb4816e14def764728b489ab32f3da3105f09"
+      "code": "3469fc25211477f6e3019f59aaa895930ce99d7bdde2b4eaa4954ac45a2693e8"
     },
     {
       "id": "core.leave_out_overlap",
@@ -2782,7 +2782,7 @@
       ],
       "story": true,
       "function": "nodoscope.core_nodes.report:report",
-      "code": "1771283c9715e48d5661a1c7defde508000571828e67c5996b0262c258516383"
+      "code": "07b10ba68eb90f486b66084d3d47019f4e697e54e9a0bd60674ad86ba6ba9788"
     },
     {
       "id": "core.resize",
@@ -3048,7 +3048,7 @@
       ],
       "story": false,
       "function": "nodoscope.core_nodes.scatter_plot:scatter_plot",
-      "code": "cdec8d3154a6cf880f5a8d848d3b583fc2241219992fb3f5fa8144ff59532488"
+      "code": "819692052cab64f9711d3113e9d787de574e5bef633e638d8fbd17fd8a68fa9d"
     },
     {
       "id": "core.segment_with_model",
@@ -3783,7 +3783,7 @@
       ],
       "story": false,
       "function": "nodoscope.core_nodes.summarise:summarise",
-      "code": "927d1d4bd3ee7ac012aa527833598b8d1e2b0909ec1d791d11c59ad12c064745"
+      "code": "642033f4aa3cfdabf516fb2b3a1bee40aebd85f89a4f1f8751f28cb91985bb7a"
     },
     {
       "id": "core.threshold",
