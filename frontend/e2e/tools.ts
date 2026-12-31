@@ -177,7 +177,7 @@ export class Editor {
 
   async openTemplate(name: string, steps: number) {
     await this.page.getByRole('button', { name: new RegExp(name) }).click()
-    await expect(this.steps).toHaveCount(steps)
+    await expect(this.steps.filter({ visible: true })).toHaveCount(steps) // until then, no node can have the focus
   }
 
   /** Until every node of the workflow is green and the page has its results. The light is quicker. */
