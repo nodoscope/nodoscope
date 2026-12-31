@@ -7,12 +7,14 @@ tries networks that somebody wants to add. The message `stop` says that nobody w
 
 from __future__ import annotations
 
+import faulthandler
 import json
 import os
 import threading
 from collections import OrderedDict
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from multiprocessing.connection import Client, Connection
 from pathlib import Path
 from typing import Any
@@ -32,6 +34,7 @@ THREADS = 4
 #: These take long, so they are done one after the other, and pictures don't have to wait for them
 SLOW = ("look_at_model", "try_model")
 IDLE = 60  # seconds after which a network that nobody tries any more leaves the memory
+LONG = 30  # seconds after which the log says what every thread is doing. A network may be slow, or never come back
 
 Answer = tuple[str, bytes]
 
@@ -164,6 +167,16 @@ def explain(error: Exception) -> dict[str, str]:
     return {"message": f"This can't be shown: {type(error).__name__}: {error}", "hint": ""}
 
 
+@contextmanager
+def noted_if_long(seconds: float = LONG) -> Iterator[None]:
+    """For one thread at a time."""
+    faulthandler.dump_traceback_later(seconds, file=2)  # what a process prints ends up in its log
+    try:
+        yield
+    finally:
+        faulthandler.cancel_dump_traceback_later()
+
+
 def main() -> None:
     crash_quietly()
     address, key = os.environ.pop("NODOSCOPE_ADDRESS"), bytes.fromhex(os.environ.pop("NODOSCOPE_KEY"))
@@ -191,7 +204,8 @@ def main() -> None:
 
     def work_with_network(number: int, question: dict[str, Any]) -> None:
         viewer.stopped = lambda: number in stopped
-        work(number, question)
+        with noted_if_long():
+            work(number, question)
         later = threading.Timer(IDLE + 1, networks.submit, (let_go, IDLE))
         later.daemon = True
         later.start()

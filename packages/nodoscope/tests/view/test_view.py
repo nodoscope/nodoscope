@@ -18,7 +18,7 @@ from tests import networks
 from nodoscope.core_nodes._networks import Network
 from nodoscope.errors import Trouble
 from nodoscope.view.client import View
-from nodoscope.view.process import Viewer, explain
+from nodoscope.view.process import Viewer, explain, noted_if_long
 from nodoscope_sdk import Cancelled, Image, Table
 
 
@@ -142,3 +142,12 @@ def test_the_process(tmp_path: Path) -> None:
     while psutil.pid_exists(pid) and time.monotonic() < until:
         time.sleep(0.05)
     assert not psutil.pid_exists(pid)
+
+
+def test_the_log_says_what_hangs(capfd: pytest.CaptureFixture[str]) -> None:
+    with noted_if_long(seconds=60):
+        pass
+    assert not capfd.readouterr().err
+    with noted_if_long(seconds=0.05):
+        time.sleep(0.5)
+    assert "test_the_log_says_what_hangs" in capfd.readouterr().err
