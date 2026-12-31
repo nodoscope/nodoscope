@@ -64,7 +64,9 @@ export function Board(props: Props) {
     const element = home.current
     if (!element) return
     const leave = enter(element, drawing)
-    const watcher = new ResizeObserver(() => setFrame({ width: element.clientWidth, height: element.clientHeight }))
+    const measure = () => setFrame({ width: element.clientWidth, height: element.clientHeight })
+    measure() // the first key may come before the browser says it
+    const watcher = new ResizeObserver(measure)
     watcher.observe(element)
     return () => {
       watcher.disconnect()

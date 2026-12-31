@@ -141,6 +141,15 @@ test('plots that are in a file already come from there, and all wires stay', asy
 })
 
 test('a region can be drawn and changed with the keyboard alone', async ({ editor, page }) => {
+  // On a slow computer, the first keys come before the browser has said how large the picture is.
+  await page.addInitScript(() => {
+    window.ResizeObserver = class extends ResizeObserver {
+      override observe(element: Element, options?: ResizeObserverOptions) {
+        if (element.matches('.picture')) setTimeout(() => super.observe(element, options), 3000)
+        else super.observe(element, options)
+      }
+    }
+  })
   await editor.open(makeField(editor.server.work, 'drawing'))
   const viewer = page.getByRole('complementary', { name: 'Viewer' })
   const picture = viewer.locator('.picture')
