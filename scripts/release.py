@@ -32,8 +32,6 @@ NOT_YET = {  # what isn't true any more after the first release. A person has to
     "README.md": ("There is no release yet", "until there is a release", "They come with the first release"),
     "documentation/index.md": ("Version 0.1 isn't released yet",),
     "documentation/guide/install.md": ("Version 0.1 isn't released yet",),
-    "documentation/guide/help.md": ("After the release of version 0.1",),
-    "documentation/benchmarks.md": ("which becomes public with version 0.1",),
     "documentation/scripts/make_site.py": ("RELEASED = False",),
 }
 ASK = "Ask at github.com/nodoscope/nodoscope/issues."  # in the guide that comes with the zip file

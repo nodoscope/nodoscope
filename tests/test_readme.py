@@ -27,7 +27,7 @@ def behind(link: str) -> Path | None:
 def test_all_links_and_pictures_are_there() -> None:
     """GitHub doesn't show the files of a submodule, so links to a guide are whole addresses."""
     links = [link.partition("#") for link in re.findall(r'(?:\]\(|href="|src="|srcset=")([^)"]+)', README)]
-    inside = {link: ROOT / link for link, _, _ in links if "://" not in link}
+    inside = {link: ROOT / (link or "README.md") for link, _, _ in links if "://" not in link}
     guides = {link: behind(link) for link, _, _ in links if link.startswith(SITE)}
     assert len(inside) > 10 and len(guides) > 10
     assert [link for link, path in (inside | guides).items() if not path or not path.exists()] == []

@@ -179,15 +179,16 @@ def test_only_the_web_site_leads_to_the_demo(
     assert len(ways) == 2 and {f"{way}.md" for way in ways} <= set(titles)  # and the demo leads back
 
 
-def test_before_the_release_no_page_leads_to_what_nobody_can_open(website: ModuleType, tmp_path: Path):
+def test_before_the_release_no_page_leads_to_the_demo(website: ModuleType, tmp_path: Path):
+    """It is published together with the first release."""
     make_site = website.make_site
     if make_site.RELEASED:
         pytest.skip("it is released")
     website.write(tmp_path, online=True)
     pages = {path.stem: path.read_text(encoding="utf-8") for path in tmp_path.rglob("*.md")}
-    assert [name for name, text in pages.items() if f"]({make_site.PROGRAM}" in text or make_site.DEMO in text] == []
-    assert "<!-- demo" not in "".join(pages.values()) and "[SECURITY.md](" not in pages["privacy"]
-    assert "SECURITY.md in the source code" in " ".join(pages["privacy"].split())
+    assert [name for name, text in pages.items() if make_site.DEMO in text] == []
+    assert "<!-- demo" not in "".join(pages.values())
+    assert f"[SECURITY.md]({make_site.PROGRAM}/blob/main/SECURITY.md)" in pages["privacy"], "the source code is public"
 
 
 def test_all_links_also_work_on_github(website: ModuleType, tmp_path: Path):

@@ -21,9 +21,10 @@ Nodoscope is a visual editor for image measurement. You join steps on a canvas, 
 stitch them into a map, find the plants, count them in each plot, compare with a count by hand, write the report. The same canvas
 counts nuclei under a microscope. Everything runs on your own computer, without an account and without a graphics card.
 
-> **Status: early development.** There is no release yet. Microscope images, photos, maps and whole drone flights work from loading
-> to a report with charts, tables and a count per plot, also with a trained model of your own.
-> [The changelog](CHANGELOG.md) lists what already works.
+> **Status: early development.** There is no release yet, but you can already [start it from the source](#try-it). Microscope images,
+> photos, maps and whole drone flights work from loading to a report with charts, tables and a count per plot, also with a trained
+> model of your own. [The changelog](CHANGELOG.md) lists what already works. Is something wrong or missing? [Open an
+> issue](https://github.com/nodoscope/nodoscope/issues).
 
 ## What it can do
 
