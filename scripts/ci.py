@@ -150,7 +150,7 @@ def main() -> int:
             return 1
         first.append(("editor", NODE))
         if not args.skip_e2e:
-            manual = [SITE] if args.only else []  # otherwise the Python half has made it
+            manual = [PYTHON[0], SITE] if args.only else []  # otherwise the Python half has made it
             then.append(("browser", [*manual, *BROWSER]))
     if args.only is None:
         then.append(("package", WHEEL))
