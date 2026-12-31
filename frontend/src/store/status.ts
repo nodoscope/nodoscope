@@ -600,8 +600,27 @@ function gotRuns(runs: RunInfo[]) {
   void check()
 }
 
+// --- sample data ---
+
+/** How often the server has told us something about each of them. An answer from before the last news is an old one. */
+const told = new Map<string, number>()
+
 function gotSample(sample: SampleInfo) {
+  told.set(sample.id, (told.get(sample.id) ?? 0) + 1)
   const old = get().samples[sample.id]
   set({ samples: { ...get().samples, [sample.id]: sample } })
   if (sample.state === 'here' && old?.state !== 'here') void check()
 }
+
+/** Takes over the answer, unless there were news in the meantime. */
+async function askForSamples(question: () => Promise<SampleInfo[]>) {
+  const before = new Map(told)
+  for (const sample of await question()) if (told.get(sample.id) === before.get(sample.id)) gotSample(sample)
+}
+
+/** Which of it is on this computer? */
+export const loadSamples = () => askForSamples(() => ask<SampleInfo[]>('/api/samples'))
+
+/** Downloads it. */
+export const getSample = (id: string) =>
+  askForSamples(async () => [await ask<SampleInfo>(`/api/samples/${id}`, { method: 'POST' })])

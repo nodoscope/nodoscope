@@ -17,7 +17,7 @@ import { hearOfModel, loadModels, useModels } from './models'
 import { hearOfProgram, lookAtProgram, usePrograms } from './programs'
 import { applyTheme, attempt, openDialog, say, useScreen, watch } from './screen'
 import { listenToClipboard, listenToKeys } from './shortcuts'
-import { check, isOpen, justEnded, receive, useStatus, watchFlow } from './status'
+import { check, isOpen, justEnded, loadSamples, receive, useStatus, watchFlow } from './status'
 
 // Everything that begins with the page. It is outside of React, so it happens once.
 
@@ -84,9 +84,7 @@ function heard(line: Line) {
 async function catchUp() {
   const waits = (all: Record<string, SampleInfo | ModelInfo | ProgramInfo> | null) =>
     Object.values(all ?? {}).some((each) => each.state === 'loading')
-  if (waits(useStatus.getState().samples)) {
-    for (const sample of await ask<SampleInfo[]>('/api/samples')) receive({ type: 'sample', sample })
-  }
+  if (waits(useStatus.getState().samples)) await loadSamples()
   if (waits(useModels.getState().all)) {
     for (const model of await ask<ModelInfo[]>('/api/models')) hearOfModel({ type: 'model', model })
   }

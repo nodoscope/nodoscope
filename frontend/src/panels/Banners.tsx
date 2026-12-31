@@ -12,7 +12,7 @@ import { useLibrary } from '../store/library'
 import { getModel, useCard, useModels } from '../store/models'
 import { lookAtProgram, startProgram, usePrograms } from '../store/programs'
 import { attempt } from '../store/screen'
-import { check, useStatus } from '../store/status'
+import { check, getSample, loadSamples, useStatus } from '../store/status'
 import { openWizard } from '../store/wizard'
 import { Button } from '../ui/Button'
 
@@ -125,22 +125,18 @@ function Loading({ done, bytes, end }: Pick<DownloadProps, 'done' | 'bytes' | 'e
   )
 }
 
-const keep = (found: SampleInfo) =>
-  useStatus.setState(({ samples }) => ({ samples: { ...samples, [found.id]: found } }))
-
 /** Sample data is downloaded only when somebody asks for it. */
 function Sample({ id }: { id: string }) {
   const sample = useStatus((status) => status.samples[id])
   useEffect(() => {
-    if (!sample) void attempt(async () => (await ask<SampleInfo[]>('/api/samples')).forEach(keep))
+    if (!sample) void attempt(loadSamples)
   }, [sample])
   if (!sample) return null
   const { title, licence, bytes, message } = sample
-  const get = () => attempt(async () => keep(await ask<SampleInfo>(`/api/samples/${id}`, { method: 'POST' })))
   const hint = message || t('sample.about', { title, size: size(bytes), licence })
   return (
     <Banner icon={CloudDownload} text={t('sample.missing')} hint={hint}>
-      <Download {...sample} end={t('sample.unpacking')} get={() => void get()} />
+      <Download {...sample} end={t('sample.unpacking')} get={() => void attempt(() => getSample(id))} />
     </Banner>
   )
 }

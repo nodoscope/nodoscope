@@ -1,5 +1,14 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import type { Event, ItemResult, ItemView, NodeChanged, NodeState, RunInfo, RunView } from '../api/contracts.gen'
+import type {
+  Event,
+  ItemResult,
+  ItemView,
+  NodeChanged,
+  NodeState,
+  RunInfo,
+  RunView,
+  SampleInfo,
+} from '../api/contracts.gen'
 import { toWorkflow } from '../graph/convert'
 import { add, newStep, setParam, setText } from '../graph/edit'
 import { CATALOG, CHAIN, INFOS } from '../graph/testing'
@@ -9,9 +18,11 @@ import { useLibrary } from './library'
 import {
   check,
   forgetResults,
+  getSample,
   isBusy,
   justEnded,
   lightOf,
+  loadSamples,
   receive,
   run,
   showItem,
@@ -781,6 +792,43 @@ describe('after the user chose other images', () => {
     await showItem()
     expect(useStatus.getState()).toMatchObject({ item: 'new', shown: { load_images: { fresh: true } } })
     expect(times('/api/check')).toBe(1)
+  })
+})
+
+describe('sample data', () => {
+  const sample = (state: SampleInfo['state'], message = ''): SampleInfo => ({
+    id: 'nuclei',
+    title: 'Nuclei',
+    about: '',
+    page: '',
+    licence: 'CC0',
+    cite: '',
+    bytes: 100,
+    state,
+    done: 0,
+    message,
+  })
+  const known = () => useStatus.getState().samples.nuclei
+
+  test('says why it cannot come, even if that is quicker than the answer to the click', async () => {
+    answers['/api/samples/nuclei'] = () => {
+      receive({ type: 'sample', sample: sample('loading') })
+      receive({ type: 'sample', sample: sample('failed', 'There is no internet.') })
+      return sample('loading')
+    }
+    await getSample('nuclei')
+    expect(known()).toMatchObject({ state: 'failed', message: 'There is no internet.' })
+  })
+
+  test('comes also where the page hears no news', async () => {
+    answers['/api/samples/nuclei'] = sample('loading')
+    await getSample('nuclei')
+    expect(known()?.state).toBe('loading')
+    const checks = times('/api/check')
+    answers['/api/samples'] = [sample('here')]
+    await loadSamples()
+    expect(known()?.state).toBe('here')
+    expect(times('/api/check')).toBe(checks + 1) // now the workflow can run
   })
 })
 
