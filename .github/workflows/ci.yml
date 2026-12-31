@@ -19,13 +19,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macos-latest joins when the repository is public. Until then its minutes count ten times.
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
         include:
           - os: ubuntu-latest
             python: "3.12"  # the oldest one that we support
           - os: windows-latest
             python: "3.14"  # the one that nodoscope/launch.py chooses
+          - os: macos-latest
+            python: "3.14"
     runs-on: ${{ matrix.os }}
     env:
       UV_PYTHON: ${{ matrix.python }}

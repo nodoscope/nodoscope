@@ -19,7 +19,7 @@ classifiers = [
 ]
 # Few and with low limits, because every node pack shares them. Never add pydantic: packs with old pins must install this.
 dependencies = [
-  "isal>=1.7",
+  "isal>=1.7,<1.9",  # on Macs with Apple processors, 1.9.0 and 1.9.1 crash with blocks of 4 MB
   "numpy>=1.24",
   "pillow>=10",
   "pyarrow>=15",
