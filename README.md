@@ -21,7 +21,7 @@ Nodoscope is a visual editor for image measurement. You join steps on a canvas, 
 stitch them into a map, find the plants, count them in each plot, compare with a count by hand, write the report. The same canvas
 counts nuclei under a microscope. Everything runs on your own computer, without an account and without a graphics card.
 
-> **Status: early development.** There is no release yet, but you can already [start it from the source](#try-it). Microscope images,
+> **Status: early development.** There is a first version for testers, and [one line starts it](#try-it). Microscope images,
 > photos, maps and whole drone flights work from loading to a report with charts, tables and a count per plot, also with a trained
 > model of your own. [The changelog](CHANGELOG.md) lists what already works. Is something wrong or missing? [Open an
 > issue](https://github.com/nodoscope/nodoscope/issues).
@@ -60,15 +60,13 @@ We have measured how good the counts are, with images in which people had marked
 
 ## Try it
 
-You need [uv](https://docs.astral.sh/uv/) and, until there is a release, [Node](https://nodejs.org/) 22.12 or newer to build the
-editor:
+With [uv](https://docs.astral.sh/uv/getting-started/installation/), one line is enough:
 
-    git clone --recurse-submodules https://github.com/nodoscope/nodoscope
-    cd nodoscope
-    uv sync
-    cd frontend && npm ci && npm run build && cd ..
-    uv run python scripts/website.py
-    uv run nodoscope
+    uvx nodoscope
+
+The first time, it downloads what it needs. There is also a way [without a
+terminal](https://nodoscope.github.io/docs/guide/install/#without-a-terminal), and one [from the
+source](https://nodoscope.github.io/docs/guide/install/#from-the-source).
 
 The editor opens in your browser. Choose *Count trees on a map* or *Count and measure nuclei*, and press Run. Their images are part of
 the package. [A first result](https://nodoscope.github.io/docs/guide/first-result/) goes on from there.
@@ -80,8 +78,8 @@ the package. [A first result](https://nodoscope.github.io/docs/guide/first-resul
   its own. On Windows, the editor installs it after a click. On macOS and Linux, it runs in
   [Docker](https://docs.docker.com/get-started/get-docker/).
 - **A model that you have trained:** drop the ONNX file on the page. It can find objects, or say of every pixel what it is.
-- **Without the editor,** for one folder or for many: `uv run nodoscope run own/count-nuclei --set images.source="my images"`
-- **With an AI assistant:** `uv run nodoscope mcp` says how to connect Claude, Codex, or a language model on your own computer. Every
+- **Without the editor,** for one folder or for many: `uvx nodoscope run own/count-nuclei --set images.source="my images"`
+- **With an AI assistant:** `uvx nodoscope mcp` says how to connect Claude, Codex, or a language model on your own computer. Every
   number comes from Nodoscope, and each result opens in the editor ([the guide](https://nodoscope.github.io/docs/guide/assistant/)).
 
 All guides are on [nodoscope.github.io/docs](https://nodoscope.github.io/docs/). *Help* in the editor opens them as well, also

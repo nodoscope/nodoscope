@@ -16,10 +16,13 @@ body:
     validations:
       required: true
   - type: textarea
-    id: doctor
+    id: report
     attributes:
-      label: Output of `nodoscope doctor`
-      render: text
+      label: The problem report
+      description: >-
+        In the editor, press **Help**, and then **Save a problem report**. Read it first, because it has the names of your files, and
+        everybody can see it here. Then drop the file into this field. If Nodoscope doesn't start, copy what its window says, or
+        what `uvx nodoscope doctor` answers.
   - type: checkboxes
     id: data
     attributes:

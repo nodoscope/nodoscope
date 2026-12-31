@@ -30,7 +30,7 @@ PLACES = {  # where the version is written by hand
 }
 CHANGELOG, NEXT = "CHANGELOG.md", "Unreleased"
 NOT_YET = {  # what isn't true any more after the first release. A person has to write something better
-    "README.md": ("There is no release yet", "until there is a release"),
+    "README.md": ("There is a first version for testers",),
     "packages/nodoscope/README.md": ("This is a first version for testers",),
     "documentation/index.md": ("Version 0.1 isn't released yet",),
     "documentation/guide/install.md": ("Version 0.1 isn't released yet",),
