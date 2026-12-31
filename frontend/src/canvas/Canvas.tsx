@@ -39,6 +39,7 @@ import { usesKeys } from '../ui/focus'
 import { typeColour, warnedOf } from '../ui/icons'
 import { openMenu } from '../ui/Menu'
 import { Frame, Sticky, WireLine } from './Extras'
+import { MAC, matches } from './keys'
 import { nodeMenu, paneMenu, wireMenu } from './menus'
 import { NodeCard } from './NodeCard'
 import { hidesPorts, nameSize } from './names'
@@ -112,14 +113,27 @@ function follow({ target }: FocusEvent) {
   else approach(node.dataset.id, false)
 }
 
+/** Everywhere else, the browser does this with Shift+F10. On a Mac it has no key for it. */
+function openItsMenu(target: HTMLElement) {
+  const { left, top, width, height } = target.getBoundingClientRect()
+  const middle = { clientX: left + width / 2, clientY: top + height / 2 }
+  target.dispatchEvent(new window.MouseEvent('contextmenu', { bubbles: true, cancelable: true, ...middle }))
+}
+
 /**
  * The arrow keys go from node to node. Once a node is selected, React Flow moves it with them, until Escape. Whenever
  * React Flow would take a node out of the selection, it would take the focus away too, so that is done here.
  */
 function travel(event: KeyboardEvent) {
   const target = event.target as HTMLElement
+  if (target.matches('input, select, textarea')) return
+  if (MAC && matches(event, 'Shift+F10')) {
+    event.preventDefault()
+    openItsMenu(target)
+    return
+  }
   const node = target.closest<HTMLElement>('.react-flow__node')
-  if (!node || target.matches('input, select, textarea')) return
+  if (!node) return
   const id = node.dataset.id ?? ''
   const [held, chosen] = [event.ctrlKey || event.metaKey, node.matches('.selected')]
   const changes = target === node && !event.altKey
