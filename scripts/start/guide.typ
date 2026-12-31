@@ -45,7 +45,7 @@ Nodoscope turns folders of drone or microscope images into counts and sizes that
 computer. Your images never leave it, and you need no account.
 
 #figure(
-  image("/docs/images/editor.webp", width: 100%, alt: "The editor of Nodoscope: boxes that are joined by lines, each with a picture of what it made, and a large picture of cells with their outlines at the right"),
+  image("/documentation/images/editor.webp", width: 100%, alt: "The editor of Nodoscope: boxes that are joined by lines, each with a picture of what it made, and a large picture of cells with their outlines at the right"),
   caption: none,
 )
 #sans(7.5pt, fill: soft)[A finished workflow. Each box is one step and shows what it made. At the right is one of the images, with what was found in it.]

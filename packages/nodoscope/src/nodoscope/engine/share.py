@@ -1,4 +1,4 @@
-"""What can leave this computer: workflows and messages without folders. See docs/spec/workflow.md."""
+"""What can leave this computer: workflows and messages without folders. See documentation/spec/workflow.md."""
 
 from __future__ import annotations
 

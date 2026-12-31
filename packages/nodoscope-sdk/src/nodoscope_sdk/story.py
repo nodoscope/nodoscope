@@ -9,7 +9,7 @@ from typing import Any
 
 @dataclass(frozen=True)
 class Step:
-    """What one node did. docs/spec/schema.json explains each field."""
+    """What one node did. contracts/schema.json in the program explains each field."""
 
     node: str
     type: str

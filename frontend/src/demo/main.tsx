@@ -23,7 +23,7 @@ const show = (state: State, scenes: Recording['scenes'] = []) =>
     </StrictMode>,
   )
 
-reach.manual = '../' // the site around this page has the same pages as the manual inside the program
+reach.manual = 'https://nodoscope.github.io/docs/' // the same pages as in the manual inside the program
 show('loading')
 try {
   const answer = await fetch(`${RECORDING}/recording.json`)

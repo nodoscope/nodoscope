@@ -1,4 +1,4 @@
-"""The workflow file. See docs/spec/workflow.md."""
+"""The workflow file. See documentation/spec/workflow.md."""
 
 from __future__ import annotations
 

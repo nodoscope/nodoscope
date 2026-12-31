@@ -1,4 +1,4 @@
-"""The results folder: the files that a run made, and the record of how it made them. See docs/spec/run.md."""
+"""The results folder: the files that a run made, and the record of how it made them. See documentation/spec/run.md."""
 
 from __future__ import annotations
 

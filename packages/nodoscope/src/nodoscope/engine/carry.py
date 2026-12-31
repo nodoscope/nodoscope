@@ -1,7 +1,8 @@
 """Files that hold a workflow: its own file, and results that carry the workflow that made them.
 
-Each kind of file has its own place for it, where other programs expect a description. docs/spec/workflow.md lists them.
-A file that is built in another way than expected is copied as it is. Reading never trusts a file.
+Each kind of file has its own place for it, where other programs expect a description.
+documentation/spec/workflow.md lists them. A file that is built in another way than expected is copied as it is. Reading
+never trusts a file.
 """
 
 from __future__ import annotations
@@ -26,7 +27,7 @@ from nodoscope.contracts import BadFile, Workflow, read_workflow
 from nodoscope.contracts.workflow import plain_workflow
 
 KEYWORD = b"nodoscope"
-STANDARD = "https://github.com/nodoscope/nodoscope/blob/main/docs/spec/workflow.md"  # what the text in there follows
+STANDARD = "https://nodoscope.github.io/docs/spec/workflow/"  # what the text in there follows
 LARGEST = 100 * 2**20  # bytes of a workflow, so that a small file can't fill the memory
 LARGEST_TEXT = 2**29  # of a file with outlines that carries one
 

@@ -204,7 +204,10 @@ test('somebody tries all workflows on a web site that has only files', async ({ 
   await guide.getByRole('button', { name: 'Report' }).click()
   await editor.step('report').locator('.preview > div').first().click()
   await expect(viewer.frameLocator('iframe').getByRole('heading', { name: 'Measure green cover' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Get Nodoscope' })).toHaveAttribute('href', '../guide/install/')
+  await expect(page.getByRole('link', { name: 'Get Nodoscope' })).toHaveAttribute(
+    'href',
+    'https://nodoscope.github.io/docs/guide/install/',
+  )
 
   site.close()
   expect(found).toEqual([])

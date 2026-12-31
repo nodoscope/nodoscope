@@ -1,4 +1,4 @@
-/** Outlines of objects in pixels of their image. The format is in docs/spec/http.md. */
+/** Outlines of objects in pixels of their image. The format is in documentation/spec/http.md. */
 export type Outlines = {
   /** For each outline the number of its row in the table */
   rows: Uint32Array

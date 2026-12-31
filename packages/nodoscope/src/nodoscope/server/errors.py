@@ -1,4 +1,4 @@
-"""Troubles that an answer names with a code of its own. See docs/spec/http.md."""
+"""Troubles that an answer names with a code of its own. See documentation/spec/http.md."""
 
 from __future__ import annotations
 

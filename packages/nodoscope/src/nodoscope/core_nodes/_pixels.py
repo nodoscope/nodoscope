@@ -1,4 +1,7 @@
-"""Networks that say of every pixel what it is. The rules are in docs/spec/models.md, under "A class for each pixel"."""
+"""Networks that say of every pixel what it is.
+
+The rules are in documentation/spec/models.md, under "A class for each pixel".
+"""
 
 from __future__ import annotations
 

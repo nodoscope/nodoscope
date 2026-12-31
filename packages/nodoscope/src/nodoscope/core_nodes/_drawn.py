@@ -1,7 +1,7 @@
 """What the user drew in the viewer: where it is on an image, and the plots of an area that is divided.
 
-docs/spec/nodes.md says what a sheet holds. The editor computes the same plots in frontend/src/drawing/plots.ts, and
-tests/shared/plots.json makes sure of it.
+documentation/spec/nodes.md says what a sheet holds. The editor computes the same plots in
+frontend/src/drawing/plots.ts, and tests/shared/plots.json makes sure of it.
 """
 
 from __future__ import annotations

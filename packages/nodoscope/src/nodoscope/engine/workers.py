@@ -1,4 +1,4 @@
-"""Processes of our own: start them, talk to them, end them. See docs/spec/worker.md.
+"""Processes of our own: start them, talk to them, end them. See documentation/spec/worker.md.
 
 A `Process` can be anything that connects to our pipe. A `Worker` is one that runs nodes. Everything that a worker does
 arrives in the inbox of the pool, as (worker, message). The last message is always `Gone`.

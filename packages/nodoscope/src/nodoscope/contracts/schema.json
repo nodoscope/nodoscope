@@ -2208,7 +2208,7 @@
         },
         "method": {
           "default": [],
-          "description": "Sentences for the methods section of a paper, with settings in braces, for example \"[method=median] Images were smoothed with a median filter ({size}).\" See docs/spec/nodes.md",
+          "description": "Sentences for the methods section of a paper, with settings in braces, for example \"[method=median] Images were smoothed with a median filter ({size}).\" See documentation/spec/nodes.md",
           "items": {
             "type": "string"
           },
@@ -3454,7 +3454,7 @@
           "type": "string"
         },
         "code": {
-          "description": "For programs, for example \"gone\". They are listed in docs/spec/http.md",
+          "description": "For programs, for example \"gone\". They are listed in documentation/spec/http.md",
           "type": "string"
         }
       },

@@ -1,47 +1,40 @@
-"""The documentation, as a web site and as the manual inside the program.
+"""The manual inside the program, and what the program tells the documentation about itself.
 
-    uv run python scripts/website.py            # into .cache/site/pages, and into the package
-    uv run python scripts/website.py --show     # and opens it in the browser, until Ctrl+C
-    uv run python scripts/website.py --online   # only into .cache/site/pages, with links to the demo
+    uv run python scripts/website.py               # makes the manual: into .cache/site/pages, and into the package
+    uv run python scripts/website.py --show        # and opens it in the browser, until Ctrl+C
+    uv run python scripts/website.py --reference   # writes documentation/reference/, for the web site
+    uv run python scripts/website.py --check       # is that one up to date? Before a release, it has to be
 
-The pages come from docs/. Those about nodes and templates are made from the nodes and the workflows themselves, so they
-are never out of date. docs/templates/<template>.md has what a workflow can't say, such as how high a drone may fly.
+The guides are in a repository of their own, https://github.com/nodoscope/docs, which is also the web site. It is in the
+folder documentation/ as a Git submodule, so every version of the program has the guides that fit to it.
 
-The server shows the same pages at /manual/, also without the internet, and the editor has links to them. It finds them
-in manual.json. A page may run only the scripts that this file knows.
+The pages about nodes and templates are made here, from the nodes and the workflows themselves. For the manual, that
+happens each time. The web site is about the released version, so its copy changes only with --reference.
+documentation/scripts/make_site.py puts both parts together, and checks every link.
 
-The demo in the browser is only on the web site, where scripts/demo.py puts it after --online. Whoever reads the manual
-has the program already.
-
-On every page, the name of a node or a template in *asterisks* becomes a link to its page. A link to a file outside of
-docs/ goes to GitHub, and an address of the site becomes the way to that page. So all links also work on GitHub. The
-build fails if a link, an anchor or a picture leads nowhere. Files that Git ignores aren't part of the documentation, so
-somebody can keep notes of their own in docs/.
+The server shows the pages at /manual/, also without the internet, and the editor has links to them. It finds them in
+manual.json. A page may run only the scripts that this file knows.
 """
 
 from __future__ import annotations
 
 import argparse
-import http.server
+import filecmp
 import json
-import os
 import re
 import shutil
-import subprocess
 import sys
-import webbrowser
+import tempfile
 from base64 import b64encode
-from collections.abc import Callable, Iterable
-from functools import cache, partial
+from collections.abc import Iterable
+from functools import cache
 from hashlib import sha256
 from html.parser import HTMLParser
-from importlib.metadata import distribution
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from types import SimpleNamespace
 
-from zensical_ui import get_theme_dir
-
 from nodoscope.contracts import Input, ModelCard, NodeInfo, Output, Param, Workflow
+from nodoscope.contracts.export import SCHEMA
 from nodoscope.engine.carry import open_workflow
 from nodoscope.engine.packs import core_pack
 from nodoscope.engine.samples import BUNDLED, DONE
@@ -50,9 +43,14 @@ from nodoscope.server.manual import MANUAL, Manual
 from nodoscope.templates import OWN, picture_of, templates
 
 ROOT = Path(__file__).resolve().parents[1]
-DOCS, PLACE = ROOT / "docs", ROOT / ".cache" / "site"
-SITE, REPOSITORY = "https://nodoscope.github.io/nodoscope/", "https://github.com/nodoscope/nodoscope"
-DEMO = f"{SITE}demo/"
+DOCS, PLACE = ROOT / "documentation", ROOT / ".cache" / "site"
+if not (DOCS / "scripts/make_site.py").is_file():
+    raise SystemExit("The guides are missing. This gets them: git submodule update --init")
+sys.path.insert(0, str(DOCS / "scripts"))
+
+import make_site  # noqa: E402
+from make_site import towards, with_links  # noqa: E402
+
 RECORDED = ("count-nuclei", "count-trees-map", "green-cover")  # what the demo shows, as in scripts/demo.py
 ICON = ROOT / "frontend" / "public" / "icon.svg"
 #: What other sites show beside a link to one of our pages. frontend/e2e/film.ts makes it
@@ -73,13 +71,9 @@ COMMERCIAL = {
     "unclear": "It is unclear whether commercial use is allowed",
     "no": "Not for commercial use",
 }
-#: What travels on the wires, in the words of docs/guide/files.md
+#: What travels on the wires, in the words of documentation/guide/files.md
 TYPES = "guide/files.md#what-travels-on-the-wires"
-#: From other places of the repository into the site
-ALSO = {"CHANGELOG.md": "changelog.md", "CONTRIBUTING.md": "contributing.md"}
 KEYS, WORDS = ROOT / "frontend/src/canvas/keys.ts", ROOT / "frontend/src/i18n/en.json"
-CODE = re.compile(r"(?m)^(?: {4}.*\n?)+|^```(?s:.*?)^```|`[^`\n]+`|\[[^\]]*\]\([^)]*\)|^#.*$")
-UNIT = re.compile(r"(?<=\d) (?=(?:%|°|[nµmck]?m[²³]?|ha|[kMG]B|MP|px|s|min|h)(?!\w))")
 
 
 def slug(node: str) -> str:
@@ -110,103 +104,9 @@ def pages_of() -> dict[str, str]:
     return found
 
 
-# --- links ---
-
-
-def towards(page: str, target: str) -> str:
-    """The way from one page of the site to another one."""
-    place, _, anchor = target.partition("#")
-    way = os.path.relpath(place, PurePosixPath(page).parent.as_posix()).replace(os.sep, "/")
-    return f"{way}#{anchor}" if anchor else way
-
-
-def outside_code(text: str, change: Callable[[str], str]) -> str:
-    """Changes everything but code, links and titles."""
-    parts, at = [], 0
-    for found in CODE.finditer(text):
-        parts += [change(text[at : found.start()]), found[0]]
-        at = found.end()
-    return "".join([*parts, change(text[at:])])
-
-
-def names_in(*, help: bool) -> re.Pattern[str]:
-    """Names in *asterisks*. In the `help` of nodes also those without, as in frontend/src/graph/help.ts: a name of
-    several words, and a single one such as Threshold only within a sentence, because each one begins with a capital."""
-    stars = r"(?<![\w*])\*([^*]{3,60})\*(?![\w*])"
-    if not help:
-        return re.compile(f"{stars}|((?!))")
-    names = sorted(map(re.escape, pages_of()), key=len, reverse=True)
-    long, short = ("|".join(name for name in names if (" " in name) == several) for several in (True, False))
-    return re.compile(rf"{stars}|((?<![\w*])(?:{long})(?![\w*])|(?<=[a-z0-9,] )(?:{short})(?![\w*]))")
-
-
-def with_links(text: str, page: str, *, help: bool = False) -> str:
-    """The names of nodes and templates become links, in each part of a page only the first time."""
-    seen: set[str] = set()
-
-    def link(found: re.Match[str]) -> str:
-        name = " ".join((found[1] or found[2]).split())
-        target = pages_of().get(name)
-        if not target or target == page or name in seen:
-            return found[0]
-        seen.add(name)
-        return f"[{found[0]}]({towards(page, target)})"
-
-    wanted = names_in(help=help)
-    parts = re.split(r"(?m)^(?=#)", text)
-    found = []
-    for part in parts:
-        seen.clear()
-        found.append(outside_code(part, partial(wanted.sub, link)))
-    return "".join(found)
-
-
-@cache
-def ignored() -> set[Path]:
-    """What is in docs/ on this computer only. Without Git, that is nothing."""
-    there = [path.relative_to(ROOT).as_posix() for path in (ROOT / "docs").rglob("*") if path.is_file()]
-    asked = subprocess.run(
-        ["git", "check-ignore", "--stdin", "-z"], cwd=ROOT, input="\0".join(there).encode(), capture_output=True
-    )
-    return {ROOT / name for name in asked.stdout.decode().split("\0") if name}
-
-
-def moved(text: str, origin: Path, page: str) -> str:
-    """Links of a file in the repository, from where it is on the site."""
-
-    def move(found: re.Match[str]) -> str:
-        target, _, anchor = found[2].partition("#")
-        if target.startswith(SITE) and not target.startswith(DEMO):
-            place = target.removeprefix(SITE).strip("/")
-            place = f"{place}/index.md" if place in ("nodes", "templates") else f"{place}.md"
-            return f"{found[1]}({towards(page, f'{place}#{anchor}' if anchor else place)})"
-        if not target or re.match(r"[a-z]+:", target):
-            return found[0]
-        path = (origin.parent / target).resolve()
-        if not path.exists() or path in ignored():
-            raise SystemExit(f"{origin.relative_to(ROOT)}: there is no {target}")
-        inside = path.relative_to(ROOT).as_posix()
-        if path.is_relative_to(DOCS) and path.is_file():
-            way = towards(page, path.relative_to(DOCS).as_posix())
-        elif path.parent == picture_of("any").parent and path.suffix == ".webp":
-            way = towards(page, f"images/templates/{path.name}")
-        elif inside in ALSO:
-            way = towards(page, ALSO[inside])
-        else:
-            way = f"{REPOSITORY}/{'tree' if path.is_dir() else 'blob'}/main/{inside}"
-        return f"{found[1]}({way}{f'#{anchor}' if anchor else ''})"
-
-    return re.sub(r"(\[(?:[^\[\]]|\[[^\]]*\]\([^)]*\))*\])\(([^)\s]+)\)", move, text)
-
-
-def with_units(text: str) -> str:
-    """A line never ends between a number and its unit."""
-    return outside_code(text, partial(UNIT.sub, "\u00a0"))
-
-
-def with_large_pictures(text: str) -> str:
-    """The editor has small letters, so a click on a picture of it opens it in its own size."""
-    return re.sub(r"(?m)^(!\[[^\]]*\]\(((?:\.\./)*images/[\w-]+\.webp)\))$", r"[\1](\2)", text)
+def out_of(page: str, target: str) -> str:
+    """From a page that is made here to a guide. It is in documentation/reference/, so links work on GitHub too."""
+    return towards(f"reference/{page}", target)
 
 
 # --- nodes ---
@@ -261,7 +161,7 @@ def about_port(port: Input | Output, page: str) -> list[str]:
         more += ["You can choose files on the node itself."] if port.picker else []
     elif port.expands:
         more.append("One image can become several.")
-    return [f"**{port.label}**", f"[{port.type}]({towards(page, TYPES)})", " ".join(filter(None, more))]
+    return [f"**{port.label}**", f"[{port.type}]({out_of(page, TYPES)})", " ".join(filter(None, more))]
 
 
 def usual_text(node: NodeInfo) -> list[str]:
@@ -274,17 +174,20 @@ def usual_text(node: NodeInfo) -> list[str]:
 
 
 def node_page(node: NodeInfo) -> str:
-    page = f"nodes/{slug(node.id)}.md"
-    parts = [f"# {node.name}", with_links(node.help, page, help=True)]
+    page, names = f"nodes/{slug(node.id)}.md", pages_of()
+    parts = [f"# {node.name}", with_links(node.help, page, names, help=True)]
     for title, advanced in (("Settings", False), ("More settings", True)):
         chosen = [param for param in node.params if param.advanced == advanced]
         if chosen:
             rows = [[f"**{param.label}**", about_setting(param), usual(param)] for param in chosen]
-            parts += [f"## {title}", with_links(table(["Setting", "What it does", "Usually"], rows), page, help=True)]
+            parts += [
+                f"## {title}",
+                with_links(table(["Setting", "What it does", "Usually"], rows), page, names, help=True),
+            ]
     for title, ports in (("What it needs", node.inputs), ("What it gives", node.outputs)):
         if ports:
             rows = [about_port(port, page) for port in ports]
-            parts += [f"## {title}", with_links(table(["Name", "Type", "What it is"], rows), page, help=True)]
+            parts += [f"## {title}", with_links(table(["Name", "Type", "What it is"], rows), page, names, help=True)]
     if said := usual_text(node):
         parts += ["## What a report says about it", f"> {' '.join(said)}"]
         if node.cite:
@@ -298,7 +201,7 @@ def node_page(node: NodeInfo) -> str:
     if used:
         links = [f"[{flows()[name][0].name}]({towards(page, f'templates/{name}.md')})" for name in used]
         parts += ["## Templates that use it", "\n".join(f"- {link}" for link in links)]
-    names = [
+    settings = [
         f"`{param.name}`"
         + (f" ({', '.join(f'`{choice.value}`' for choice in param.choices)})" if param.choices else "")
         for param in node.params
@@ -306,8 +209,8 @@ def node_page(node: NodeInfo) -> str:
     parts += [
         "## In a workflow file",
         f"Its type is `{node.id}`, version {node.version}."
-        + (f" The names of its settings: {', '.join(names)}." if names else " It has no settings.")
-        + f" See [the command line]({towards(page, 'guide/command-line.md')}).",
+        + (f" The names of its settings: {', '.join(settings)}." if settings else " It has no settings.")
+        + f" See [the command line]({out_of(page, 'guide/command-line.md')}).",
     ]
     return "\n\n".join(parts) + "\n"
 
@@ -366,21 +269,20 @@ def steps_of(flow: Workflow, page: str) -> str:
     return "\n".join(lines)
 
 
-def template_page(name: str, online: bool = False) -> str:
+def template_page(name: str) -> str:
+    """The site puts the picture and what people have written about it at the marks."""
     page = f"templates/{name}.md"
     own, samples = flows()[name]
-    ours = DOCS / "templates" / f"{name}.md"
-    picture, _, text = moved(ours.read_text(encoding="utf-8"), ours, page).partition("\n## ")
-    parts = [f"# {own.name}", own.description, picture.strip()]
+    parts = [f"# {own.name}", own.description, "<!-- picture -->"]
     card = card_of(own)
     if card and not card.file.url:
         parts.append(
             f'!!! note "It appears when its model is there"\n    The model *{card.name}* can\'t be downloaded yet. The '
             "editor shows this template as soon as somebody has added the model."
         )
-    parts.append(with_links(f"## {text}", page).strip())
     guide = [note_text(own, note.text, page) for note in own.notes]
     parts += [
+        "<!-- guide -->",
         "## Step by step",
         "Press **Templates** at the left of the editor and choose **Use your own images**, then this template. It asks "
         "for your images, and the same guide opens beside the canvas:",
@@ -392,11 +294,12 @@ def template_page(name: str, online: bool = False) -> str:
         parts.append("## With sample images")
         for each, flow in samples.items():
             parts.append(f"*{flow.name}*: {flow.description}")
-            if online and each in RECORDED:
-                parts.append(f"[Try it in the browser]({DEMO}?show={each}), without installing anything.")
+            if each in RECORDED:
+                parts.append(f"<!-- demo of {each} -->")
     parts += [
         "## Without the editor",
-        "For another folder, or for many of them. [The command line](../guide/command-line.md) says more.",
+        "For another folder, or for many of them. "
+        f"[The command line]({out_of(page, 'guide/command-line.md')}) says more.",
         f'    nodoscope run own/{name} --set {first_images(own)}.source="my images"',
     ]
     return "\n\n".join(parts) + "\n"
@@ -483,205 +386,69 @@ def model_list() -> str:
 
 def photo_list() -> str:
     """Who has taken the photos of animals. The sample has a file about them."""
-    about = json.loads((BUNDLED / "animals-12" / DONE).read_text(encoding="utf-8"))
-    photos = sorted(about["photos"].values(), key=lambda photo: photo["title"].casefold())
+    sample = json.loads((BUNDLED / "animals-12" / DONE).read_text(encoding="utf-8"))
+    photos = sorted(sample["photos"].values(), key=lambda photo: photo["title"].casefold())
     rows = [(f"[{as_it_is(photo['title'])}]({photo['page']})", as_it_is(photo["by"])) for photo in photos]
     return table(["Photo", "By"], rows)
 
 
-FILLED = {"<!-- keys -->": key_table, "<!-- models -->": model_list, "<!-- photos -->": photo_list}
-ONLINE = {
-    "<!-- demo -->": f"**[Try it in the browser]({DEMO})**, without installing anything. The demo plays three "
-    "workflows that ran before. One counts nuclei under a microscope, one the trees in each block of an orchard, and "
-    "one measures how green the fields around it are.",
-    "<!-- libraries -->": "The demo is the editor of Nodoscope. "
-    f"[The libraries in it, and their licences]({DEMO}licences.md)",
-}
+# --- for the documentation ---
 
 
-# --- the site ---
+def about() -> dict:
+    """The page for each name, and the pages in their order."""
+    by_category = {
+        category: [f"nodes/{slug(node.id)}.md" for node in nodes().values() if node.category == category]
+        for category in CATEGORIES
+    }
+    return {"names": pages_of(), "nodes": by_category, "templates": [f"templates/{name}.md" for name in flows()]}
 
 
-def is_about_the_work(page: str) -> bool:
-    """On Nodoscope itself. Whoever counts plants doesn't want to find it."""
-    return page in {"credits.md", "licences.md", *ALSO.values()} or page.startswith("spec/")
+def write_reference(folder: Path) -> None:
+    """Everything that documentation/reference/ holds."""
+
+    def put(place: str, text: str) -> None:
+        (folder / place).parent.mkdir(parents=True, exist_ok=True)
+        (folder / place).write_text(text, encoding="utf-8", newline="\n")
+
+    put("names.json", json.dumps(about(), ensure_ascii=False, indent=1) + "\n")
+    for part, make in {"keys": key_table, "models": model_list, "photos": photo_list}.items():
+        put(f"parts/{part}.md", make() + "\n")
+    for node in nodes().values():
+        put(f"nodes/{slug(node.id)}.md", node_page(node))
+    put("nodes/index.md", node_list())
+    put("templates/index.md", template_list())
+    files = {ICON: "images/icon.svg", SOCIAL: "images/social.jpg", SCHEMA: "spec/schema.json"}
+    for name in flows():
+        put(f"templates/{name}.md", template_page(name))
+        files[picture_of(name)] = f"images/templates/{name}.webp"
+    for path, place in files.items():
+        (folder / place).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, folder / place)
+
+
+def differences(new: Path, old: Path) -> list[str]:
+    """What isn't the same in two folders."""
+    there = {path.relative_to(top).as_posix() for top in (new, old) for path in top.rglob("*") if path.is_file()}
+    same, *_ = filecmp.cmpfiles(new, old, there, shallow=False)
+    return sorted(there - {*same})
 
 
 def write(folder: Path, online: bool = False) -> dict[str, str]:
-    """All pages, ready for the build. Returns the title of each page."""
-    titles: dict[str, str] = {}
-
-    def put(page: str, text: str) -> None:
-        titles[page] = re.search(r"(?m)^# (.+)$", text)[1].strip()  # type: ignore[index]
-        about = {"title": titles[page], "description": summary(text), "search": {"exclude": is_about_the_work(page)}}
-        text = f"---\n{json.dumps(about, ensure_ascii=False)}\n---\n\n{with_units(text)}"  # JSON is YAML too
-        (folder / page).parent.mkdir(parents=True, exist_ok=True)
-        (folder / page).write_text(text, encoding="utf-8", newline="\n")
-
-    for path in sorted(path for path in DOCS.rglob("*") if path.is_file() and path not in ignored()):
-        page = path.relative_to(DOCS).as_posix()
-        if page.startswith("templates/"):
-            continue  # they are parts of the pages about templates
-        if path.suffix == ".md":
-            text = path.read_text(encoding="utf-8")
-            for mark, make in FILLED.items():
-                text = text.replace(mark, make()) if mark in text else text
-            for mark, words in ONLINE.items():
-                text = text.replace(mark, words if online else "")
-            put(page, with_large_pictures(with_links(moved(text, path, page), page)))
-        else:
-            (folder / page).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(path, folder / page)
-    for name, page in ALSO.items():
-        put(page, with_links(moved((ROOT / name).read_text(encoding="utf-8"), ROOT / name, page), page))
-    for node in nodes().values():
-        put(f"nodes/{slug(node.id)}.md", node_page(node))
-    for name in flows():
-        put(f"templates/{name}.md", template_page(name, online))
-        (folder / "images/templates").mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(picture_of(name), folder / f"images/templates/{name}.webp")
-    put("nodes/index.md", node_list())
-    put("templates/index.md", template_list())
-    put("licences.md", licences())
-    shutil.copyfile(ICON, folder / "images/icon.svg")
-    return titles
+    """All pages as text, with the newest reference. Returns the title of each page."""
+    with tempfile.TemporaryDirectory() as place:
+        write_reference(Path(place))
+        return make_site.write(folder, Path(place), online)
 
 
-def summary(text: str, most: int = 200) -> str:
-    """What a page is about, for search engines and for whoever gets a link to it: its first sentences."""
-    for part in re.split(r"\n\s*\n", text.partition("\n")[2]):
-        words = re.sub(r"\s+", " ", part.strip())
-        if not re.match(r"[A-Z`*\[]", words) or words.startswith(("**[", "* ")):
-            continue  # a heading, picture, table, list or box
-        words = re.sub(r"<[^>]+>|[*`]", "", re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", words))
-        found = ""
-        for sentence in re.split(r"(?<=[.?!]) ", words):
-            if found and len(found) + len(sentence) >= most:
-                break
-            found = f"{found} {sentence}".strip()
-        return found if len(found) <= most else f"{found[:most].rpartition(' ')[0]} …"
-    return ""
+def build() -> Path:
+    """The manual as a web site."""
+    shutil.rmtree(PLACE / "reference", ignore_errors=True)
+    write_reference(PLACE / "reference")
+    return make_site.build(PLACE, PLACE / "reference", online=False)
 
 
-def navigation(titles: dict[str, str], online: bool = False) -> list:
-    """Every page has its place. Those for users come first."""
-    inside = lambda start: [page for page in titles if page.startswith(start) and not page.endswith("index.md")]  # noqa: E731
-    by_category = [
-        {category: [f"nodes/{slug(node.id)}.md" for node in nodes().values() if node.category == category]}
-        for category in CATEGORIES
-    ]
-    begin = ["guide/install.md", "guide/first-result.md", "guide/own-images.md"]
-    guides = [
-        "guide/editor.md", "guide/count-by-hand.md", "guide/drone-photos.md", "guide/plots.md", "guide/models.md",
-        "guide/results.md", "guide/files.md", "guide/coming-from.md", "guide/command-line.md", "guide/assistant.md",
-        "guide/privacy.md", "guide/help.md",
-    ]  # fmt: skip
-    project = ["changelog.md", "contributing.md", "credits.md", "licences.md"]
-    found = [
-        {"Home": "index.md"},
-        *([{"Demo": DEMO}] if online else []),
-        {"Start": begin},
-        {"Templates": ["templates/index.md", *(f"templates/{name}.md" for name in flows())]},
-        {"Guides": guides},
-        {"Nodes": ["nodes/index.md", *by_category]},
-        {"How good is it?": "benchmarks.md"},
-        {
-            "Project": [
-                *project,
-                {"File formats": ["spec/README.md", *(page for page in inside("spec/") if "README" not in page)]},
-            ]
-        },
-    ]
-    lost = set(titles) - set(re.findall(r"[\w./-]+\.md", json.dumps(found)))
-    if lost:
-        raise SystemExit(f"These pages aren't in the navigation: {', '.join(sorted(lost))}")
-    return found
-
-
-def settings(titles: dict[str, str], online: bool = False) -> dict:
-    """For Zensical. It reads mkdocs.yml, and JSON is YAML too."""
-    schemes = [("default", "light", "weather-sunny", "Dark"), ("slate", "dark", "weather-night", "Light")]
-    return {
-        "site_name": "Nodoscope",
-        "site_url": SITE,
-        "site_description": "Turn drone and microscope images into counts, sizes and maps that someone else can check",
-        "copyright": "Text and pictures: GPL-3.0, except for photos below which somebody else is named. Nodoscope is "
-        "an independent project, not affiliated with Comfy Org, OpenDroneMap or any other project that is named here.",
-        "docs_dir": "docs",
-        "exclude_docs": "!/templates/",  # otherwise a folder with this name is left out
-        "site_dir": "pages",
-        "nav": navigation(titles, online),
-        "theme": {
-            "variant": "modern",
-            "font": False,  # otherwise every visitor asks a server of Google
-            "logo": "images/icon.svg",
-            "favicon": "images/icon.svg",
-            "features": [
-                "navigation.tabs", "navigation.top", "navigation.footer", "navigation.indexes", "toc.follow",
-                "search.highlight", "content.code.copy",
-            ],
-            "palette": [
-                {
-                    "media": f"(prefers-color-scheme: {name})", "scheme": scheme, "primary": "teal", "accent": "teal",
-                    "toggle": {"icon": f"material/{icon}", "name": f"{other} colours"},
-                }
-                for scheme, name, icon, other in schemes
-            ],
-        },
-        "extra_css": ["site.css"],
-        "markdown_extensions": [
-            "admonition", "attr_list", "tables", "md_in_html", "pymdownx.details", "pymdownx.superfences",
-            {"toc": {"permalink": True}},
-        ],
-    }  # fmt: skip
-
-
-def build(place: Path = PLACE, online: bool = False) -> Path:
-    for old in ("docs", "pages"):
-        shutil.rmtree(place / old, ignore_errors=True)
-    titles = write(place / "docs", online)
-    (place / "mkdocs.yml").write_text(json.dumps(settings(titles, online), indent=1), encoding="utf-8")
-    environment = {**os.environ, "NO_COLOR": "1"}
-    command = [sys.executable, "-m", "zensical", "build", "--strict", "--clean"]
-    done = subprocess.run(command, cwd=place, env=environment, capture_output=True, encoding="utf-8", errors="replace")
-    if done.returncode:
-        said = re.sub(r"\x1b\[[\d;]*m", "", done.stdout + done.stderr).partition("Traceback")[0]
-        raise SystemExit(f"{said.strip()}\n\nThe site can't be built.")
-    for page in (place / "pages").rglob("*.html"):
-        text = for_listeners(page.read_text(encoding="utf-8"))
-        page.write_text(with_preview(text) if online else text, encoding="utf-8", newline="\n")
-    if online:
-        shutil.copyfile(SOCIAL, place / "pages/images/social.jpg")
-    return place / "pages"
-
-
-def for_listeners(page: str) -> str:
-    """Whoever hears a page instead of seeing it needs a name for each list of pages. The theme gives none to those that
-    have a page of their own. And an empty corner of a table isn't the title of a column."""
-    page = re.sub(r"<th([^>]*)></th>", r"<td\1></td>", page)
-    begin = r'(<nav class="md-nav" data-md-level="\d" )aria-labelledby="(__nav_[\d_]+)_label"'
-    title = r'([^>]*>\s*<label class="md-nav__title" for="\2">\s*<span[^>]*></span>\s*)([^<]+?)(\s*</label>)'
-    return re.sub(begin + title, r'\1aria-label="\4"\3\4\5', page)
-
-
-def with_preview(page: str) -> str:
-    """Tells other sites, such as forums, what to show beside a link to this page."""
-    parts = (
-        r"<title>([^<]*?)(?: - Nodoscope)?</title>",
-        r'name="description" content="([^"]*)"',
-        r'"canonical" href="([^"]+)"',
-    )
-    title, about, address = (re.search(part, page) for part in parts)
-    if not (title and about and address):
-        return page  # that of an address which doesn't exist
-    told = {
-        "og:site_name": "Nodoscope", "og:type": "website", "og:url": address[1], "og:title": title[1],
-        "og:description": about[1], "og:image": f"{SITE}images/social.jpg", "og:image:width": 1280,
-        "og:image:height": 640, "og:image:alt": "A map of an orchard, with an outline around every tree",
-    }  # fmt: skip
-    tags = [f'<meta property="{name}" content="{value}">' for name, value in told.items()]
-    tags += ['<meta name="twitter:card" content="summary_large_image">', "</head>"]
-    return page.replace("</head>", "\n".join(tags), 1)
+# --- the manual inside the program ---
 
 
 class Scripts(HTMLParser):
@@ -709,19 +476,6 @@ class Scripts(HTMLParser):
             self._parts = None
 
 
-def licences() -> str:
-    """Of what others have made and every page needs. They ask for these texts wherever their work goes."""
-    icons = Path(get_theme_dir()) / ".icons"
-    texts = {
-        "Zensical": distribution("zensical-ui").read_text("licenses/LICENSE") or "",
-        "Lucide": (icons / "lucide/LICENSE").read_text(encoding="utf-8"),
-        "Material Design Icons": (icons / "material/LICENSE").read_text(encoding="utf-8"),
-        "Font Awesome": (icons / "fontawesome/LICENSE.txt").read_text(encoding="utf-8"),
-    }
-    begin = "# Licences\n\nThese pages contain work by others. `assets/javascripts/LICENSE` is about their scripts."
-    return "\n\n".join([begin, *(f"## {name}\n\n```text\n{text.strip()}\n```" for name, text in texts.items())]) + "\n"
-
-
 #: What only a web site needs, and what no page uses
 ONLY_ONLINE = ("404.html", "sitemap.xml", "classic", "git-revision-date-localized.*")
 
@@ -740,32 +494,31 @@ def put_into_program(pages: Path, manual: Path = MANUAL) -> None:
     found = {name: re.sub(r"(^|/)index\.md$", r"\1", page).replace(".md", "/") for name, page in places.items()}
     if lost := [address for address in found.values() if not (manual / address / "index.html").is_file()]:
         raise SystemExit(f"The manual has no page {lost[0]}")
-    about = Manual(pages=found, scripts=sorted(reader.found))
-    (manual / "manual.json").write_text(about.model_dump_json(indent=1), encoding="utf-8", newline="\n")
-
-
-def show(pages: Path) -> None:
-    """With the address that it has on GitHub, because links to its files begin with it."""
-    handler = partial(http.server.SimpleHTTPRequestHandler, directory=str(pages))
-    with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
-        address = f"http://127.0.0.1:{server.server_port}/"
-        print(f"{address}   Ctrl+C ends it")
-        webbrowser.open(address)
-        try:
-            server.serve_forever()
-        except KeyboardInterrupt:
-            print()
+    listed = Manual(pages=found, scripts=sorted(reader.found))
+    (manual / "manual.json").write_text(listed.model_dump_json(indent=1), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Build the documentation as a web site.")
-    parser.add_argument("--show", action="store_true", help="open it in the browser")
-    parser.add_argument("--online", action="store_true", help="with links to the demo, and not into the package")
+    parser = argparse.ArgumentParser(description="Build the manual, or tell the documentation about the program.")
+    parser.add_argument("--show", action="store_true", help="open the manual in the browser")
+    parser.add_argument("--reference", action="store_true", help="only write documentation/reference/")
+    parser.add_argument("--check", action="store_true", help="only see whether documentation/reference/ is up to date")
     given = parser.parse_args()
-    found = build(online=given.online)
-    if not given.online:
-        put_into_program(found)
-    files = [path for path in found.rglob("*") if path.is_file()]
-    print(f"{found.relative_to(ROOT)}: {len(files)} files, {sum(path.stat().st_size for path in files) / 1e6:.1f} MB")
-    if given.show:
-        show(found)
+    if given.check:
+        with tempfile.TemporaryDirectory() as new:
+            write_reference(Path(new))
+            if old := differences(Path(new), make_site.REFERENCE):
+                raise SystemExit(f"Out of date in documentation/reference/: {', '.join(old)}")
+        print("documentation/reference/ is up to date.")
+    elif given.reference:
+        shutil.rmtree(make_site.REFERENCE, ignore_errors=True)
+        write_reference(make_site.REFERENCE)
+        print("documentation/reference/ is written. Commit it there, and then the submodule here.")
+    else:
+        pages = build()
+        put_into_program(pages)
+        files = [path for path in pages.rglob("*") if path.is_file()]
+        size = sum(path.stat().st_size for path in files) / 1e6
+        print(f"{pages.relative_to(ROOT)}: {len(files)} files, {size:.1f} MB")
+        if given.show:
+            make_site.show(pages)

@@ -1,7 +1,7 @@
 """Networks that the user brings: what is in the file, what its answers probably mean, and a first try with an image.
 
-This may guess, because a person looks at the result before the model is added. See docs/spec/models.md. It runs in the
-view process, because a file from somebody else can end the program that opens it.
+This may guess, because a person looks at the result before the model is added. See documentation/spec/models.md. It
+runs in the view process, because a file from somebody else can end the program that opens it.
 """
 
 from __future__ import annotations
@@ -468,7 +468,7 @@ def _finish(scores: np.ndarray) -> tuple[str, int | None]:
 def _unknown(answers: Mapping[str, np.ndarray]) -> NodeError:
     return NodeError(
         "Nobody can tell from this file what the answers of the network mean.",
-        hint=f"It answers with {_listed_answers(answers)}. If you know it, write a card (docs/spec/models.md).",
+        hint=f"It answers with {_listed_answers(answers)}. If you know it, write a card: https://nodoscope.github.io/docs/spec/models/",
     )
 
 

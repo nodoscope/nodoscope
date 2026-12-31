@@ -21,7 +21,7 @@ from nodoscope.contracts.run import Event, Problem, RunRecord
 from nodoscope.contracts.workflow import Workflow
 
 ROOT = Path(__file__).resolve().parents[5]
-SCHEMA = ROOT / "docs" / "spec" / "schema.json"
+SCHEMA = Path(__file__).with_name("schema.json")
 TYPES = ROOT / "frontend" / "src" / "api" / "contracts.gen.ts"
 
 

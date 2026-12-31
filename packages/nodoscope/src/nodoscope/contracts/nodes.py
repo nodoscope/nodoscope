@@ -107,7 +107,7 @@ class NodeInfo(Contract):
     method: list[str] = Field(
         [],
         description="Sentences for the methods section of a paper, with settings in braces, for example "
-        '"[method=median] Images were smoothed with a median filter ({size})." See docs/spec/nodes.md',
+        '"[method=median] Images were smoothed with a median filter ({size})." See documentation/spec/nodes.md',
     )
     story: bool = Field(False, description="The node gets the story of its inputs: how they were made, and from what")
     program: ProgramName | None = Field(

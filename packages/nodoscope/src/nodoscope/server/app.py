@@ -1,6 +1,6 @@
 """The routes. Each one only passes on what it gets: the work is in service.py, flows.py and folders.py.
 
-Functions without `async` run on threads, because they read files or the cache. See docs/spec/http.md.
+Functions without `async` run on threads, because they read files or the cache. See documentation/spec/http.md.
 """
 
 from __future__ import annotations

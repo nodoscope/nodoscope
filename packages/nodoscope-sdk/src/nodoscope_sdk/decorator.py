@@ -62,8 +62,8 @@ class Column:
 class Draw:
     """`Annotated[list, Draw("points", on="image")]`: what the user draws on the image of the input `image`.
 
-    The node gets a list of sheets, as docs/spec/nodes.md describes it, but only those for its own image. With points,
-    it runs only for images on which somebody has set some.
+    The node gets a list of sheets, as documentation/spec/nodes.md describes it, but only those for its own image. With
+    points, it runs only for images on which somebody has set some.
     """
 
     what: Literal["areas", "points"]
@@ -158,7 +158,7 @@ def node(
     program   "opendronemap" if the node talks to it. The editor says it if that isn't running, and can start it
 
     `cite`, `method` and `program` can depend on settings: "[method=median] Images were smoothed with a median filter
-    ({size}).". See docs/spec/nodes.md.
+    ({size}).". See documentation/spec/nodes.md.
     """
     if not re.fullmatch(r"[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*", id):
         raise ValueError(f'The id {id!r} should look like "mypack.my_node".')

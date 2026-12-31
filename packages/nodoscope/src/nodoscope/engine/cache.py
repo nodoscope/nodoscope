@@ -1,4 +1,4 @@
-"""Results of finished tasks, so that nothing runs twice. See docs/spec/run.md.
+"""Results of finished tasks, so that nothing runs twice. See documentation/spec/run.md.
 
 Each task writes into a folder of its own. A result counts only once the index names that folder, so an interrupted run
 leaves nothing half finished. The index is an SQLite file. If it is lost, only the cache is lost.

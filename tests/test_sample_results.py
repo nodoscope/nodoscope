@@ -44,7 +44,7 @@ def test_the_first_result(tmp_path: Path) -> None:
         re.sub(r"<[^>]+>", "", (tmp_path / "out/report.html").read_text(encoding="utf-8")),
     )
     marked, right, recall, found, precision = report
-    guide = (ROOT / "docs/guide/first-result.md").read_text(encoding="utf-8")
+    guide = (ROOT / "documentation/guide/first-result.md").read_text(encoding="utf-8")
     said = numbers(
         r"have marked (\d+) nuclei in these five images\. The computer has found (\d+), and (\d+) of them are real\. "
         r"So (\d+) % of what it found is right .{1,20}, and it found (\d+) % of what there is",
@@ -58,7 +58,7 @@ def test_trees_on_the_small_map(tmp_path: Path) -> None:
     text = start(tmp_path / "home", "benchmarks/orchard.py", "--small")
     trees, elsewhere = numbers(r"found (\d+) trees\. (\d+) of them aren't", text)
     places, one, none, more = numbers(r"has (\d+) places: (\d+) with one tree, (\d+) without, and (\d+) with", text)
-    page = (ROOT / "docs/benchmarks.md").read_text(encoding="utf-8")
+    page = (ROOT / "documentation/benchmarks.md").read_text(encoding="utf-8")
     assert places == numbers(r"\| (\d+) places in the pattern", page)[0]
     said = [
         numbers(rf"\| {row}[^|]*\| \d+ \| (\d+) \|", page)[0]

@@ -109,7 +109,7 @@ def test_the_oldest_macos(kit: ModuleType, files: dict[str, str]) -> None:
     lock = tomllib.loads((ROOT / "uv.lock").read_text(encoding="utf-8"))["package"]
     oldest = kit.oldest_macos(lock)
     assert f'stop "Nodoscope needs macOS {oldest} or newer."' in files["Start Nodoscope.command"]
-    assert f"macOS {oldest}" in (ROOT / "docs/guide/install.md").read_text(encoding="utf-8")
+    assert f"macOS {oldest}" in (ROOT / "documentation/guide/install.md").read_text(encoding="utf-8")
 
 
 def test_they_say_how_much_is_downloaded(files: dict[str, str]) -> None:

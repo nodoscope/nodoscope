@@ -2,7 +2,7 @@ import { t } from '../i18n'
 import type { Refusal } from './contracts.gen'
 import { reach } from './reach'
 
-/** Why something didn't work, in words for the user. The codes are in docs/spec/http.md, and "offline" is ours. */
+/** Why something didn't work, in words for the user. The codes are in documentation/spec/http.md, and "offline" is ours. */
 export class Refused extends Error {
   readonly code: string
   readonly hint: string
@@ -22,7 +22,7 @@ type Options = { method?: 'GET' | 'POST' | 'PUT' | 'DELETE'; query?: Query; body
 /** For what the browser loads by itself. */
 export const address = (path: string, query: Query = {}): string => reach.place(plain(path, query))
 
-/** The address as it is in docs/spec/http.md. */
+/** The address as it is in documentation/spec/http.md. */
 function plain(path: string, query: Query = {}): string {
   const given = Object.entries(query).filter(([, value]) => value !== null && value !== undefined)
   const text = new URLSearchParams(given.map(([name, value]) => [name, String(value)])).toString()

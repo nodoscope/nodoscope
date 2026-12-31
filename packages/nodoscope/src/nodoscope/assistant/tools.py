@@ -1,6 +1,7 @@
-"""The tools that an assistant can use. The only file that knows the Model Context Protocol. See docs/spec/assistant.md.
+"""The tools that an assistant can use. The only file that knows the Model Context Protocol.
 
-Their descriptions are part of what every model reads at the start of every talk, so each word has to be worth it.
+See documentation/spec/assistant.md. Their descriptions are part of what every model reads at the start of every talk,
+so each word has to be worth it.
 """
 
 from __future__ import annotations

@@ -18,7 +18,7 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE, SITE = "https://github.com/nodoscope/nodoscope", "https://nodoscope.github.io/nodoscope"
+SITE, DEMO = "https://nodoscope.github.io/docs/", "https://nodoscope.github.io/nodoscope/demo/"
 UV = "https://docs.astral.sh/uv/getting-started/installation/"
 RELEASE = re.compile(r"\d+\.\d+\.\d+((a|b|rc)\d+)?")  # with letters, it is one for testers
 PLACES = {  # where the version is written by hand
@@ -30,8 +30,11 @@ PLACES = {  # where the version is written by hand
 CHANGELOG, NEXT = "CHANGELOG.md", "Unreleased"
 NOT_YET = {  # what isn't true any more after the first release. A person has to write something better
     "README.md": ("There is no release yet", "until there is a release", "They come with the first release"),
-    "docs/index.md": ("Version 0.1 isn't released yet",),
-    "docs/guide/install.md": ("Version 0.1 isn't released yet",),
+    "documentation/index.md": ("Version 0.1 isn't released yet",),
+    "documentation/guide/install.md": ("Version 0.1 isn't released yet",),
+    "documentation/guide/help.md": ("After the release of version 0.1",),
+    "documentation/benchmarks.md": ("which becomes public with version 0.1",),
+    "documentation/scripts/make_site.py": ("RELEASED = False",),
 }
 ASK = "Ask at github.com/nodoscope/nodoscope/issues."  # in the guide that comes with the zip file
 KIT = "Nodoscope.zip"  # always the same name, so that a link to the newest one never changes
@@ -80,7 +83,7 @@ def problems(tag: str) -> list[str]:
     day, text = section(version, read(CHANGELOG))
     if not day or not text:
         found.append(f"{CHANGELOG} has no section with a day for {version}.")
-    if f"{SITE}/demo/" not in read("README.md"):
+    if DEMO not in read("README.md"):
         found.append("README.md doesn't lead to the demo.")
     pages = {place: " ".join(read(place).split()) for place in NOT_YET}  # a line may end anywhere in a sentence
     return found + [
@@ -103,13 +106,12 @@ def set_version(version: str) -> None:
 def notes(version: str) -> str:
     """What stands on the page of the release."""
     text = section(version if is_final(version) else NEXT, read(CHANGELOG))[1]
-    help_ = f"{SITE}/guide/install/" if is_final(version) else f"{SOURCE}/blob/v{version}/docs/guide/install.md"
     first = "" if is_final(version) else "This version is for testers.\n\n"
     return f"""{first}**Without a terminal:** get `{KIT}` below. *Read me first* in it says how to start Nodoscope.
 
 **With a terminal:** get [uv]({UV}), and type `uvx nodoscope@{version}`.
 
-[What you need, and what to do if it doesn't start]({help_})
+[What you need, and what to do if it doesn't start]({SITE}guide/install/)
 
 {in_long_lines(text)}
 """
@@ -146,6 +148,8 @@ def main() -> None:
     elif found := problems(given.tag):
         raise SystemExit("\n".join(found))
     else:
+        if is_final(given.tag.removeprefix("v")):  # the web site is about this version from now on
+            subprocess.run([sys.executable, "scripts/website.py", "--check"], cwd=ROOT, check=True)
         print(f"Everything fits to {given.tag}.")
 
 

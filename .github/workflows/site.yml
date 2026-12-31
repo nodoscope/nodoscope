@@ -1,7 +1,7 @@
-# The documentation as a web site on GitHub Pages, and the demo in the browser. A release does the same, so the site is
-# about the released version. This is for correcting something in between: start it by hand from a branch that begins at the
-# release. From a private repository, it only builds the site.
-name: Site
+# The demo in the browser, on GitHub Pages. A release does the same, so the demo shows the released version. This is for
+# correcting something in between: start it by hand from a branch that begins at the release. From a private repository, it
+# only builds the demo. The documentation has its own site: https://github.com/nodoscope/docs
+name: Demo
 
 on:
   workflow_dispatch:
@@ -22,6 +22,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          submodules: true # the guides
       - uses: $/.github/actions/site
 
   publish:

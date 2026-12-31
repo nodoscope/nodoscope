@@ -1,6 +1,6 @@
-# Used by release.yml, and by site.yml if somebody corrects the documentation between two releases.
-name: Build the web site
-description: The documentation with the demo in the browser. Publishes nothing, but keeps the files for the job that does
+# Used by release.yml, and by site.yml if somebody corrects the demo between two releases.
+name: Build the demo
+description: The demo in the browser, as a web site. Publishes nothing, but keeps the files for the job that does
 
 runs:
   using: composite
@@ -19,11 +19,9 @@ runs:
     - run: npm ci --ignore-scripts && npm run demo
       shell: bash
       working-directory: frontend
-    - run: uv run --no-sync python scripts/website.py --online
-      shell: bash
-    - run: uv run --no-sync python scripts/demo.py .cache/site/pages/demo
+    - run: mkdir -p .cache/pages && cp .github/pages/index.html .cache/pages/ && uv run --no-sync python scripts/demo.py .cache/pages/demo
       shell: bash
     - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
       with:
-        path: .cache/site/pages
+        path: .cache/pages
         retention-days: 30 # until somebody has agreed to the release

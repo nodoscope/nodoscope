@@ -1,7 +1,7 @@
 """The process that runs nodes. The server starts it: python -m nodoscope_sdk.worker
 
 It gets the address and key of its pipe in the environment, and then runs one task at a time. A second thread keeps
-listening, so that "stop" arrives while a node works. The messages are described in docs/spec/worker.md.
+listening, so that "stop" arrives while a node works. The messages are described in documentation/spec/worker.md.
 """
 
 from __future__ import annotations

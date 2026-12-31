@@ -1,4 +1,4 @@
-"""Networks in ONNX files, and what their answers mean. The layouts are in docs/spec/models.md."""
+"""Networks in ONNX files, and what their answers mean. The layouts are in documentation/spec/models.md."""
 
 from __future__ import annotations
 

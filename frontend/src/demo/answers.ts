@@ -7,7 +7,7 @@ import { type Recording, StandIn, Unknown } from './standin'
 import { columnOf, pageOf, type Table } from './table'
 import { tileWith } from './tiles'
 
-// What the page asks the server for, and where the answer is in a recording. The routes are in docs/spec/http.md.
+// What the page asks the server for, and where the answer is in a recording. The routes are in documentation/spec/http.md.
 
 const loaded = new Map<string, Promise<unknown>>()
 

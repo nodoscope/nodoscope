@@ -755,7 +755,7 @@
       ],
       "story": false,
       "function": "nodoscope.core_nodes.count_by_hand:count_by_hand",
-      "code": "0a656a38c8e748fda13c763973bfc33081296f5528b45c19b4e6357395613b68"
+      "code": "8276750e56c057e03c4aaa86e41b6b1a9b95fd0fe5ddcca7a14acd9e5441b9b1"
     },
     {
       "id": "core.count_per_region",
@@ -1115,7 +1115,7 @@
       ],
       "story": false,
       "function": "nodoscope.core_nodes.detect_objects:detect_objects",
-      "code": "b4a49bf66d50208b3b157eca556c30ae59b45b58c1c71f4e1b43944e2df2a0b7"
+      "code": "444fd3514756193c6a1569a1504b315c32564928ae91fdfd617083570f0bf716"
     },
     {
       "id": "core.draw_labels",
@@ -1458,7 +1458,7 @@
       ],
       "story": false,
       "function": "nodoscope.core_nodes.draw_regions:draw_regions",
-      "code": "e8a820edd07c2959fceee110ca64b697c36b574fd298c36ebb2614c8311a7038"
+      "code": "01c8ca3107837e41b42afdfc16e1056103e15564f7440ad5836775d3294e1c97"
     },
     {
       "id": "core.export_image",
@@ -1681,7 +1681,7 @@
       ],
       "story": false,
       "function": "nodoscope.core_nodes.export_table:export_table",
-      "code": "77d777fcabef55ab7089bafe5d914a2642e343d37cfc5a70e13d6c4522111d2d"
+      "code": "8cafbeb62bc53d250d599548320c8d07f799cdc326d1b7d001165ab615247c21"
     },
     {
       "id": "core.filter_objects",
@@ -3182,7 +3182,7 @@
       ],
       "story": false,
       "function": "nodoscope.core_nodes.segment_with_model:segment_with_model",
-      "code": "d40c75388f31884d39ad2ce435307e945490d64396c5751196b644e838106688"
+      "code": "429debc1e62816eece98fc16e6b3de3aa244aef9efcbe99e1a5a6c07b207e127"
     },
     {
       "id": "core.select_channel",

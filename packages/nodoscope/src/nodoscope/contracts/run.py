@@ -1,4 +1,4 @@
-"""What a run reports while it works, and the record it leaves behind. See docs/spec/run.md."""
+"""What a run reports while it works, and the record it leaves behind. See documentation/spec/run.md."""
 
 from __future__ import annotations
 

@@ -22,6 +22,6 @@ Images can be larger than the memory, because a node can also read and write the
 own, so a mistake in it never stops the editor.
 
 **So far, only the nodes inside Nodoscope can use this.** Nodes of your own come with a later version, and until then the
-functions can change. [How nodes work](https://nodoscope.github.io/nodoscope/spec/nodes/) is described in the documentation.
+functions can change. [How nodes work](https://nodoscope.github.io/docs/spec/nodes/) is described in the documentation.
 
 GPL-3.0. The source is [on GitHub](https://github.com/nodoscope/nodoscope).

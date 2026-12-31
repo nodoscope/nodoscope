@@ -1,4 +1,4 @@
-"""How other programs on this computer find the server and talk to it. See docs/spec/http.md."""
+"""How other programs on this computer find the server and talk to it. See documentation/spec/http.md."""
 
 from __future__ import annotations
 

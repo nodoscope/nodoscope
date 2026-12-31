@@ -32,6 +32,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+          submodules: true # the guides
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.14.0"
@@ -75,7 +76,7 @@ jobs:
           if-no-files-found: error
 
   pages:
-    name: the web site with the demo
+    name: the demo in the browser
     runs-on: ubuntu-latest
     timeout-minutes: 45 # recording the demo takes most of it
     permissions:
@@ -84,6 +85,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          submodules: true # the guides
       - uses: $/.github/actions/site
 
   try:

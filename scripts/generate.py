@@ -2,7 +2,7 @@
 
     uv run python scripts/generate.py
 
-- docs/spec/schema.json and frontend/src/api/contracts.gen.ts, from the contracts
+- contracts/schema.json and frontend/src/api/contracts.gen.ts, from the contracts
 - core_nodes/nodes.json, from the functions of the core nodes
 """
 

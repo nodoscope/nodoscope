@@ -1,6 +1,6 @@
 """A model: a file with a trained network, and a card that says what it needs, what it finds, and who may use it.
 
-See docs/spec/models.md.
+See documentation/spec/models.md.
 """
 
 from __future__ import annotations

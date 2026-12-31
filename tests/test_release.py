@@ -102,7 +102,7 @@ def test_what_speaks_against_a_release(copy: ModuleType) -> None:
     assert found[0] == "README.md doesn't lead to the demo."
     assert len(found) == 1 + sum(map(len, copy.NOT_YET.values())), "each of these sentences isn't true any more"
     for place in copy.NOT_YET:
-        copy.write(place, f"Something better, such as {copy.SITE}/demo/\n")
+        copy.write(place, f"Something better, such as {copy.DEMO}\n")
     assert copy.problems("v0.1.0") == []
     assert len(copy.problems("v0.1.1")) == len(copy.PLACES) + 1
 
@@ -123,12 +123,13 @@ def test_the_notes_come_from_the_changelog(copy: ModuleType) -> None:
     assert "`uvx nodoscope@0.1.0`" in text and "`Nodoscope.zip`" in text and "for testers" not in text
     assert text.endswith("\n\nThe first one, in a sentence that is rather long.\n"), "GitHub keeps all line breaks"
     text = copy.notes("0.2.0rc1")
-    assert text.startswith("This version is for testers.") and "/blob/v0.2.0rc1/docs/guide/install.md" in text
+    assert text.startswith("This version is for testers.")
     assert text.endswith("### Added\n\n- **One thing,** which needs two lines.\n- Another one.\n")
 
 
 def test_all_that_the_notes_name_is_there(release: ModuleType) -> None:
-    assert (ROOT / "docs/guide/install.md").is_file()
+    assert f"({release.SITE}guide/install/)" in release.notes("0.2.0rc1")
+    assert (ROOT / "documentation/guide/install.md").is_file()
     release_job = json.dumps(WORKFLOWS["release.yml"]["jobs"]["page"])
     assert f"dist/{release.KIT}" in release_job and "dist/notes.md" in release_job
 
@@ -143,10 +144,12 @@ def test_the_pages_on_pypi(package: str) -> None:
     text = (folder / "README.md").read_text(encoding="utf-8")
     links = re.findall(r"\]\(([^)]+)\)", text)
     assert links and all(link.startswith("https://") for link in links)
-    for page in re.findall(r"https://nodoscope\.github\.io/nodoscope/([\w/.-]*)", text):
+    pages = re.findall(r"https://nodoscope\.github\.io/docs/([\w/.-]*)", text)
+    for page in pages:
         name = page.rstrip("/")
-        where = [ROOT / "docs" / each for each in (name, f"{name}.md", f"{name}/index.md")]
-        assert name in ("nodes", "demo") or any(path.is_file() for path in where), page  # these two are made
+        where = [ROOT / "documentation" / each for each in (name, f"{name}.md", f"reference/{name}/index.md")]
+        assert any(path.is_file() for path in where), page
+    assert pages
     about = tomllib.loads((folder / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     assert {"Homepage", "Documentation", "Changelog", "Issues"} <= {*about["urls"]}
 

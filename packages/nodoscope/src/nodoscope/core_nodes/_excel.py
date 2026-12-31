@@ -37,7 +37,7 @@ LINK = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 SHEET = "xl/worksheets/sheet1.xml"
 #: An empty place at the end of the file. engine/carry.py writes the workflow into it when the result is saved
 CARRIED = "customXml/item1.xml"
-STANDARD = "https://github.com/nodoscope/nodoscope/blob/main/docs/spec/workflow.md"  # what the text in there follows
+STANDARD = "https://nodoscope.github.io/docs/spec/workflow/"  # what the text in there follows
 EMPTY = f'{XML}<workflow xmlns="{STANDARD}"></workflow>'
 
 PARTS = {

@@ -539,7 +539,7 @@ export type NodeInfo = {
   learns: string[]
   /** DOIs of the methods behind this node. With "[method=otsu]" in front, only for this setting */
   cite: string[]
-  /** Sentences for the methods section of a paper, with settings in braces, for example "[method=median] Images were smoothed with a median filter ({size})." See docs/spec/nodes.md */
+  /** Sentences for the methods section of a paper, with settings in braces, for example "[method=median] Images were smoothed with a median filter ({size})." See documentation/spec/nodes.md */
   method: string[]
   /** The node gets the story of its inputs: how they were made, and from what */
   story: boolean
@@ -828,7 +828,7 @@ export type Reference = {
 export type Refusal = {
   message: string
   hint: string
-  /** For programs, for example "gone". They are listed in docs/spec/http.md */
+  /** For programs, for example "gone". They are listed in documentation/spec/http.md */
   code: string
 }
 

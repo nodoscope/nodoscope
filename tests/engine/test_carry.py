@@ -303,7 +303,7 @@ def test_a_geopackage_cant_keep_the_computer_busy(tmp_path: Path, work: str) -> 
     with closing(sqlite3.connect(tmp_path / "x.gpkg")) as base, base:
         base.execute(
             f"CREATE VIEW gpkg_metadata AS SELECT 1 AS id, ({work}) AS metadata, "
-            "'https://github.com/nodoscope/nodoscope/blob/main/docs/spec/workflow.md' AS md_standard_uri"
+            "'https://nodoscope.github.io/docs/spec/workflow/' AS md_standard_uri"
         )
     start = time.perf_counter()
     with pytest.raises(BadFile):

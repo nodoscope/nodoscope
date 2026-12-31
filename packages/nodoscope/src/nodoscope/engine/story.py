@@ -1,4 +1,7 @@
-"""How results came about, in the words of a methods section. For reports and the run record. See docs/spec/nodes.md."""
+"""How results came about, in the words of a methods section. For reports and the run record.
+
+See documentation/spec/nodes.md.
+"""
 
 from __future__ import annotations
 

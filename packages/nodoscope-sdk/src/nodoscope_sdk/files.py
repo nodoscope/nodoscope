@@ -60,7 +60,8 @@ class File:
 class Model(File):
     """A trained network. `model.path` is its ONNX file, and `model.card` says what it needs and what it finds.
 
-    The card is described in docs/spec/models.md. For now, models come only from the user: they choose one on the node.
+    The card is described in documentation/spec/models.md. For now, models come only from the user: they choose one on
+    the node.
     """
 
     wire = "Model"

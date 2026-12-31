@@ -2,7 +2,7 @@ r"""Files on other computers.
 
 On Windows, one look at a path such as \\server\photos is enough: this computer introduces the user to that server, with
 a proof of the password that a stranger can attack. A workflow can come from a stranger, and name any computer. So
-Nodoscope asks one for nothing before the user has named it. See docs/spec/http.md.
+Nodoscope asks one for nothing before the user has named it. See documentation/spec/http.md.
 """
 
 from __future__ import annotations

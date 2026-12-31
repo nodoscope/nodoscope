@@ -1,7 +1,7 @@
 import type { Area, PixelSize, Sheet } from '../api/contracts.gen'
 import type { Corner } from './plots'
 
-// The value of a setting that the user draws: areas or points, on sheets. docs/spec/nodes.md says what a sheet holds.
+// The value of a setting that the user draws: areas or points, on sheets. documentation/spec/nodes.md says what a sheet holds.
 // Every function returns a new list and leaves the old one as it is.
 
 /** The image that the user draws on. */

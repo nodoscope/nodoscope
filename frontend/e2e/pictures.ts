@@ -8,7 +8,7 @@ import { type Editor, expect, node, RUN, test, wire } from './tools'
 // `npm run build`. All images in them are samples of the package, so nobody's own pictures get into the documentation.
 // Whoever takes a photo of an animal into another picture has to name who has made it (sample.json).
 
-const IMAGES = join(ROOT, 'docs/images')
+const IMAGES = join(ROOT, 'documentation/images')
 const SAMPLES = join(ROOT, 'packages/nodoscope/src/nodoscope/samples')
 
 type Box = { x: number; y: number; width: number; height: number }

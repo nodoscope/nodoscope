@@ -1,7 +1,7 @@
 """The formats that everything else agrees on: files, messages and events.
 
-Change these first, then docs/spec/, then the code that uses them. Afterwards run
-`uv run python scripts/generate.py`, which writes docs/spec/schema.json and the types of the editor.
+Change these first, then documentation/spec/, then the code that uses them. Afterwards run
+`uv run python scripts/generate.py`, which writes contracts/schema.json and the types of the editor.
 """
 
 from nodoscope.contracts.artifacts import Artifact, Column, Item, PixelSize, Raster, Rows

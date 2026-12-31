@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 import base from './playwright.config'
 
-// Makes the pictures of the editor in docs/images/ again: npm run pictures, or npm run pictures -- -g report
+// Makes the pictures of the editor in documentation/images/ again: npm run pictures, or npm run pictures -- -g report
 // And the film in the README: npm run film
 
 export default defineConfig(base, {

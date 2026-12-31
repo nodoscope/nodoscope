@@ -55,7 +55,7 @@ WORDS: dict[str, Any] = {
 
 
 def test_the_example_in_the_docs_is_right() -> None:
-    page = (ROOT / "docs" / "spec" / "models.md").read_text(encoding="utf-8")
+    page = (ROOT / "documentation/spec/models.md").read_text(encoding="utf-8")
     example = re.search(r"```json\n(.+?)```", page, re.DOTALL)
     card = ModelCard.model_validate_json(example[1])
     assert card.id == "wheat-heads" and card.output.layout == "table"

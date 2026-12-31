@@ -1,4 +1,4 @@
-"""What a network sees of an image. The rules are in docs/spec/models.md, under "What the network gets"."""
+"""What a network sees of an image. The rules are in documentation/spec/models.md, under "What the network gets"."""
 
 from __future__ import annotations
 

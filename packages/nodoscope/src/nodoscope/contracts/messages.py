@@ -1,4 +1,4 @@
-"""Messages between the server and a worker, as JSON over a pipe. See docs/spec/worker.md."""
+"""Messages between the server and a worker, as JSON over a pipe. See documentation/spec/worker.md."""
 
 from __future__ import annotations
 

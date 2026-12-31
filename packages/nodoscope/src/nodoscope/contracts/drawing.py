@@ -1,4 +1,7 @@
-"""What a user draws on images in the viewer: areas and points. It is the value of a setting. See docs/spec/nodes.md."""
+"""What a user draws on images in the viewer: areas and points. It is the value of a setting.
+
+See documentation/spec/nodes.md.
+"""
 
 from __future__ import annotations
 

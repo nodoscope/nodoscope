@@ -451,7 +451,9 @@ def model(
     ] = None,
     card: Annotated[
         Path | None,
-        typer.Option(help="For your own file: a JSON file that describes it, see docs/spec/models.md."),
+        typer.Option(
+            help="For your own file: a JSON file that describes it, see https://nodoscope.github.io/docs/spec/models/"
+        ),
     ] = None,
 ) -> None:
     """List the models that find things in images, download one, or add your own."""
@@ -565,7 +567,9 @@ def _read_card(file: Path, card: Path | None) -> ModelCard:
         place = " → ".join(str(part) for part in first["loc"])
         raise Trouble(f"{card.name} has a mistake at {place}: {first['msg'].removeprefix('Value error, ')}.") from None
     except (ValueError, TypeError, AttributeError):
-        raise Trouble(f"{card.name} isn't the card of a model.", "The format is in docs/spec/models.md.") from None
+        raise Trouble(
+            f"{card.name} isn't the card of a model.", "The format is on https://nodoscope.github.io/docs/spec/models/"
+        ) from None
     if found.file.sha256 != content:
         raise Trouble(f"{file.name} isn't the file of {found.name}.", "Its content is different.")
     return found

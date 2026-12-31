@@ -1,7 +1,8 @@
-"""Models: trained networks, each with a card that says what it needs and what it finds. See docs/spec/models.md.
+"""Models: trained networks, each with a card that says what it needs and what it finds.
 
-The cards of some are part of the package, and their files are downloaded when somebody asks for them. The others were
-added by the user. A file is never opened here: that happens where the nodes run.
+See documentation/spec/models.md. The cards of some are part of the package, and their files are downloaded when
+somebody asks for them. The others were added by the user. A file is never opened here: that happens where the nodes
+run.
 """
 
 from __future__ import annotations

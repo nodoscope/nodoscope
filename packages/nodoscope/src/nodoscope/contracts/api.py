@@ -1,4 +1,4 @@
-"""What the server and the editor tell each other. See docs/spec/http.md."""
+"""What the server and the editor tell each other. See documentation/spec/http.md."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ class Refusal(Contract):
 
     message: str
     hint: str = ""
-    code: str = Field(description='For programs, for example "gone". They are listed in docs/spec/http.md')
+    code: str = Field(description='For programs, for example "gone". They are listed in documentation/spec/http.md')
 
 
 # --- nodes ---

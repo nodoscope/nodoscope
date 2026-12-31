@@ -1,4 +1,4 @@
-"""Who may use the server. See docs/spec/http.md.
+"""Who may use the server. See documentation/spec/http.md.
 
 Every website can send requests to this computer, and other people may work on it too. The name of the host stops
 websites whose name suddenly points here, the origin stops all other websites, and the key stops other people.

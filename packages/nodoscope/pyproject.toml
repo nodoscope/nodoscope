@@ -50,7 +50,7 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/nodoscope/nodoscope"
-Documentation = "https://nodoscope.github.io/nodoscope/"
+Documentation = "https://nodoscope.github.io/docs/"
 Changelog = "https://github.com/nodoscope/nodoscope/blob/main/CHANGELOG.md"
 Issues = "https://github.com/nodoscope/nodoscope/issues"
 

@@ -439,7 +439,7 @@ def test_stop_and_continue(engine, tmp_path: Path) -> None:
     assert again.state == "done" and again.nodes["s"].count["cached"] >= finished
 
 
-# --- random workflows against the rules in docs/spec/nodes.md ---
+# --- random workflows against the rules in documentation/spec/nodes.md ---
 
 
 def expected(workflow: Workflow, files: dict[str, dict[str, object]]) -> dict[str, dict[str, object]]:
