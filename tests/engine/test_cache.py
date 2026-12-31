@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import os
 import sqlite3
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -110,6 +112,17 @@ def test_hashes_are_remembered_until_a_file_changes(cache: Cache, tmp_path: Path
     assert cache.hash(path) != first
     with pytest.raises(InterruptedError):
         cache.hash(path, cancelled=lambda: True)
+
+
+def test_several_programs_may_start_in_a_new_folder_at_once(tmp_path: Path) -> None:
+    def start(number: int) -> None:
+        together.wait()
+        Cache(tmp_path / str(number)).close()
+
+    for number in range(10):
+        together = threading.Barrier(6)
+        with ThreadPoolExecutor(6) as programs:
+            assert [*programs.map(start, [number] * 6)] == [None] * 6
 
 
 def test_a_cache_of_another_format_starts_again(cache: Cache) -> None:

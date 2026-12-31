@@ -61,7 +61,7 @@ class Cache:
         self._recent: OrderedDict[str, _Known] = OrderedDict()
         self._young: dict[str, tuple[int, int]] = {}  # files that were read right after they had changed
         self._db = sqlite3.connect(folder / "index.sqlite", check_same_thread=False, isolation_level=None, timeout=30)
-        self._db.execute("PRAGMA journal_mode=WAL")
+        self._share()
         self._db.execute("PRAGMA synchronous=NORMAL")
         with self._lock, self._transaction():
             if self._db.execute("PRAGMA user_version").fetchone()[0] != FORMAT:
@@ -70,6 +70,18 @@ class Cache:
                 for statement in TABLES.split(";"):
                     self._db.execute(statement)
                 self._db.execute(f"PRAGMA user_version={FORMAT}")
+
+    def _share(self) -> None:
+        """Let several programs use it at once. In a new folder, SQLite doesn't wait for another one that does this."""
+        until = time.monotonic() + 30
+        while True:
+            try:
+                self._db.execute("PRAGMA journal_mode=WAL")
+                return
+            except sqlite3.OperationalError:
+                if time.monotonic() > until:
+                    raise
+                time.sleep(0.02)
 
     @contextmanager
     def _transaction(self) -> Iterator[None]:
