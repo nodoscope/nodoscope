@@ -99,8 +99,10 @@ def test_what_speaks_against_a_release(copy: ModuleType) -> None:
     assert found[0] == "CHANGELOG.md has no section with a day for 0.0.9."
     copy.set_version("0.1.0")
     found = copy.problems("v0.1.0")
-    assert found[0] == "README.md doesn't lead to the demo."
-    assert len(found) == 1 + sum(map(len, copy.NOT_YET.values())), "each of these sentences isn't true any more"
+    assert found[:2] == [
+        f"{place} doesn't lead to the demo." for place in ("README.md", "packages/nodoscope/README.md")
+    ]
+    assert len(found) == 2 + sum(map(len, copy.NOT_YET.values())), "each of these sentences isn't true any more"
     for place in copy.NOT_YET:
         copy.write(place, f"Something better, such as {copy.DEMO}\n")
     assert copy.problems("v0.1.0") == []
@@ -128,7 +130,9 @@ def test_the_notes_come_from_the_changelog(copy: ModuleType) -> None:
 
 
 def test_all_that_the_notes_name_is_there(release: ModuleType) -> None:
-    assert f"({release.SITE}guide/install/)" in release.notes("0.2.0rc1")
+    notes = release.notes("0.2.0rc1")
+    assert f"({release.SITE}guide/install/)" in notes and "/blob/v0.2.0rc1/SECURITY.md)" in notes
+    assert all(link.startswith("https://") for link in re.findall(r"\]\(([^)]+)\)", notes))
     assert (ROOT / "documentation/guide/install.md").is_file()
     release_job = json.dumps(WORKFLOWS["publish-pypi.yml"]["jobs"]["page"])
     assert f"dist/{release.KIT}" in release_job and "dist/notes.md" in release_job

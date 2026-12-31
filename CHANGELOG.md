@@ -20,8 +20,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **A manual** with guides, and a page for each node and each template, which are made from the nodes and workflows themselves. It says
   what to photograph and how, how good each template is, and how to find out whether a count is right. F1 opens it, also without the
   internet, and nodes, templates and the wizard for models lead to their page.
-- **A demo on the web site,** for whoever wants to look before installing: the editor with a recording of three workflows, in which you can
-  change a setting and see what happens to the count.
 - **Nodes say when a result looks wrong,** for example if a threshold has marked the background and not the objects. A yellow
   sign on the node shows it, a line above the picture leads to the setting, and a filter finds the images that it is about.
 - **Help for whoever helps you.** *Save a problem report* writes a text with what went wrong, the workflow, the last runs and what

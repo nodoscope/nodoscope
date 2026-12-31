@@ -9,6 +9,8 @@ graphics card.
 
 ![The editor: nodes with previews, a chart, and an image with the outlines of the nuclei that were found](https://nodoscope.github.io/docs/images/editor.webp)
 
+**This is a first version for testers.** Is something wrong or missing? [Tell us](https://github.com/nodoscope/nodoscope/issues).
+
 ## Start
 
 With [uv](https://docs.astral.sh/uv/getting-started/installation/), one line is enough:
@@ -21,7 +23,6 @@ The first time, it downloads what it needs. Then the editor opens in your browse
 
 ## More
 
-- [Try it in the browser](https://nodoscope.github.io/nodoscope/demo/), without installing anything
 - [A first result](https://nodoscope.github.io/docs/guide/first-result/), and then
   [your own images](https://nodoscope.github.io/docs/guide/own-images/)
 - [How good are the counts?](https://nodoscope.github.io/docs/benchmarks/) Measured with published test images

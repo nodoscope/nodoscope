@@ -19,6 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE, DEMO = "https://nodoscope.github.io/docs/", "https://nodoscope.github.io/nodoscope/demo/"
+HOME = "https://github.com/nodoscope/nodoscope"
 UV = "https://docs.astral.sh/uv/getting-started/installation/"
 RELEASE = re.compile(r"\d+\.\d+\.\d+((a|b|rc)\d+)?")  # with letters, it is one for testers
 PLACES = {  # where the version is written by hand
@@ -30,6 +31,7 @@ PLACES = {  # where the version is written by hand
 CHANGELOG, NEXT = "CHANGELOG.md", "Unreleased"
 NOT_YET = {  # what isn't true any more after the first release. A person has to write something better
     "README.md": ("There is no release yet", "until there is a release"),
+    "packages/nodoscope/README.md": ("This is a first version for testers",),
     "documentation/index.md": ("Version 0.1 isn't released yet",),
     "documentation/guide/install.md": ("Version 0.1 isn't released yet",),
     "documentation/scripts/make_site.py": ("RELEASED = False",),
@@ -81,8 +83,9 @@ def problems(tag: str) -> list[str]:
     day, text = section(version, read(CHANGELOG))
     if not day or not text:
         found.append(f"{CHANGELOG} has no section with a day for {version}.")
-    if DEMO not in read("README.md"):
-        found.append("README.md doesn't lead to the demo.")
+    for place in ("README.md", "packages/nodoscope/README.md"):
+        if DEMO not in read(place):
+            found.append(f"{place} doesn't lead to the demo.")
     pages = {place: " ".join(read(place).split()) for place in NOT_YET}  # a line may end anywhere in a sentence
     return found + [
         f'{place} still says "{text}".' for place in NOT_YET for text in NOT_YET[place] if text in pages[place]
@@ -97,13 +100,15 @@ def set_version(version: str) -> None:
     changelog = read(CHANGELOG)
     if is_final(version) and not section(version, changelog)[1]:
         write(CHANGELOG, changelog.replace(f"## {NEXT}\n", f"## {NEXT}\n\n## {version} - {date.today()}\n", 1))
-    for command in (["uv", "lock"], [sys.executable, "scripts/generate.py"]):  # both have it as well
+    # The lock file and the list of nodes have it as well. The list takes it from what is installed.
+    for command in (["uv", "sync"], [sys.executable, "scripts/generate.py"]):
         subprocess.run(command, cwd=ROOT, check=True)
 
 
 def notes(version: str) -> str:
     """What stands on the page of the release."""
     text = section(version if is_final(version) else NEXT, read(CHANGELOG))[1]
+    text = re.sub(r"\]\((?!https://)", f"]({HOME}/blob/v{version}/", text)  # there, a link can't begin in our folders
     first = "" if is_final(version) else "This version is for testers.\n\n"
     return f"""{first}**Without a terminal:** get `{KIT}` below. *Read me first* in it says how to start Nodoscope.
 
