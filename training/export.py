@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 import numpy as np
+from hub import card_of
 from originals import CACHE, ORIGINALS, Original
 from PIL import Image
 
@@ -34,7 +35,6 @@ from nodoscope.core_nodes.load_images import load_images
 from nodoscope_sdk import Context, File, Model
 from nodoscope_sdk.context import set_current
 
-CARDS = Path(__file__).parent / "cards"
 MOST_PIXELS, MOST_SCORE = 1.0, 0.01  # that a box and its score may differ
 OPSET = 17  # new enough for these networks, and old enough for every program that reads ONNX files
 
@@ -50,18 +50,19 @@ def main() -> int:
         return 0
 
     original = ORIGINALS[options.model]()
-    known = json.loads((CARDS / f"{options.model}.json").read_text(encoding="utf-8"))
+    known = json.loads(card_of(options.model).read_text(encoding="utf-8"))
     file = folder / f"{options.model}.onnx"
     export(original, known["input"], file)
     content = file.read_bytes()
     about = {"name": file.name, "sha256": hashlib.sha256(content).hexdigest(), "bytes": len(content)}
+    if same_file := about.items() <= known["file"].items():
+        about = known["file"]  # it may also say where everybody can download it
     card = ModelCard.model_validate(known | {"file": about})
     (folder / "card.json").write_text(
         json.dumps(known | {"file": about}, indent=2, ensure_ascii=False), encoding="utf-8"
     )
-    same_file = known["file"] == about
     print(f"{file}: {len(content) / 1e6:.1f} MB, sha256 {about['sha256']}")
-    print("The same file as before." if same_file else "ANOTHER file than the one on the card in training/cards.")
+    print("The same file as before." if same_file else "ANOTHER file than the one on the card.")
 
     result = compare(original, opened(folder))
     print(

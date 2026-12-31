@@ -16,7 +16,6 @@ from PIL import Image as Pillow
 
 from nodoscope.contracts import Workflow, read_workflow, write_workflow
 from nodoscope.engine import samples
-from nodoscope.engine.carry import open_workflow
 from nodoscope.engine.models import Models
 from nodoscope.engine.samples import SAMPLES, Archive, Sample
 from nodoscope.errors import Trouble
@@ -106,7 +105,7 @@ def test_a_picture_of_a_file(server: Server, tmp_path: Path) -> None:
 def test_only_folders_are_opened(server: Server, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     opened = []
     monkeypatch.setattr(folders.os, "startfile", opened.append, raising=False)
-    starter = SimpleNamespace(Popen=lambda command, **_: opened.append(command[1]), DEVNULL=None)
+    starter = SimpleNamespace(Popen=lambda command, **_: opened.append(command[-1]), DEVNULL=None)
     monkeypatch.setattr(folders, "subprocess", starter)
     assert server.client.post("/api/open-folder", params={"path": str(tmp_path)}).status_code == 204
     (tmp_path / "program.exe").write_text("x")
@@ -247,7 +246,7 @@ def test_templates_for_own_images(server: Server) -> None:
     """One for each of those with samples, and more. None of them has images yet."""
     found = {template["id"]: template for template in server.get("/api/templates", own="true")}
     ours = {OWN.get(template["id"], template["id"]) for template in server.get("/api/templates")}
-    assert {*found} == {*ours, "check-model"} and [*found] == [each for each in templates(own=True) if each in found]
+    assert {*found} == {*ours, "count-plants", "count-crowns", "check-model"} and [*found] == [*templates(own=True)]
     for name, template in found.items():
         assert template["samples"] == [] and template["picture"]
         workflow = Workflow.model_validate(server.get(f"/api/templates/{name}", own="true")["workflow"])
@@ -255,27 +254,10 @@ def test_templates_for_own_images(server: Server) -> None:
     assert server.client.get("/api/templates/check-model").json()["code"] == "gone"
 
 
-@pytest.mark.parametrize("name", ["count-plants", "count-crowns"])
-def test_a_template_whose_model_has_no_address(server: Server, name: str) -> None:
-    """Nobody can download it, so it helps only where somebody has added the model."""
-
-    def offered() -> dict[str, dict]:
-        return {template["id"]: template for template in server.get("/api/templates", own="true")}
-
-    [card] = open_workflow(templates(own=True)[name]).requires.models.values()
-    assert card.file.url is None and name not in offered()
-    path = server.service.engine.models.path_of(card)
-    path.parent.mkdir(parents=True)
-    with path.open("wb") as file:
-        file.truncate(card.file.bytes)
-    found = offered()
-    assert found[name]["download"] == 0 and found[name]["picture"]
-    assert [*found] == [each for each in templates(own=True) if each in found]
-
-
 def test_a_template_says_what_it_has_to_download(server: Server) -> None:
     """Those that need nothing come first."""
-    engine, card = server.service.engine, Models(Path()).known["dfine-s"]
+    engine, known = server.service.engine, Models(Path()).known
+    card = known["dfine-s"]
     before = server.get("/api/templates")
     needs = {template["id"]: template["download"] for template in before}
     assert [name for name, size in needs.items() if not size] == [*needs][:3]
@@ -286,7 +268,9 @@ def test_a_template_says_what_it_has_to_download(server: Server) -> None:
         file.truncate(card.file.bytes)
     after = {template["id"]: template["download"] for template in server.get("/api/templates")}
     assert after == needs | {"count-animals": 0}
-    assert not any(template["download"] for template in server.get("/api/templates", own="true"))
+    own = {template["id"]: template["download"] for template in server.get("/api/templates", own="true")}
+    models = {"count-plants": known["young-crops"], "count-crowns": known["deepforest-tree"]}
+    assert {name: size for name, size in own.items() if size} == {name: models[name].file.bytes for name in models}
 
 
 # --- sample data ---

@@ -132,15 +132,12 @@ def patiently(do: Callable[[], object]) -> None:
 
 
 def list_templates(engine: Engine, own: bool) -> list[TemplateInfo]:
-    """`own`: those for somebody's own images. Without those that need a model which nobody can get from here."""
+    """`own`: those for somebody's own images."""
     found = []
     for name, path in templates(own).items():
         flow = open_workflow(path)
         cards, samples = used(flow, engine.packs, engine.models).values(), needed(flow)
-        files = [card.file for card in cards if engine.models.look_up(card.id, card).path is None]
-        if not all(file.url for file in files):
-            continue
-        missing = [file.bytes for file in files]
+        missing = [card.file.bytes for card in cards if engine.models.look_up(card.id, card).path is None]
         missing += [SAMPLES[each].size for each in samples if each in SAMPLES and not is_there(each, engine.samples)]
         found.append(TemplateInfo(
             id=name, name=flow.name, description=flow.description, nodes=len(flow.nodes), samples=samples,

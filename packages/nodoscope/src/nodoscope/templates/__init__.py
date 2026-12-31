@@ -4,8 +4,6 @@ Those in this folder have sample images. They show what is possible, with settin
 folder `own` are for somebody's own images. Their settings suit many images, and their notes say what to change if they
 don't suit these.
 
-Some need a model that has no public address yet. The editor offers those only where somebody has added the model.
-
 Beside them may be small pictures of their results, 480 × 320 pixels. `scripts/template_pictures.py` makes them.
 """
 

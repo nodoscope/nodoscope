@@ -7,7 +7,8 @@
   "file": {
     "name": "deepforest-tree.onnx",
     "sha256": "9fa2043093fe4c1950b4f09ba14d480c1021e7678fb06832702b2f5e93674d9a",
-    "bytes": 130860684
+    "bytes": 130860684,
+    "url": "https://huggingface.co/nodoscope/deepforest-tree-onnx/resolve/e6148f8aaf0e2a1f36d68f091089d75b16b0cbbb/deepforest-tree.onnx"
   },
   "classes": [
     "tree"

@@ -274,12 +274,6 @@ def template_page(name: str) -> str:
     page = f"templates/{name}.md"
     own, samples = flows()[name]
     parts = [f"# {own.name}", own.description, "<!-- picture -->"]
-    card = card_of(own)
-    if card and not card.file.url:
-        parts.append(
-            f'!!! note "It appears when its model is there"\n    The model *{card.name}* can\'t be downloaded yet. The '
-            "editor shows this template as soon as somebody has added the model."
-        )
     guide = [note_text(own, note.text, page) for note in own.notes]
     parts += [
         "<!-- guide -->",

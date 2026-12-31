@@ -4,7 +4,8 @@
 
 Uses the 51 test photos of benchmarks/crops.py: eight fields with maize, sugar beet and sunflower, in which people have
 marked 7,455 plants. Our model wasn't trained with them, and seven of the fields are at places that it doesn't know.
-What isn't in the folder yet is downloaded, 0.7 GB. The model has to be on this computer, see training/README.md.
+What isn't in the folder yet is downloaded, 0.7 GB. The model has to be on this computer:
+`uv run nodoscope model young-crops`.
 
 Runs the nodes like a user would, in about 7 minutes. A box is right if it shares at least half of the joint area with a
 plant. What other scores would give comes from the less sure objects, as in *Fit to counts by hand*. `--coarser` first

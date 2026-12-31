@@ -4,20 +4,19 @@
     uv run --no-sync python scripts/website.py         # the manual
     uv run --no-sync python scripts/kit.py dist        # makes "dist/Nodoscope <version>.zip"
         --contact "Write to somebody@example.org."     # where the guide sends questions. It isn't kept anywhere
-        --model young-crops --model deepforest-tree    # bring these along, because nobody can download them yet
+        --model young-crops --model deepforest-tree    # bring these along, so that nobody has to download them
 
 The zip file has everything that somebody needs to try a version that isn't on PyPI: both packages, a start file for
 Windows and one for macOS, and a guide. The start files come from scripts/start/. They get uv from the address and with
 the checksum that uv.lock has for it, so that nothing has to be kept up to date by hand.
 
-A model needs a card in training/cards/, and its file has to be on this computer: training/README.md says how. The first
-start adds it to Nodoscope, which then offers the templates that need it.
+The file of such a model has to be on this computer, and training/cards/ has to have what its licence wants to go along.
+The first start adds it to Nodoscope.
 """
 
 from __future__ import annotations
 
 import argparse
-import json
 import re
 import shutil
 import sys
@@ -37,7 +36,6 @@ from packaging.tags import compatible_tags, cpython_tags, mac_platforms
 from packaging.utils import parse_wheel_filename
 
 from nodoscope import installer
-from nodoscope.contracts import ModelCard
 from nodoscope.core_nodes._font import BOLD, PLAIN
 from nodoscope.engine.home import home
 from nodoscope.engine.models import Models
@@ -96,16 +94,16 @@ def read_lock() -> list[dict]:
 def guide(version: str, contact: str = CONTACT, models: Iterable[str] = ()) -> bytes:
     """What people read before they start it: a PDF file with two pages. `models`: those that come along."""
     lock = read_lock()
-    model = json.loads((APP / "src/nodoscope/models/dfine-s.json").read_text(encoding="utf-8"))
+    known = Models(home() / "models").known
     values = {
         "version": version,
         "contact": contact,
         "macos": oldest_macos(lock),
         "download": max(first_download(lock, name) for name in UV_FOR if not name.startswith("LINUX")),
         "stitching": round(installer.LARGE / 1e6),
-        "model": round(model["file"]["bytes"] / 1e6),
-        "kinds": len(model["classes"]),
-        "models": " ".join(models),
+        "kinds": len(known["dfine-s"].classes),
+        # What a click downloads, in megabytes. Nothing if the model comes along
+        **{name: 0 if name in models else round(card.file.bytes / 1e6) for name, card in known.items()},
     }
     with tempfile.TemporaryDirectory(prefix="nodoscope guide ") as fonts:
         for each in (PLAIN, BOLD):
@@ -182,15 +180,15 @@ def model_files(models: Iterable[str]) -> dict[str, bytes]:
     """Each model with its card and with what its licence wants to go along."""
     here, files = Models(home() / "models"), {}
     for name in models:
-        if not (place := CARDS / f"{name}.json").is_file():
-            raise SystemExit(f"There is no card {place.relative_to(ROOT)}.")
-        card = ModelCard.model_validate_json(place.read_bytes())
-        path = here.look_up(name, card).path
-        content = path.read_bytes() if path else b""
+        rights, card = CARDS / f"{name}.txt", here.known.get(name)
+        if card is None or not rights.is_file():
+            raise SystemExit(f"There is no model {name}, or {rights.relative_to(ROOT)} doesn't say who has made it.")
+        path = here.path_of(card)
+        content = path.read_bytes() if path.is_file() else b""
         if sha256(content).hexdigest() != card.file.sha256:
-            raise SystemExit(f"The file of {card.name} isn't on this computer. See training/README.md.")
-        files |= {f"{name}.onnx": content, f"{name}.json": place.read_bytes()}
-        files[f"{name}.txt"] = place.with_suffix(".txt").read_bytes()
+            raise SystemExit(f"The file of {card.name} isn't on this computer: uv run nodoscope model {name}")
+        files |= {f"{name}.onnx": content, f"{name}.txt": rights.read_bytes()}
+        files[f"{name}.json"] = card.model_dump_json(indent=2, exclude_defaults=True).encode()
     return files | {"Apache-2.0.txt": (CARDS / "Apache-2.0.txt").read_bytes()} if files else {}
 
 

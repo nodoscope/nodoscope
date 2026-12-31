@@ -29,7 +29,7 @@ PLACES = {  # where the version is written by hand
 }
 CHANGELOG, NEXT = "CHANGELOG.md", "Unreleased"
 NOT_YET = {  # what isn't true any more after the first release. A person has to write something better
-    "README.md": ("There is no release yet", "until there is a release", "They come with the first release"),
+    "README.md": ("There is no release yet", "until there is a release"),
     "documentation/index.md": ("Version 0.1 isn't released yet",),
     "documentation/guide/install.md": ("Version 0.1 isn't released yet",),
     "documentation/scripts/make_site.py": ("RELEASED = False",),

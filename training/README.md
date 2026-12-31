@@ -15,8 +15,8 @@ In about a minute, the command
 4. measures time and memory,
 5. puts the file and its card into `.cache/exports/<model>`, and says how to add them to your Nodoscope.
 
-The same weights give the same file each time, byte by byte. So the cards in `cards/` already have its SHA-256, and a file from
-another computer can be checked with it.
+The same weights give the same file each time, byte by byte. So the card already has its SHA-256, and a file from another
+computer can be checked with it.
 
 | Model | Photos | Objects | Missing or extra | Largest difference of a box | Of a score | One picture | Memory | File |
 |---|---|---|---|---|---|---|---|---|
@@ -50,4 +50,9 @@ other weights, so its file has another SHA-256 than our card. Put the new one in
 
 **Who may use it** is part of the work: read the licence of the weights and of the photos behind them, and write on the card what
 you found, also if it isn't clear. What the licence wants to be passed on with the file goes into `cards/<model>.txt`.
-`scripts/kit.py --model` puts it into the zip file for labs.
+`scripts/kit.py --model` puts it into the zip file for labs, and `hub.py` next to the published file.
+
+**So that everybody can download it,** write its page `cards/<model>.md`. `uv run python training/hub.py <model>` puts all that belongs
+to it into one folder, which then goes to [huggingface.co/nodoscope](https://huggingface.co/nodoscope). After that, the card moves to
+`packages/nodoscope/src/nodoscope/models/`, with the address of the file. The address has the commit in it, so it always means
+the same file.

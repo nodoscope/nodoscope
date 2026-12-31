@@ -71,8 +71,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
   42 MB. *Count trees from drone photos* goes from 86 photos of an orchard to a map and the trees in each block.
 - **Seven templates for your own images,** with a guide each: count and measure objects, measure green cover, count animals or
   other things, count trees from drone photos or on a finished map, and *Check your own model*, which says how good your network
-  is. *Count young crop plants* and *Count trees in a forest* appear as soon as somebody has added their models, because these can't be
-  downloaded yet.
+  is. *Count young crop plants* and *Count trees in a forest* download their models after a click, 42 and 131 MB, from
+  [huggingface.co/nodoscope](https://huggingface.co/nodoscope).
 - **Sizes in settings can be real ones,** such as 2 µm, 13 cm or 0.4 m², in *Smooth*, *Subtract background* and *Clean up*. So the same
   workflow suits images with other pixels.
 - *Summarise* and *Count per region* can count each class, or each value of another column, by itself. On maps they also give the

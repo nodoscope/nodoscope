@@ -4,7 +4,7 @@
 // and what somebody types in "type".
 
 #let given = sys.inputs
-#let models = given.models.split(" ")  // that come along in the zip file
+#let model(name) = if given.at(name) != "0" [. It downloads a model after a click (#given.at(name) MB)]
 #let brand = rgb("#0f766e")
 #let soft = rgb("#52605c")
 #let faint = rgb("#d5dcd8")
@@ -84,7 +84,7 @@ browser. *Leave the window open while you work.* Closing it stops Nodoscope.
 
 - *No page opens:* the window shows an address. Copy it into your browser.
 - *The download stops:* start it again, and it goes on where it stopped.
-- *Your institute blocks it:* show this to its IT department. Nodoscope needs no administrator rights, and everything lies in one folder of the user. The first start needs pypi.org, files.pythonhosted.org, github.com, release-assets.githubusercontent.com and releases.astral.sh. After that, it needs no network.
+- *Your institute blocks it:* show this to its IT department. Nodoscope needs no administrator rights, and everything lies in one folder of the user. The first start needs pypi.org, files.pythonhosted.org, github.com, release-assets.githubusercontent.com and releases.astral.sh. After that, it needs no network. Models come from huggingface.co, and only after a click.
 
 #pagebreak()
 
@@ -98,16 +98,15 @@ see it large. The box #ui[Report] has everything together, and says how often th
 + Press #ui[Templates] at the left, and choose #ui[Use your own images].
 + Choose what you want to do:
 
-// The last part of a row is the model without which the editor doesn't offer the template.
 #let rows = (
   ([Count and measure what stands out from its background: cells, spores, seeds, colonies], "Count and measure objects", [Photos or TIFF files. Export the files of a microscope, such as CZI or ND2, as TIFF first]),
   ([Measure how much of the ground plants cover], "Measure green cover", [Photos taken straight from above, or a map from a drone (GeoTIFF)]),
-  ([Count young plants of maize, sugar beet or sunflower], "Count young crop plants", [Photos taken straight from above, from 18~m or lower, or a map], "young-crops"),
+  ([Count young plants of maize, sugar beet or sunflower], "Count young crop plants", [Photos taken straight from above, from 18~m or lower, or a map#model("young-crops")]),
   ([Count trees in an orchard], "Count trees from drone photos", [A finished map, or all photos of one flight. For photos, it installs OpenDroneMap after a click (#given.stitching MB)]),
-  ([Count trees in a forest, also where they touch], "Count trees in a forest", [The same as for an orchard], "deepforest-tree"),
-  ([Count animals, people, vehicles and other everyday things (#given.kinds kinds)], "Count animals or other things", [Photos. It downloads a model after a click (#given.model MB)]),
+  ([Count trees in a forest, also where they touch], "Count trees in a forest", [The same as for an orchard#model("deepforest-tree")]),
+  ([Count animals, people, vehicles and other everyday things (#given.kinds kinds)], "Count animals or other things", [Photos#model("dfine-s")]),
   ([Find out how good a network is that you have trained], "Check your own model", [An ONNX file, and images in which the objects are marked]),
-).filter(row => row.len() == 3 or row.at(3) in models)
+)
 #block(inset: (left: 5mm), {
   set text(size: 9.5pt)
   set par(leading: 0.5em)
@@ -115,7 +114,7 @@ see it large. The box #ui[Report] has everything together, and says how often th
     columns: (1.15fr, 1fr, 1.25fr), inset: (x: 2mm, y: 1.8mm), stroke: none, align: left,
     table.header(..("You want to", "Choose", "What it needs").map(name => sans(7.5pt, fill: soft, name))),
     table.hline(stroke: 0.7pt + soft),
-    ..rows.enumerate().map(((number, (want, name, needs, ..))) => (
+    ..rows.enumerate().map(((number, (want, name, needs))) => (
       if number > 0 { (table.hline(stroke: 0.4pt + faint),) } else { () }, want, ui(name), needs,
     )).flatten(),
   )

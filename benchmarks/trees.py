@@ -4,7 +4,7 @@
 
 Uses the 194 photos of the NEON tree benchmark (https://github.com/weecology/NeonTreeEvaluation, CC0) in which people
 have marked every tree, 6,633 of them. Each shows 40 x 40 m. What isn't in the folder yet comes with Git, 117 MB. The
-model has to be on this computer, see training/README.md.
+model has to be on this computer: `uv run nodoscope model deepforest-tree`.
 
 Runs the nodes like a user would, in about 3 minutes, and scores the boxes like the makers of the benchmark: in each
 photo, every marked tree gets at most one box, so that they share as much area as possible. A box is right if both

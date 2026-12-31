@@ -37,7 +37,6 @@ Each of these is a finished workflow with a guide. Take one, choose your own ima
 | [![An orchard and the fields around it from above. The darker a field, the more of it is green](packages/nodoscope/src/nodoscope/templates/green-cover.webp)](https://nodoscope.github.io/docs/templates/green-cover/) | [![A forest from above, with a yellow box around the crown of each tree](packages/nodoscope/src/nodoscope/templates/count-crowns.webp)](https://nodoscope.github.io/docs/templates/count-crowns/) | [![Zebras on a plain, near and far. Most have a blue box around them](packages/nodoscope/src/nodoscope/templates/count-animals.webp)](https://nodoscope.github.io/docs/templates/count-animals/) |
 | **Green cover** of each plot, without a model | **Crowns in a forest,** also where they touch | **Animals, people, vehicles** and other everyday things |
 
-The models for young crop plants and for crowns in a forest can't be downloaded yet. They come with the first release.
 <sub>[Who has taken these photos](https://nodoscope.github.io/docs/credits/)</sub>
 
 ## Why you can trust a number

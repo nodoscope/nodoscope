@@ -22,6 +22,7 @@ import pypdf
 import pytest
 
 from nodoscope.contracts import read_workflow
+from nodoscope.engine.models import Models
 from nodoscope.templates import FOLDER
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -136,16 +137,16 @@ def test_the_guide_has_two_pages(kit: ModuleType) -> None:
     first, second = (" ".join(page.extract_text().split()) for page in guide.pages)
     assert f"Nodoscope {VERSION}" in first and "macOS 15" in first
     assert "Call Ana [the *best*], #1." in second and "(80 kinds)" in second
-    assert "young plants" not in second and "forest" not in second
+    assert "Count young crop plants" in second and "Count trees in a forest" in second
+    sizes = [round(card.file.bytes / 1e6) for card in Models(Path()).known.values()]
+    assert all(f"downloads a model after a click ({size} MB)" in second for size in sizes) and len(sizes) == 3
 
 
-def test_the_guide_with_all_models(kit: ModuleType) -> None:
-    """It names the templates for them. Without them, the editor doesn't offer these."""
+def test_the_guide_with_a_model_that_comes_along(kit: ModuleType) -> None:
+    """Then it says nothing about a download."""
     guide = pypdf.PdfReader(io.BytesIO(kit.guide(VERSION, models=("young-crops", "deepforest-tree"))))
     _, second = (" ".join(page.extract_text().split()) for page in guide.pages)
-    assert "Count young crop plants" in second and "Count trees in a forest" in second
-    alone = pypdf.PdfReader(io.BytesIO(kit.guide(VERSION, models=("young-crops",))))
-    assert "Count trees in a forest" not in alone.pages[1].extract_text()
+    assert "Count young crop plants" in second and second.count("downloads a model") == 1
 
 
 def test_opened_inside_of_the_zip_file(ours: str, tmp_path: Path) -> None:

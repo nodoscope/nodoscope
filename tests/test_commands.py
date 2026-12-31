@@ -17,7 +17,7 @@ from skimage.draw import disk
 from typer.testing import CliRunner
 
 from nodoscope import cli, terminal
-from nodoscope.contracts import Event, ModelCard, NodeChanged, RunRecord, write_workflow
+from nodoscope.contracts import Event, NodeChanged, RunRecord, write_workflow
 from nodoscope.contracts.run import TaskProgress
 from nodoscope.core_nodes import stitch_photos
 from nodoscope.engine import Engine
@@ -310,7 +310,7 @@ def test_samples(monkeypatch) -> None:
 def test_models(place: Path) -> None:
     text = call("model")
     assert "dfine-s: D-FINE S" in text and "Apache-2.0, commercial use allowed. 42 MB to download." in text
-    assert "Available: dfine-s" in call("model", "nothing", code=2)
+    assert "Available: deepforest-tree, dfine-s, young-crops" in call("model", "nothing", code=2)
     Path("My model.onnx").write_bytes(b"network")
     about = card("wheat", b"network", licence="CC-BY-NC-4.0", commercial="no").model_dump(mode="json")
     del about["file"]  # the command finds out
@@ -394,9 +394,6 @@ def test_every_template_is_complete(own: bool, tmp_path: Path, place: Path) -> N
 
     known = templates(own)
     assert {*known.values()} == {*known["count-nuclei"].parent.glob(f"*{ENDING}")}
-    # Nobody can download these. The editor offers their templates only where somebody has added the model.
-    files = (Path(__file__).parents[1] / "training/cards").glob("*.json")
-    ours = {path.stem: ModelCard.model_validate_json(path.read_text(encoding="utf-8")) for path in files if own}
     may_lack = {"missing_sample", "missing_model", "nothing_drawn"} | ({"files", "no_model"} if own else set())
     for name, path in known.items():
         workflow = open_workflow(path)
@@ -405,7 +402,7 @@ def test_every_template_is_complete(own: bool, tmp_path: Path, place: Path) -> N
         with cli._engine(1) as engine:
             assert {problem.code for problem in engine.check(workflow, place).problems} <= may_lack, name
             for model, about in workflow.requires.models.items():
-                assert about == (engine.models.known.get(model) or ours[model]), name
+                assert about == engine.models.known[model] and about.file.url, name
 
 
 def test_a_template_for_own_images(place: Path) -> None:
