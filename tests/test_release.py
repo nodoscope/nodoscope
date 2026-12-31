@@ -130,7 +130,7 @@ def test_the_notes_come_from_the_changelog(copy: ModuleType) -> None:
 def test_all_that_the_notes_name_is_there(release: ModuleType) -> None:
     assert f"({release.SITE}guide/install/)" in release.notes("0.2.0rc1")
     assert (ROOT / "documentation/guide/install.md").is_file()
-    release_job = json.dumps(WORKFLOWS["release.yml"]["jobs"]["page"])
+    release_job = json.dumps(WORKFLOWS["publish-pypi.yml"]["jobs"]["page"])
     assert f"dist/{release.KIT}" in release_job and "dist/notes.md" in release_job
 
 
@@ -151,7 +151,8 @@ def test_the_pages_on_pypi(package: str) -> None:
         assert any(path.is_file() for path in where), page
     assert pages
     about = tomllib.loads((folder / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-    assert {"Homepage", "Documentation", "Changelog", "Issues"} <= {*about["urls"]}
+    assert {"Homepage", "Repository", "Documentation", "Changelog", "Issues"} == {*about["urls"]}
+    assert about["authors"][0]["name"] == "Nodoscope" and about["maintainers"] and "GPL-3.0-only" in about["license"]
 
 
 def test_the_example_for_people_who_write_nodes_works(tmp_path: Path) -> None:
@@ -184,7 +185,7 @@ def test_nothing_is_published_from_a_private_repository() -> None:
     """Neither to PyPI nor as a site or a release. Without this, a tag by mistake would do it."""
     public = "github.event.repository.visibility == 'public'"
     writing = {}
-    for name in ("release.yml", "site.yml"):
+    for name in ("publish-pypi.yml", "site.yml"):
         flow = WORKFLOWS[name]
         assert flow["permissions"] == {}, "each job says what it needs"
         for job, about in flow["jobs"].items():
@@ -197,7 +198,7 @@ def test_nothing_is_published_from_a_private_repository() -> None:
 
 
 def test_a_person_agrees_before_anything_is_on_pypi() -> None:
-    jobs = WORKFLOWS["release.yml"]["jobs"]
+    jobs = WORKFLOWS["publish-pypi.yml"]["jobs"]
     after = lambda job: {job}.union(*(after(each) for each in _needs(jobs[job])))  # noqa: E731
     for job in ("testpypi-sdk", "testpypi", "pypi-sdk", "pypi", "page", "site"):
         assert {"checks", "build", "try", "pages", "rules"} <= after(job), job
@@ -220,7 +221,7 @@ def _needs(job: dict[str, Any]) -> list[str]:
 
 def test_pypi_gets_a_different_environment_for_each_project() -> None:
     """It refuses two new projects with the same one. Whoever sets them up there types exactly these."""
-    jobs = WORKFLOWS["release.yml"]["jobs"]
+    jobs = WORKFLOWS["publish-pypi.yml"]["jobs"]
     projects = {about["environment"]["name"]: about["environment"]["url"] for about in jobs.values()
                 if about.get("environment", {}).get("name", "github-pages") != "github-pages"}  # fmt: skip
     assert projects == {

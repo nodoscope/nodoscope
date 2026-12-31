@@ -1,4 +1,4 @@
-# Used by release.yml, and by site.yml if somebody corrects the demo between two releases.
+# Used by publish-pypi.yml, and by site.yml if somebody corrects the demo between two releases.
 name: Build the demo
 description: The demo in the browser, as a web site. Publishes nothing, but keeps the files for the job that does
 

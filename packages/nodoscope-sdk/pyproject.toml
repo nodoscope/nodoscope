@@ -5,7 +5,8 @@ description = "Write nodes for Nodoscope, the visual editor for measuring large 
 readme = "README.md"
 license = "GPL-3.0-only"
 license-files = ["LICENSE"]
-authors = [{ name = "Collins Patrick Ohagwu" }]
+authors = [{ name = "Nodoscope", email = "cpohagwu@gmail.com" }]
+maintainers = [{ name = "Collins Patrick Ohagwu", email = "cpohagwu@gmail.com" }]
 requires-python = ">=3.10"        # lower than the app, so node packs with old dependencies can use it
 keywords = ["computer-vision", "image-analysis", "node-editor", "microscopy", "drone"]
 classifiers = [
@@ -29,6 +30,7 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/nodoscope/nodoscope"
+Repository = "https://github.com/nodoscope/nodoscope"
 Documentation = "https://nodoscope.github.io/docs/spec/nodes/"
 Changelog = "https://github.com/nodoscope/nodoscope/blob/main/CHANGELOG.md"
 Issues = "https://github.com/nodoscope/nodoscope/issues"

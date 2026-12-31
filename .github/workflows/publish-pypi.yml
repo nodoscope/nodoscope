@@ -1,10 +1,11 @@
-# From a tag to a release.
+# From a version tag to PyPI and to the page of the release.
+# PyPI knows this file by its name (Trusted Publishing), so nobody needs a password or a token.
 # Started by hand, this only rehearses: it builds and tries everything, and publishes nothing.
 name: Release
 
 on:
   push:
-    tags: ["v[0-9]*"]
+    tags: ["v*"] # scripts/release.py refuses those that aren't versions
   workflow_dispatch:
 
 permissions: {}

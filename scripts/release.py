@@ -4,8 +4,8 @@
     uv run --no-sync python scripts/release.py check v0.1.0    # does everything fit to this tag?
     uv run --no-sync python scripts/release.py pack dist       # all files that people can get, and the notes
 
-GitHub does the last two when somebody pushes a tag (.github/workflows/release.yml). `pack` needs the built editor and
-the manual, as scripts/build.py does.
+GitHub does the last two when somebody pushes a tag (.github/workflows/publish-pypi.yml). `pack` needs the built editor
+and the manual, as scripts/build.py does.
 """
 
 from __future__ import annotations
