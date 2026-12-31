@@ -933,7 +933,7 @@ wheels = [
 
 [[package]]
 name = "nodoscope"
-version = "0.1.0a1"
+version = "0.1.0a2.dev0"
 source = { editable = "packages/nodoscope" }
 dependencies = [
     { name = "affine" },
@@ -996,7 +996,7 @@ requires-dist = [
 
 [[package]]
 name = "nodoscope-sdk"
-version = "0.1.0a1"
+version = "0.1.0a2.dev0"
 source = { editable = "packages/nodoscope-sdk" }
 dependencies = [
     { name = "isal" },

@@ -1,6 +1,6 @@
 [project]
 name = "nodoscope"
-version = "0.1.0a1"
+version = "0.1.0a2.dev0"
 description = "A visual editor that turns drone and microscope images into counts and measurements you can check"
 readme = "README.md"
 # Our own part is under GPL-3.0-only. The rest: libraries in the editor and the manual, texts, and samples. See NOTICE.

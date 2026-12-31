@@ -31,7 +31,7 @@ from nodoscope_sdk.rows import Objects, Regions, Table
 from nodoscope_sdk.story import Step, Story
 from nodoscope_sdk.units import PixelSize
 
-__version__ = "0.1.0a1"
+__version__ = "0.1.0a2.dev0"
 
 __all__ = [
     "Advanced",

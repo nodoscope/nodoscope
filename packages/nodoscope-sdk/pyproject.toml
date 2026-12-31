@@ -1,6 +1,6 @@
 [project]
 name = "nodoscope-sdk"
-version = "0.1.0a1"
+version = "0.1.0a2.dev0"
 description = "Write nodes for Nodoscope, the visual editor for measuring large scientific images"
 readme = "README.md"
 license = "GPL-3.0-only"
