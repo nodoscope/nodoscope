@@ -13,6 +13,7 @@ async function follow(page: Page, link: string | RegExp) {
     if (message.type() === 'error' || message.type() === 'warning') said.push(message.text())
   })
   manual.on('pageerror', (error) => said.push(error.message))
+  await manual.waitForURL('**/manual/**') // until it is there as a whole. A new tab can't be loaded again before
   return { manual, said }
 }
 
