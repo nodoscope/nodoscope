@@ -15,7 +15,7 @@ import pytest
 from PIL import Image as Pillow
 
 from nodoscope.contracts import RunFinished, read_workflow
-from nodoscope.contracts.api import RunNews
+from nodoscope.contracts.api import RunNews, RunsChanged
 from nodoscope.engine.carry import open_workflow
 from nodoscope.engine.scheduler import Run
 
@@ -351,6 +351,26 @@ def test_runs_wait_in_a_queue(server: Server) -> None:
     assert server.post(f"/api/runs/{second}/stop")["state"] == "stopped"
     assert server.wait(first)["info"]["state"] == "done" and server.wait(third)["info"]["state"] == "done"
     assert [run["id"] for run in server.get("/api/runs")] == [third, first]
+
+
+def test_the_last_list_of_runs_that_a_page_hears_is_the_newest(server: Server, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A thread can stand still between looking at the runs and telling about them, for longer than a short run."""
+    numbers(server.folder / "in", a=1)
+    server.finish(adding())
+    told: list[str] = []
+
+    def tell(news: Any) -> None:
+        if isinstance(news, RunsChanged):
+            if news.runs[0].state == "queued":
+                time.sleep(0.5)
+            told.append(news.runs[0].state)
+
+    monkeypatch.setattr(server.service.hub, "tell", tell)
+    server.finish(adding())
+    until = time.monotonic() + 5
+    while len(told) < 3 and time.monotonic() < until:
+        time.sleep(0.01)
+    assert told == ["queued", "running", "done"]
 
 
 def test_only_one_item(server: Server) -> None:

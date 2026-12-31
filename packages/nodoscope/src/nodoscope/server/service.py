@@ -290,7 +290,8 @@ class Service:
         self.hub.tell(RunNews(event=event))
 
     def _tell_runs(self) -> None:
-        self.hub.tell(RunsChanged(runs=self.runs()))
+        with self._lock:  # otherwise a slow thread could be the last one, with an older list
+            self.hub.tell(RunsChanged(runs=self.runs()))
 
     def runs(self) -> list[RunInfo]:
         """The newest first."""
