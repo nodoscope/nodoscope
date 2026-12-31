@@ -506,6 +506,8 @@ function join({ info, nodes, n }: RunView) {
   const missed = early.filter((event) => event.run === info.id)
   early = early.filter((event) => event.run !== info.id)
   missed.forEach(hear)
+  // Also the news that it is over can be quicker than this answer.
+  if (get().runs.some((each) => each.id === info.id && !isOpen(each))) gotRuns(get().runs)
 }
 
 /** A run that was stopped leaves nodes that would wait forever. */

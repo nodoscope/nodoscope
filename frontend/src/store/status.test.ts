@@ -457,6 +457,22 @@ describe('a run of this page', () => {
     expect(states()).toEqual(['cached', 'cached', 'cached'])
   })
 
+  test('is over if the page heard that before the answer that calls it running', async () => {
+    happened('1', 5, { type: 'run_finished', state: 'done', seconds: 1 })
+    answers['/api/runs'] = info('2', 'queued')
+    answers['/api/runs/2'] = () => {
+      // A mistake in Nodoscope ended it, so there is no last event.
+      receive({ type: 'runs', runs: [info('2', 'failed'), info('1', 'done')] })
+      return { info: info('2'), nodes: all('waiting'), n: 2 } satisfies RunView
+    }
+    await run()
+    const checks = times('/api/check')
+    await vi.advanceTimersByTimeAsync(0)
+    expect(useStatus.getState().run).toMatchObject({ info: { id: '2', state: 'failed' }, ended: expect.any(Number) })
+    expect(times('/api/check')).toBe(checks + 1)
+    expect(states()).toEqual(['stale', 'stale', 'stale'])
+  })
+
   test('that was stopped leaves no node waiting', () => {
     happened('1', 2, light('load_images', 'running'))
     receive({ type: 'runs', runs: [info('1', 'stopped')] }) // without a last event

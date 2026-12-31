@@ -735,10 +735,12 @@ class Run:
     # --- telling others ---
 
     def _emit(self, event: Any) -> None:
-        self.last_event += 1
-        self.events.append(Event(run=self.id, n=self.last_event, at=_now(), event=event))
+        """It counts as the last one only when the listener is done. Until then, nobody may think that they know it."""
+        news = Event(run=self.id, n=self.last_event + 1, at=_now(), event=event)
+        self.events.append(news)
         if self._listener:
-            self._listener(self.events[-1])
+            self._listener(news)
+        self.last_event = news.n
 
     def _say(self, task: Task, level: Any, text: str) -> None:
         if len(task.said) < MOST_LINES:

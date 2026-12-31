@@ -293,6 +293,24 @@ def test_events_come_live_and_can_be_asked_for_later(server: Server) -> None:
     assert states(current) == {"load": "failed", "add": "done", "all": "incomplete"}
 
 
+def test_whoever_asks_in_the_last_moment_of_a_run_still_hears_that_it_ends(
+    server: Server, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Writing the history takes a moment. Until then the run still works, so its end belongs to what comes next."""
+    numbers(server.folder / "in", a=1)
+    remember, views = server.service._remember, []
+
+    def look_first(job: Any, info: Any) -> None:
+        views.append(server.get(f"/api/runs/{job.info.id}"))
+        remember(job, info)
+
+    monkeypatch.setattr(server.service, "_remember", look_first)
+    name = server.finish(adding())
+    assert [view["info"]["state"] for view in views] == ["running"]
+    following = server.get(f"/api/runs/{name}/events", after=views[0]["n"])
+    assert [each["event"]["type"] for each in following] == ["run_finished"]
+
+
 def test_the_user_can_go_on_without_a_broken_image(server: Server) -> None:
     old_files(server.folder / "in", a=1, b="broken")
     server.finish(adding())
